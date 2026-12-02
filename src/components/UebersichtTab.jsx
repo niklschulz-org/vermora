@@ -6,7 +6,9 @@ import {
 import { TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import CustomTooltip from "./CustomTooltip.jsx";
 import { fmtEURFull, fmtPct } from "../lib/format.js";
-import { round, depotWert, kontenGesamt, gesamtWert, jahrVon, farbeFuerKonto, depotFarbe, hatEchtenDepotBestand } from "../lib/berechnungen.js";
+import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.js";
+import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.js";
+import { vergleichMitVormonat } from "../lib/vergleich.js";
 import { getKontoIcon } from "../lib/kontoIcons.js";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
@@ -16,20 +18,6 @@ const ZEITRAUM_OPTIONEN = [
   { key: "YTD", label: "YTD" },
   { key: "MAX", label: "MAX" },
 ];
-
-// Wählt aus den vorhandenen Monaten eine gleichmäßig verteilte Teilmenge für die X-Achsen-Beschriftung
-// aus (fester Schritt statt Recharts' Breiten-Heuristik, die ungleiche Lücken erzeugen kann). Die Position
-// des letzten gezeigten Monats ergibt sich frei aus dem Schrittabstand. Der chronologisch letzte Monat
-// bekommt nie eine eigene Beschriftung — dort ist am rechten Rand (schmaler Rand für ein breites Diagramm)
-// nicht genug Platz, um sie vollständig darzustellen, sie würde also abgeschnitten.
-function berechneAchsenTicks(monate, maxTicks = 12) {
-  const ohneLetzten = monate.slice(0, -1);
-  if (ohneLetzten.length <= maxTicks) return ohneLetzten;
-  const step = Math.ceil(ohneLetzten.length / maxTicks);
-  const ticks = [];
-  for (let i = 0; i < ohneLetzten.length; i += step) ticks.push(ohneLetzten[i]);
-  return ticks;
-}
 
 // Eigener Tick-Renderer statt XAxis' `interval`/`ticks`-Props: Recharts leitet aus diesen Props
 // leider auch die Positionierung der Datenpunkte selbst ab (nicht nur die Beschriftung), was bei
@@ -47,46 +35,10 @@ function AchsenTick({ x, y, payload, sichtbareTicks }) {
 export default function UebersichtTab({ entries, konten }) {
   const [zeitraum, setZeitraum] = useState("MAX");
 
-  const kontoIdsUsed = konten.filter((k) => entries.some((e) => e.konten[k.id] !== undefined)).map((k) => k.id);
+  const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
   const kontoById = Object.fromEntries(konten.map((k) => [k.id, k]));
   const farbeFuerId = (id) => farbeFuerKonto(kontoById[id]);
-
-  // Ein Monat ohne Konten-Daten UND ohne echten Depot-Bestand (z. B. nur eine Investition ohne
-  // Anteile/Kurs) ist kein verlässlicher Chart-Datenpunkt — er würde Depot/Gesamt fälschlich auf 0
-  // einbrechen lassen. Solche Monate bleiben in der Monatsübersicht sichtbar (die nutzt `entries`
-  // direkt, nicht chartEntries), fließen aber nicht in Charts/Kennzahlen hier ein.
-  const chartEntries = entries.filter((e) => Object.keys(e.konten || {}).length > 0 || hatEchtenDepotBestand(e));
-
-  const fullData = chartEntries.map((e) => {
-    const row = {
-      monat: e.monat,
-      Depot: round(depotWert(e), 2),
-      Konten: round(kontenGesamt(e), 2),
-      Gesamt: round(gesamtWert(e), 2),
-    };
-    kontoIdsUsed.forEach((id) => { row[id] = e.konten[id] ?? 0; });
-    return row;
-  });
-
-  // Eine Serie soll im Chart nur dort als Linie/Fläche erscheinen, wo es tatsächlich einen Wert
-  // ungleich 0 gibt — nicht davor (z. B. bevor ein Konto eröffnet wurde), nicht danach (z. B.
-  // geschlossenes Konto) und nicht in längeren zwischenzeitlichen Nullphasen. Ein einzelner Nullmonat
-  // direkt angrenzend an eine aktive Phase bleibt aber als echter Punkt erhalten (Linie „berührt" 0 und
-  // setzt danach fort), statt als Lücke zu verschwinden — nur Nullmonate ohne Nachbarwert ungleich 0
-  // werden zur Lücke (null).
-  function nulleIsolierteNullphasen(id) {
-    const werte = fullData.map((row) => row[id]);
-    fullData.forEach((row, i) => {
-      if (werte[i] !== 0) return;
-      const vorNichtNull = i > 0 && werte[i - 1] !== 0;
-      const nachNichtNull = i < werte.length - 1 && werte[i + 1] !== 0;
-      if (!vorNichtNull && !nachNichtNull) row[id] = null;
-    });
-  }
-  kontoIdsUsed.forEach(nulleIsolierteNullphasen);
-  nulleIsolierteNullphasen("Depot");
-  nulleIsolierteNullphasen("Konten");
 
   if (entries.length === 0) {
     return (
@@ -96,16 +48,9 @@ export default function UebersichtTab({ entries, konten }) {
     );
   }
 
-  // Das Gesamtvermögen bezieht sich bewusst nur auf den letzten Monat mit Konten-Daten, nicht
-  // auf den chronologisch letzten sichtbaren Monat: Wird z. B. Anfang des Monats schon ein
-  // ETF-Kauf als Investition erfasst, bevor die eigentliche Abrechnung (inkl. Konten-Salden)
-  // gemacht wurde, entsteht dafür schon ein Eintrag — der aber noch keinen verlässlichen
-  // Gesamtstand darstellt. Ohne diesen Filter würde die Kopfzahl fälschlich auf diesen
-  // unfertigen Zwischenstand springen (im Extremfall auf 0 €, wenn noch keine anderen Werte
-  // für den Monat erfasst sind).
-  const vollstaendigeFullData = fullData.filter((_, i) => Object.keys(chartEntries[i].konten || {}).length > 0);
+  const kopf = kopfzahlMonate(entries, chartEntries, fullData);
 
-  if (vollstaendigeFullData.length === 0) {
+  if (kopf === null) {
     return (
       <div className="headline-label" style={{ marginTop: 20 }}>
         Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
@@ -114,19 +59,10 @@ export default function UebersichtTab({ entries, konten }) {
     );
   }
 
-  const last = vollstaendigeFullData[vollstaendigeFullData.length - 1];
-  const prev = vollstaendigeFullData[vollstaendigeFullData.length - 2] || last;
-  const neuesterMonat = entries[entries.length - 1].monat;
-  const unfertigerMonatVorhanden = neuesterMonat !== last.monat;
-  const delta = last.Gesamt - prev.Gesamt;
-  const deltaPct = prev.Gesamt ? (delta / prev.Gesamt) * 100 : 0;
-  const isUp = delta >= 0;
+  const { last, prev, neuesterMonat, unfertigerMonatVorhanden } = kopf;
+  const { delta, deltaPct, isUp } = vergleichMitVormonat(last.Gesamt, prev.Gesamt);
 
-  const chartData = (() => {
-    if (zeitraum === "1J") return fullData.slice(-12);
-    if (zeitraum === "YTD") return fullData.filter((d) => jahrVon(d.monat) === jahrVon(last.monat));
-    return fullData;
-  })();
+  const chartData = zeitraumDaten(fullData, zeitraum, last);
   // Nur die Beschriftung der X-Achse wird reduziert (per tickFormatter) — die Datenpunkte selbst
   // bleiben alle erhalten, damit die Linien nicht verfälscht werden.
   const sichtbareAchsenTicks = new Set(berechneAchsenTicks(chartData.map((d) => d.monat)));
@@ -230,11 +166,11 @@ export default function UebersichtTab({ entries, konten }) {
       <div className="section-title">Liquidität</div>
       <div className="liquiditaet-row">
         <div className="liquiditaet-block">
-          <div className="liquiditaet-value">{fmtPct(last.Gesamt ? (last.Konten / last.Gesamt) * 100 : 0)}</div>
+          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Konten, last.Gesamt))}</div>
           <div className="liquiditaet-label">Liquiditätsquote</div>
         </div>
         <div className="liquiditaet-block">
-          <div className="liquiditaet-value">{fmtPct(last.Gesamt ? (last.Depot / last.Gesamt) * 100 : 0)}</div>
+          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Depot, last.Gesamt))}</div>
           <div className="liquiditaet-label">Investitionsquote</div>
         </div>
       </div>

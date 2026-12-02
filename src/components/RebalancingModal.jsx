@@ -1,24 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Wallet } from "lucide-react";
 import { berechneRebalancing } from "../lib/rebalancing.js";
+import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.js";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.js";
-
-function parseBetrag(str) {
-  const bereinigt = str.replace(/\./g, "").replace(",", ".").trim();
-  const n = Number(bereinigt);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function formatKursInput(n) {
-  return n.toFixed(2).replace(".", ",");
-}
-
-// Ein leeres oder ungültiges Kursfeld fällt auf den zuletzt hinterlegten DB-Kurs zurück, statt die
-// Position (bei Kurs 0) aus der Berechnung verschwinden zu lassen.
-function effektiverKurs(overrideStr, fallbackKurs) {
-  const n = overrideStr === undefined ? NaN : parseBetrag(overrideStr);
-  return n > 0 ? n : fallbackKurs;
-}
 
 function AllokationsZeile({ label, prozent, ziel, color }) {
   const leer = prozent === null;
@@ -41,27 +25,19 @@ function AllokationsZeile({ label, prozent, ziel, color }) {
 export default function RebalancingModal({ positionen, onClose }) {
   const [einzahlungStr, setEinzahlungStr] = useState("");
   const einzahlung = parseBetrag(einzahlungStr);
-  const hatKandidaten = positionen.some((p) => p.zielAnteil !== null && p.zielAnteil > 0);
+  const hatKandidaten = positionen.some(hatZielAnteil);
 
   // Kurs-Eingaben je Position, vorausgefüllt mit dem zuletzt hinterlegten DB-Kurs — rein lokal für
   // diese Berechnung, wird nicht gespeichert.
   const [kursStr, setKursStr] = useState(() =>
     Object.fromEntries(
       positionen
-        .filter((p) => p.zielAnteil !== null && p.zielAnteil > 0)
+        .filter(hatZielAnteil)
         .map((p) => [p.id, formatKursInput(p.kurs)])
     )
   );
 
-  const positionenMitKurs = useMemo(
-    () =>
-      positionen.map((p) => {
-        if (p.zielAnteil === null || p.zielAnteil <= 0) return p;
-        const kurs = effektiverKurs(kursStr[p.id], p.kurs);
-        return { ...p, kurs, wert: p.anteile * kurs };
-      }),
-    [positionen, kursStr]
-  );
+  const positionenMitKurs = useMemo(() => positionenMitEingabeKurs(positionen, kursStr), [positionen, kursStr]);
 
   const ergebnis = useMemo(() => berechneRebalancing(positionenMitKurs, einzahlung), [positionenMitKurs, einzahlung]);
 

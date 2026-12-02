@@ -1,8 +1,7 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.js";
 import { ArrowUpRight, ArrowDownRight, AlertTriangle } from "lucide-react";
-import { depotWert, hatEchtenDepotBestand } from "../lib/berechnungen.js";
-import { aktuellePositionenMitBestand } from "../lib/aktuellePositionen.js";
-import { berechnePositionInvestitionsVerlauf } from "../lib/investition.js";
+import { depotWert } from "../lib/berechnungen.js";
+import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.js";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
 
@@ -15,14 +14,9 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     );
   }
 
-  // Headline/Kennzahlen beziehen sich nur auf Monate mit echtem Depot-Bestand (Anteile+Kurs bekannt) —
-  // ein Monat, der nur eine Investition ohne Anteile/Kurs enthält (z. B. ETF-Kauf direkt eingetragen,
-  // bevor der aktuelle Kurswert bekannt ist), zählt hier bewusst noch nicht mit. Die Monatsübersicht
-  // unten zeigt trotzdem alle sichtbaren Monate, inkl. reiner Konto- oder Investitions-Monate, damit
-  // sich Werte nachträglich ergänzen lassen.
-  const depotHistorie = entries.filter(hatEchtenDepotBestand);
+  const kennzahlen = depotKennzahlen(entries, positionen);
 
-  if (depotHistorie.length === 0) {
+  if (kennzahlen === null) {
     // Keine Position hat irgendwo einen Wert (sonst wäre depotHistorie nicht leer) — die
     // Monatsübersicht zeigt also nur die Konto-Monate, damit sich darüber Depot-Werte nachtragen lassen.
     return (
@@ -36,45 +30,17 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     );
   }
 
-  const prevEntry = depotHistorie[depotHistorie.length - 2] || depotHistorie[depotHistorie.length - 1];
-  const positions = aktuellePositionenMitBestand(entries, positionen);
-  const gesamt = positions.reduce((s, p) => s + p.wert, 0);
-  const prevGesamt = depotWert(prevEntry);
-  const delta = gesamt - prevGesamt;
-  const deltaPct = prevGesamt ? (delta / prevGesamt) * 100 : 0;
-  const isUp = delta >= 0;
-
-  const positionenMitAnteil = positions.map((p) => ({
-    ...p,
-    anteilAmDepot: gesamt ? (p.wert / gesamt) * 100 : 0,
-  }));
-  const zielAbweichung = positionenMitAnteil.some(
-    (p) => p.zielAnteil !== null && Math.abs(p.anteilAmDepot - p.zielAnteil) > 5
-  );
-
-  // Gesamt wird bewusst aus den aktuell gelisteten Positionen aufsummiert (nicht aus der kompletten
-  // Historie inkl. evtl. geschlossener Positionen) — das entspricht genau dem bereits bestehenden
-  // Muster für den Depotwert (gesamt = Summe der aktuellen Positionswerte) und bleibt so konsistent
-  // mit der Headline und der Gesamt-Zeile der Positionstabelle.
-  const positionenMitInvestition = positions.map((p) => {
-    const verlauf = berechnePositionInvestitionsVerlauf(entries, p.id);
-    const letzte = verlauf[verlauf.length - 1] || { kumInvestition: 0, kumKursgewinn: 0 };
-    return { ...p, kumInvestition: letzte.kumInvestition, kumKursgewinn: letzte.kumKursgewinn };
-  });
-  const gesamtInvestition = positionenMitInvestition.reduce((s, p) => s + p.kumInvestition, 0);
-  const gesamtKursgewinn = positionenMitInvestition.reduce((s, p) => s + p.kumKursgewinn, 0);
-  const gesamtRendite = gesamtInvestition !== 0 ? (gesamtKursgewinn / gesamtInvestition) * 100 : null;
-  const investitionAnteilProzent = gesamt > 0 ? Math.min(100, Math.max(0, (gesamtInvestition / gesamt) * 100)) : 0;
+  const {
+    gesamt, delta, deltaPct, isUp, positionenMitAnteil, zielAbweichung, positionenMitInvestition,
+    gesamtInvestition, gesamtKursgewinn, gesamtRendite, investitionAnteilProzent,
+  } = kennzahlen;
 
   const positionIdsUsed = positionen.filter((p) => entries.some((e) => e.positionen[p.id] !== undefined)).map((p) => p.id);
   const positionNameById = Object.fromEntries(positionen.map((p) => [p.id, p.name]));
   const tabellenSpalten = positionIdsUsed.map((id) => ({
     id,
     label: positionNameById[id],
-    wert: (e) => {
-      const p = e.positionen[id];
-      return p && p.anteile != null && p.kurs != null ? p.anteile * p.kurs : undefined;
-    },
+    wert: (e) => positionsWertImMonat(e, id),
   }));
 
   return (

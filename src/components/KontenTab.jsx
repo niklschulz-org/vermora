@@ -1,6 +1,8 @@
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { fmtEURFull } from "../lib/format.js";
 import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.js";
+import { kontenKennzahlen } from "../lib/kontenKennzahlen.js";
+import { genutzteKontoIds } from "../lib/uebersicht.js";
 import { getKontoIcon } from "../lib/kontoIcons.js";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
@@ -14,11 +16,9 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     );
   }
 
-  // Headline/Kennzahlen beziehen sich nur auf Monate mit tatsächlichen Konto-Werten (auch wenn die
-  // Monatsübersicht unten alle sichtbaren Monate zeigt, inkl. reiner Depot-Monate).
-  const kontenHistorie = entries.filter((e) => Object.keys(e.konten || {}).length > 0);
+  const kennzahlen = kontenKennzahlen(entries);
 
-  if (kontenHistorie.length === 0) {
+  if (kennzahlen === null) {
     return (
       <>
         <div className="headline-label" style={{ marginTop: 20 }}>
@@ -30,15 +30,9 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     );
   }
 
-  const last = kontenHistorie[kontenHistorie.length - 1];
-  const prevEntry = kontenHistorie[kontenHistorie.length - 2] || last;
-  const gesamt = kontenGesamt(last);
-  const prevGesamt = kontenGesamt(prevEntry);
-  const delta = gesamt - prevGesamt;
-  const deltaPct = prevGesamt ? (delta / prevGesamt) * 100 : 0;
-  const isUp = delta >= 0;
+  const { last, prevEntry, gesamt, delta, deltaPct, isUp } = kennzahlen;
 
-  const kontoIdsUsed = konten.filter((k) => entries.some((e) => e.konten[k.id] !== undefined)).map((k) => k.id);
+  const kontoIdsUsed = genutzteKontoIds(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
   const tabellenSpalten = kontoIdsUsed.map((id) => ({
     id,

@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (Rechnungen aus den Bildschirmteilen ausgelagert)
+
+### Changed
+- Rechnungen aus Übersicht, Konten- und Depot-Tab, Rebalancing, CSV-Abgleich und App-Rahmen in eigene Dateien verschoben: `src/lib/monatsauswahl.js`, `vergleich.js`, `uebersicht.js`, `depotKennzahlen.js`, `kontenKennzahlen.js`, `rebalancingEingabe.js`. Verhalten unverändert: 13 Ansichten mit erfundenen Beispieldaten vorher und nachher Zeichen für Zeichen gleich.
+
+### Added
+- 19 weitere Tests (jetzt 62). Erfundene Beispieldaten für Browser-Vergleiche in `tests/fixtures/`.
+
 ## 2026-12-02 (Tests für die Rechenlogik)
 
 ### Added

@@ -1,0 +1,618 @@
+{
+  "konten": [
+    {
+      "id": "giro",
+      "name": "Girokonto Test",
+      "aktiv": true,
+      "icon": "wallet",
+      "farbe": "blau",
+      "link": ""
+    },
+    {
+      "id": "tagesgeld",
+      "name": "Tagesgeld Test",
+      "aktiv": true,
+      "icon": "piggy-bank",
+      "farbe": "gelb",
+      "link": ""
+    },
+    {
+      "id": "karte",
+      "name": "Kreditkarte Test",
+      "aktiv": true,
+      "icon": "credit-card",
+      "farbe": "violett",
+      "link": ""
+    },
+    {
+      "id": "altkonto",
+      "name": "Altkonto Test",
+      "aktiv": false,
+      "icon": "landmark",
+      "farbe": "rot",
+      "link": ""
+    }
+  ],
+  "positionen": [
+    {
+      "id": "welt",
+      "name": "ETF Welt Test",
+      "kuerzel": "WELT",
+      "aktiv": true,
+      "icon": "globe",
+      "farbe": "blau",
+      "zielAnteil": 70
+    },
+    {
+      "id": "schwellen",
+      "name": "ETF Schwellen Test",
+      "kuerzel": "SCHW",
+      "aktiv": true,
+      "icon": "trending-up",
+      "farbe": "gruen",
+      "zielAnteil": 30
+    },
+    {
+      "id": "gold",
+      "name": "Gold Test",
+      "kuerzel": "GOLD",
+      "aktiv": true,
+      "icon": "coins",
+      "farbe": "gelb",
+      "zielAnteil": null
+    }
+  ],
+  "entries": [
+    {
+      "monat": "Jan 25",
+      "konten": {
+        "giro": 1200,
+        "karte": -100,
+        "tagesgeld": 5000,
+        "altkonto": 300
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 20,
+          "kurs": 90,
+          "investition": 1800
+        },
+        "schwellen": {
+          "anteile": 40,
+          "kurs": 25,
+          "investition": 1000
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Feb 25",
+      "konten": {
+        "giro": 1275.5,
+        "karte": -140,
+        "tagesgeld": 5100,
+        "altkonto": 250
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 22,
+          "kurs": 91.7,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 41,
+          "kurs": 25.6,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Mär 25",
+      "konten": {
+        "giro": 1351,
+        "karte": -180,
+        "tagesgeld": 0,
+        "altkonto": 200
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 24,
+          "kurs": 93.4,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 42,
+          "kurs": 26.2,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Apr 25",
+      "konten": {
+        "giro": 1426.5,
+        "karte": -220,
+        "tagesgeld": 0,
+        "altkonto": 150
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 26,
+          "kurs": 95.1,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 43,
+          "kurs": 26.8,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Mai 25",
+      "konten": {
+        "giro": 1502,
+        "karte": -100,
+        "tagesgeld": 0,
+        "altkonto": 100
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 28,
+          "kurs": 96.8,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 44,
+          "kurs": 27.4,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Jun 25",
+      "konten": {
+        "giro": 1577.5,
+        "karte": -140,
+        "tagesgeld": 0,
+        "altkonto": 50
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 30,
+          "kurs": 98.5,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 45,
+          "kurs": 25,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Jul 25",
+      "konten": {
+        "giro": 1653,
+        "karte": -180,
+        "tagesgeld": 0
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 32,
+          "kurs": 100.2,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 46,
+          "kurs": 25.6,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Aug 25",
+      "konten": {
+        "giro": 1728.5,
+        "karte": -220,
+        "tagesgeld": 5700
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 34,
+          "kurs": 101.9,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 47,
+          "kurs": 26.2,
+          "investition": 25
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Sep 25",
+      "konten": {
+        "giro": 1804,
+        "karte": -100,
+        "tagesgeld": 5800
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 36,
+          "kurs": 103.6,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 48,
+          "kurs": 26.8,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 204,
+          "investition": 380
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Okt 25",
+      "konten": {
+        "giro": 1879.5,
+        "karte": -140,
+        "tagesgeld": 5900
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 38,
+          "kurs": 105.3,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 49,
+          "kurs": 27.4,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 207,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Nov 25",
+      "konten": {
+        "giro": 1955,
+        "karte": -180,
+        "tagesgeld": 6000
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 40,
+          "kurs": 107,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 50,
+          "kurs": 25,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 210,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Dez 25",
+      "konten": {
+        "giro": 2030.5,
+        "karte": -220,
+        "tagesgeld": 6100
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 42,
+          "kurs": 108.7,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 51,
+          "kurs": 25.6,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 213,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Jan 26",
+      "konten": {
+        "giro": 2106,
+        "karte": -100,
+        "tagesgeld": 6200
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 44,
+          "kurs": 110.4,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 52,
+          "kurs": 26.2,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 216,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Feb 26",
+      "konten": {
+        "giro": 2181.5,
+        "karte": -140,
+        "tagesgeld": 0
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 46,
+          "kurs": 112.1,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 53,
+          "kurs": 26.8,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 219,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Mär 26",
+      "konten": {
+        "giro": 2257,
+        "karte": -180,
+        "tagesgeld": 6400
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 48,
+          "kurs": 113.8,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 54,
+          "kurs": 27.4,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 222,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Apr 26",
+      "konten": {
+        "giro": 2332.5,
+        "karte": -220,
+        "tagesgeld": 6500
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 50,
+          "kurs": 115.5,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 55,
+          "kurs": 25,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 225,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Mai 26",
+      "konten": {
+        "giro": 2408,
+        "karte": -100,
+        "tagesgeld": 6600
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 52,
+          "kurs": 117.2,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 56,
+          "kurs": 25.6,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 228,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Jun 26",
+      "konten": {
+        "giro": 2483.5,
+        "karte": -140,
+        "tagesgeld": 6700
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 54,
+          "kurs": 118.9,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 57,
+          "kurs": 26.2,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 231,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Jul 26",
+      "konten": {
+        "giro": 2559,
+        "karte": -180,
+        "tagesgeld": 6800
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 56,
+          "kurs": 120.6,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 58,
+          "kurs": 26.8,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 234,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Aug 26",
+      "konten": {
+        "giro": 2634.5,
+        "karte": -220,
+        "tagesgeld": 6900
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 58,
+          "kurs": 122.3,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 59,
+          "kurs": 27.4,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 237,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Sep 26",
+      "konten": {
+        "giro": 2710,
+        "karte": -100,
+        "tagesgeld": 7000
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 60,
+          "kurs": 124,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 60,
+          "kurs": 25,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 240,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Okt 26",
+      "konten": {
+        "giro": 2785.5,
+        "karte": -140,
+        "tagesgeld": 7100
+      },
+      "positionen": {
+        "welt": {
+          "anteile": 62,
+          "kurs": 125.7,
+          "investition": 180
+        },
+        "schwellen": {
+          "anteile": 61,
+          "kurs": 25.6,
+          "investition": 25
+        },
+        "gold": {
+          "anteile": 2,
+          "kurs": 243,
+          "investition": 0
+        }
+      },
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "monat": "Nov 26",
+      "konten": {},
+      "positionen": {
+        "welt": {
+          "anteile": null,
+          "kurs": null,
+          "investition": 200
+        }
+      },
+      "updatedAt": "2026-11-02T10:00:00.000Z"
+    }
+  ],
+  "depotLink": "https://example.com/depot"
+}

@@ -1,22 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
 import { parseCsvUmsatz } from "../lib/csvUmsatz.js";
+import { bisherigerKontostand } from "../lib/kontenKennzahlen.js";
 import { fmtEURFull } from "../lib/format.js";
-import { MONAT_NAMEN, monatSortKey } from "../../shared/monat.js";
-
-function bisherigerKontostand(entries, kontoId, zielMonat) {
-  const zielKey = monatSortKey(zielMonat);
-  let bestKey = -Infinity;
-  let wert = 0;
-  for (const e of entries) {
-    const key = monatSortKey(e.monat);
-    if (key < zielKey && key > bestKey && e.konten && e.konten[kontoId] !== undefined) {
-      bestKey = key;
-      wert = e.konten[kontoId];
-    }
-  }
-  return wert;
-}
+import { MONAT_NAMEN } from "../../shared/monat.js";
 
 // Lädt die CSV nur clientseitig (File API) und wertet sie direkt im Speicher aus — kein
 // Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-

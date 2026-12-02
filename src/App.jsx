@@ -9,10 +9,9 @@ import InvestitionMaske from "./components/InvestitionMaske.jsx";
 import VerwaltungModal from "./components/VerwaltungModal.jsx";
 import RebalancingModal from "./components/RebalancingModal.jsx";
 import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./lib/api.js";
-import { fmtZeitpunkt, fmtDatumLang } from "./lib/format.js";
-import { hatEchtenDepotBestand } from "./lib/berechnungen.js";
+import { fmtZeitpunkt } from "./lib/format.js";
+import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.js";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.js";
-import { letzterTagDesMonats } from "../shared/monat.js";
 
 export default function App() {
   const [tab, setTab] = useState("uebersicht");
@@ -78,26 +77,8 @@ export default function App() {
   // zentral ermittelt.
   const positionenFuerRebalancing = aktuellePositionenMitBestand(entries, positionen);
 
-  // Die Monatsübersicht in Konten- und Depot-Tab zeigt jeden Monat, der irgendwo Werte hat (auch nur
-  // auf der jeweils anderen Seite) — so lässt sich z. B. ein Monat, der bisher nur Konto-Werte hatte,
-  // im Depot-Tab per Bearbeiten-Stift nachträglich um Depot-Werte ergänzen. Headline/Kennzahlen der
-  // Tabs beziehen sich dagegen nur auf Monate mit tatsächlichen Werten für ihren eigenen Bereich (siehe
-  // kontenHistorie/depotHistorie in KontenTab/DepotTab). Die Übersicht blendet Monate aus, die in
-  // beiden Bereichen leer sind, damit ein solcher „leerer" Monat nicht als 0 €-Stand erscheint.
-  // depotEntries zählt nur Monate mit echtem Bestand (Anteile+Kurs) — eine reine Investition ohne
-  // Bestand ist noch kein verlässlicher Depot-Datenpunkt (siehe hatEchtenDepotBestand).
-  const kontenEntries = entries.filter((e) => Object.keys(e.konten || {}).length > 0);
-  const depotEntries = entries.filter(hatEchtenDepotBestand);
-  const sichtbareEntries = entries.filter(
-    (e) => Object.keys(e.konten || {}).length > 0 || Object.keys(e.positionen || {}).length > 0
-  );
-  // Für das Stand-Datum zählt ein Monat nur mit echten Konten- oder Depot-Bestandsdaten — eine reine
-  // Investition (ohne Anteile/Kurs) soll das Datum nicht schon auf sich ziehen.
-  const datumsrelevanteEntries = entries.filter((e) => Object.keys(e.konten || {}).length > 0 || hatEchtenDepotBestand(e));
-  const relevanteEntries = tab === "konten" ? kontenEntries : tab === "depot" ? depotEntries : datumsrelevanteEntries;
-  const standDatum = relevanteEntries.length
-    ? fmtDatumLang(letzterTagDesMonats(relevanteEntries[relevanteEntries.length - 1].monat))
-    : "–";
+  const sichtbareEntries = sichtbareMonate(entries);
+  const standDatum = standDatumFuerTab(entries, tab);
 
   const closeEntryModal = () => setEntryModal({ open: false, art: null, monat: null });
   const handleEntrySaved = () => {
