@@ -5,11 +5,11 @@ import {
 } from "recharts";
 import { TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import CustomTooltip from "./CustomTooltip.jsx";
-import { fmtEURFull, fmtPct } from "../lib/format.js";
-import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.js";
-import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.js";
-import { vergleichMitVormonat } from "../lib/vergleich.js";
-import { getKontoIcon } from "../lib/kontoIcons.js";
+import { fmtEURFull, fmtPct } from "../lib/format.ts";
+import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
+import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.ts";
+import { vergleichMitVormonat } from "../lib/vergleich.ts";
+import { getKontoIcon } from "../lib/kontoIcons.ts";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   round, depotWert, hatEchtenDepotBestand, kontenGesamt, gesamtWert, jahrVon,
   depotFarbe, farbeFuerKonto, farbeFuerPosition,
-} from '../src/lib/berechnungen.js';
+} from '../src/lib/berechnungen.ts';
 import { eintraege } from './testdaten.js';
 
 const monat = (m) => eintraege.find((e) => e.monat === m);

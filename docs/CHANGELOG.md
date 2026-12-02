@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (Rechenlogik auf TypeScript umgestellt)
+
+### Changed
+- Die 16 Rechendateien in `src/lib/` und die 4 Dateien in `shared/` sind jetzt `.ts` und werden streng geprüft. Gemeinsame Datentypen in `src/lib/typen.ts` („kein Wert“ = `null`). `src/lib/api.js` und die Bildschirmteile bleiben vorerst JavaScript (Phase 3). Verhalten unverändert: 62 Tests grün, 13 Ansichten mit erfundenen Beispieldaten vorher und nachher Zeichen für Zeichen gleich; der alte Server startet weiter (Node liest die `.ts`-Dateien direkt).
+
 ## 2026-12-02 (Rechnungen aus den Bildschirmteilen ausgelagert)
 
 ### Changed

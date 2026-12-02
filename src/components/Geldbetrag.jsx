@@ -1,4 +1,4 @@
-import { fmtEURFull } from "../lib/format.js";
+import { fmtEURFull } from "../lib/format.ts";
 
 // Zeigt einen Euro-Betrag mit 2 Nachkommastellen, wobei die Nachkommastellen
 // kleiner dargestellt werden als der Rest der Zahl (bessere Lesbarkeit bei großen Zahlen).

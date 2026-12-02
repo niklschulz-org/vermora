@@ -1,7 +1,7 @@
-import { Wallet, PiggyBank, Landmark, CreditCard, Banknote, Building2, Coins, Euro } from "lucide-react";
-import { KONTO_ICON_KEYS, DEFAULT_KONTO_ICON, normalizeKontoIcon } from "../../shared/kontoIconKeys.js";
+import { Wallet, PiggyBank, Landmark, CreditCard, Banknote, Building2, Coins, Euro, type LucideIcon } from "lucide-react";
+import { KONTO_ICON_KEYS, DEFAULT_KONTO_ICON, normalizeKontoIcon, type KontoIconKey } from "../../shared/kontoIconKeys.ts";
 
-const ICON_COMPONENTS = {
+const ICON_COMPONENTS: Record<KontoIconKey, LucideIcon> = {
   wallet: Wallet,
   "piggy-bank": PiggyBank,
   landmark: Landmark,
@@ -12,7 +12,7 @@ const ICON_COMPONENTS = {
   euro: Euro,
 };
 
-const ICON_LABELS = {
+const ICON_LABELS: Record<KontoIconKey, string> = {
   wallet: "Portemonnaie",
   "piggy-bank": "Sparschwein",
   landmark: "Bank/Institut",
@@ -25,7 +25,7 @@ const ICON_LABELS = {
 
 export const KONTO_ICON_OPTIONEN = KONTO_ICON_KEYS.map((key) => ({ key, label: ICON_LABELS[key] }));
 
-export function getKontoIcon(iconKey) {
+export function getKontoIcon(iconKey: unknown): LucideIcon {
   return ICON_COMPONENTS[normalizeKontoIcon(iconKey)];
 }
 

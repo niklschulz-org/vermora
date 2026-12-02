@@ -1,12 +1,12 @@
 // Monate, Formatierung, Eingaben, Auswahllisten (nur erfundene Werte).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../shared/monat.js';
-import { normalizeFarbe } from '../shared/farbKeys.js';
-import { normalizeKontoIcon } from '../shared/kontoIconKeys.js';
-import { normalizePositionIcon } from '../shared/positionIconKeys.js';
-import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.js';
-import { parseNum, jahreOptionen } from '../src/lib/eingabeHelpers.js';
+import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../shared/monat.ts';
+import { normalizeFarbe } from '../shared/farbKeys.ts';
+import { normalizeKontoIcon } from '../shared/kontoIconKeys.ts';
+import { normalizePositionIcon } from '../shared/positionIconKeys.ts';
+import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
+import { parseNum, jahreOptionen } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 

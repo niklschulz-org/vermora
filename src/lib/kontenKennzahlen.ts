@@ -1,0 +1,43 @@
+import { kontenGesamt } from "./berechnungen.ts";
+import { kontenMonate } from "./monatsauswahl.ts";
+import { monatSortKey } from "../../shared/monat.ts";
+import { vergleichMitVormonat, type Vergleich } from "./vergleich.ts";
+import type { Eintrag, Kontostand } from "./typen.ts";
+
+export interface KontenKennzahlen extends Vergleich {
+  last: Eintrag;
+  prevEntry: Eintrag;
+  gesamt: number;
+  prevGesamt: number;
+}
+
+// Kennzahlen des Konten-Tabs (aus KontenTab.jsx ausgelagert, Verhalten unverändert).
+// Headline/Kennzahlen beziehen sich nur auf Monate mit tatsächlichen Konto-Werten.
+// Liefert null, wenn es noch keinen solchen Monat gibt.
+export function kontenKennzahlen(entries: readonly Eintrag[]): KontenKennzahlen | null {
+  const kontenHistorie = kontenMonate(entries);
+  const last = kontenHistorie[kontenHistorie.length - 1];
+  if (!last) return null;
+  const prevEntry = kontenHistorie[kontenHistorie.length - 2] || last;
+  const gesamt = kontenGesamt(last);
+  const prevGesamt = kontenGesamt(prevEntry);
+  return { last, prevEntry, gesamt, prevGesamt, ...vergleichMitVormonat(gesamt, prevGesamt) };
+}
+
+// Letzter bekannter Kontostand vor dem Zielmonat (aus CsvImportKonto.jsx ausgelagert). Grundlage
+// für den CSV-Abgleich: alter Stand + Umsätze des Monats. Ohne früheren Wert: 0. War der letzte
+// frühere Wert ausdrücklich leer gelassen, kommt null zurück (wird beim Abgleich wie 0 gerechnet).
+export function bisherigerKontostand(entries: readonly Eintrag[], kontoId: string, zielMonat: string): Kontostand {
+  const zielKey = monatSortKey(zielMonat);
+  let bestKey = -Infinity;
+  let wert: Kontostand = 0;
+  for (const e of entries) {
+    const key = monatSortKey(e.monat);
+    const stand = e.konten ? e.konten[kontoId] : undefined;
+    if (key < zielKey && key > bestKey && stand !== undefined) {
+      bestKey = key;
+      wert = stand;
+    }
+  }
+  return wert;
+}

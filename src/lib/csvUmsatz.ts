@@ -2,7 +2,7 @@
 // bereits im Speicher gehaltenen Dateitext, hält selbst nichts fest und gibt lediglich das
 // Rechenergebnis zurück (kein DOM-, kein Storage-Zugriff).
 
-function zelleBereinigen(zelle) {
+function zelleBereinigen(zelle: string): string {
   return zelle.trim().replace(/^"|"$/g, "").trim();
 }
 
@@ -10,10 +10,17 @@ function zelleBereinigen(zelle) {
 // Zeitraum o. Ä.) — wir suchen daher gezielt nach der Zeile, die beide Pflichtspalten enthält,
 // statt blind die erste Zeile als Header zu nehmen. Trennzeichen (";" oder ",") wird dabei je
 // Kandidatenzeile mitbestimmt.
-function findeHeader(zeilen) {
-  for (let i = 0; i < zeilen.length; i += 1) {
+interface Header {
+  headerIndex: number;
+  trenner: string;
+  idxWertstellung: number;
+  idxBetrag: number;
+}
+
+function findeHeader(zeilen: readonly string[]): Header | null {
+  for (const [i, zeile] of zeilen.entries()) {
     for (const trenner of [";", ","]) {
-      const zellen = zeilen[i].split(trenner).map(zelleBereinigen);
+      const zellen = zeile.split(trenner).map(zelleBereinigen);
       const normalisiert = zellen.map((z) => z.toLowerCase().replace(/\s+/g, " "));
       const idxWertstellung = normalisiert.indexOf("wertstellung");
       const idxBetrag = normalisiert.findIndex((z) => z === "betrag (€)" || z === "betrag (eur)");
@@ -25,7 +32,7 @@ function findeHeader(zeilen) {
   return null;
 }
 
-function parseWertstellung(str) {
+function parseWertstellung(str: string): { monat: number; jahr: number } | null {
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(str.trim());
   if (!m) return null;
   const monat = Number(m[2]);
@@ -35,7 +42,7 @@ function parseWertstellung(str) {
   return { monat, jahr };
 }
 
-function parseBetrag(str) {
+function parseBetrag(str: string): number {
   const bereinigt = str.trim().replace(/€/g, "").trim();
   if (!bereinigt) return NaN;
   const normalisiert = bereinigt.replace(/\./g, "").replace(",", ".");
@@ -44,7 +51,13 @@ function parseBetrag(str) {
 
 // monatIndex: 0-11, jahr: vierstellig. Liefert { fehler } bei fehlenden Spalten,
 // sonst { fehler: null, anzahl, saldo } (saldo auf Cent gerundet).
-export function parseCsvUmsatz(text, monatIndex, jahr) {
+export interface CsvErgebnis {
+  fehler: string | null;
+  anzahl: number;
+  saldo: number;
+}
+
+export function parseCsvUmsatz(text: string, monatIndex: number, jahr: number): CsvErgebnis {
   const zielMonat = monatIndex + 1;
   const zeilen = text.split(/\r\n|\n|\r/).filter((z) => z.trim() !== "");
   const header = findeHeader(zeilen);
@@ -62,12 +75,16 @@ export function parseCsvUmsatz(text, monatIndex, jahr) {
 
   let anzahl = 0;
   let saldo = 0;
-  for (let i = headerIndex + 1; i < zeilen.length; i += 1) {
-    const zellen = zeilen[i].split(trenner).map(zelleBereinigen);
+  for (const zeile of zeilen.slice(headerIndex + 1)) {
+    const zellen = zeile.split(trenner).map(zelleBereinigen);
     if (zellen.length < minSpalten) continue;
-    const datum = parseWertstellung(zellen[idxWertstellung]);
+    const wertstellung = zellen[idxWertstellung];
+    const betragZelle = zellen[idxBetrag];
+    // Kann nach der Spaltenprüfung nicht mehr fehlen.
+    if (wertstellung === undefined || betragZelle === undefined) continue;
+    const datum = parseWertstellung(wertstellung);
     if (!datum || datum.monat !== zielMonat || datum.jahr !== jahr) continue;
-    const betrag = parseBetrag(zellen[idxBetrag]);
+    const betrag = parseBetrag(betragZelle);
     if (Number.isNaN(betrag)) continue;
     anzahl += 1;
     saldo += betrag;

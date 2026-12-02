@@ -1,3 +1,14 @@
+import type { Eintrag } from "./typen.ts";
+
+export interface VerlaufsZeile {
+  monat: string;
+  wert: number;
+  investition: number;
+  kursgewinn: number;
+  kumInvestition: number;
+  kumKursgewinn: number;
+}
+
 // Investition wird pro Position und Monat manuell erfasst (der gespeicherte Kurs ist ein
 // Monatsend-Stichtag, nicht der tatsächliche Kaufkurs — die Investitionshöhe lässt sich daher
 // nicht aus der Anteile-Differenz herleiten). Der Kursgewinn ergibt sich als Restgröße:
@@ -10,7 +21,11 @@
 // zählt aber sofort zu kumInvestition. Sobald wieder ein echter Wert vorliegt, wird der Kursgewinn
 // über den gesamten Zeitraum seit der letzten bekannten Messung auf einmal nachgeholt (abzüglich
 // aller in der Zwischenzeit erfassten Investitionen).
-function berechneVerlauf(entries, wertFn, investitionFn) {
+function berechneVerlauf(
+  entries: readonly Eintrag[],
+  wertFn: (entry: Eintrag) => number | null,
+  investitionFn: (entry: Eintrag) => number,
+): VerlaufsZeile[] {
   let kumInvestition = 0;
   let kumKursgewinn = 0;
   let letzterBekannterWert = 0;
@@ -40,7 +55,7 @@ function berechneVerlauf(entries, wertFn, investitionFn) {
   });
 }
 
-export const berechnePositionInvestitionsVerlauf = (entries, positionId) =>
+export const berechnePositionInvestitionsVerlauf = (entries: readonly Eintrag[], positionId: string): VerlaufsZeile[] =>
   berechneVerlauf(
     entries,
     (entry) => {

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Wallet } from "lucide-react";
-import { berechneRebalancing } from "../lib/rebalancing.js";
-import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.js";
-import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.js";
+import { berechneRebalancing } from "../lib/rebalancing.ts";
+import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.ts";
+import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 
 function AllokationsZeile({ label, prozent, ziel, color }) {
   const leer = prozent === null;

@@ -1,5 +1,15 @@
-import { round, depotWert, kontenGesamt, gesamtWert, jahrVon } from "./berechnungen.js";
-import { hatKontenWerte, verlaesslicheMonate } from "./monatsauswahl.js";
+import { round, depotWert, kontenGesamt, gesamtWert, jahrVon } from "./berechnungen.ts";
+import { hatKontenWerte, verlaesslicheMonate } from "./monatsauswahl.ts";
+import type { Eintrag, Konto } from "./typen.ts";
+
+/** Eine Zeile der Diagrammdaten; zusätzlich ein Feld je genutztem Konto (Konto-ID). `null` = Lücke im Diagramm. */
+export interface ChartZeile {
+  monat: string;
+  Depot: number | null;
+  Konten: number | null;
+  Gesamt: number;
+  [kontoId: string]: string | number | null;
+}
 
 // Rechnungen der Übersicht (aus UebersichtTab.jsx ausgelagert, Verhalten unverändert).
 
@@ -8,17 +18,16 @@ import { hatKontenWerte, verlaesslicheMonate } from "./monatsauswahl.js";
 // des letzten gezeigten Monats ergibt sich frei aus dem Schrittabstand. Der chronologisch letzte Monat
 // bekommt nie eine eigene Beschriftung — dort ist am rechten Rand (schmaler Rand für ein breites Diagramm)
 // nicht genug Platz, um sie vollständig darzustellen, sie würde also abgeschnitten.
-export function berechneAchsenTicks(monate, maxTicks = 12) {
+export function berechneAchsenTicks<T>(monate: readonly T[], maxTicks = 12): T[] {
   const ohneLetzten = monate.slice(0, -1);
   if (ohneLetzten.length <= maxTicks) return ohneLetzten;
   const step = Math.ceil(ohneLetzten.length / maxTicks);
-  const ticks = [];
-  for (let i = 0; i < ohneLetzten.length; i += step) ticks.push(ohneLetzten[i]);
-  return ticks;
+  // Jeder step-te Monat, beginnend beim ersten.
+  return ohneLetzten.filter((_, i) => i % step === 0);
 }
 
 // IDs aller Konten, die in irgendeinem Monat einen Eintrag haben (auch null).
-export const genutzteKontoIds = (entries, konten) =>
+export const genutzteKontoIds = (entries: readonly Eintrag[], konten: readonly Konto[]): string[] =>
   konten.filter((k) => entries.some((e) => e.konten[k.id] !== undefined)).map((k) => k.id);
 
 // Eine Serie soll im Chart nur dort als Linie/Fläche erscheinen, wo es tatsächlich einen Wert
@@ -27,7 +36,7 @@ export const genutzteKontoIds = (entries, konten) =>
 // direkt angrenzend an eine aktive Phase bleibt aber als echter Punkt erhalten (Linie „berührt" 0 und
 // setzt danach fort), statt als Lücke zu verschwinden — nur Nullmonate ohne Nachbarwert ungleich 0
 // werden zur Lücke (null). Verändert die Zeilen direkt.
-export function nulleIsolierteNullphasen(zeilen, id) {
+export function nulleIsolierteNullphasen(zeilen: ChartZeile[], id: string): void {
   const werte = zeilen.map((row) => row[id]);
   zeilen.forEach((row, i) => {
     if (werte[i] !== 0) return;
@@ -41,11 +50,17 @@ export function nulleIsolierteNullphasen(zeilen, id) {
 // Anteile/Kurs) ist kein verlässlicher Chart-Datenpunkt — er würde Depot/Gesamt fälschlich auf 0
 // einbrechen lassen. Solche Monate bleiben in der Monatsübersicht sichtbar, fließen aber nicht in
 // Charts/Kennzahlen ein.
-export function uebersichtsDaten(entries, konten) {
+export interface UebersichtsDaten {
+  kontoIdsUsed: string[];
+  chartEntries: Eintrag[];
+  fullData: ChartZeile[];
+}
+
+export function uebersichtsDaten(entries: readonly Eintrag[], konten: readonly Konto[]): UebersichtsDaten {
   const kontoIdsUsed = genutzteKontoIds(entries, konten);
   const chartEntries = verlaesslicheMonate(entries);
   const fullData = chartEntries.map((e) => {
-    const row = {
+    const row: ChartZeile = {
       monat: e.monat,
       Depot: round(depotWert(e), 2),
       Konten: round(kontenGesamt(e), 2),
@@ -67,21 +82,37 @@ export function uebersichtsDaten(entries, konten) {
 // Gesamtstand darstellt. Ohne diesen Filter würde die Kopfzahl fälschlich auf diesen
 // unfertigen Zwischenstand springen (im Extremfall auf 0 €, wenn noch keine anderen Werte
 // für den Monat erfasst sind). Liefert null, wenn es noch keinen solchen Monat gibt.
-export function kopfzahlMonate(entries, chartEntries, fullData) {
-  const vollstaendige = fullData.filter((_, i) => hatKontenWerte(chartEntries[i]));
-  if (vollstaendige.length === 0) return null;
+export interface KopfzahlMonate {
+  last: ChartZeile;
+  prev: ChartZeile;
+  neuesterMonat: string;
+  unfertigerMonatVorhanden: boolean;
+}
+
+export function kopfzahlMonate(
+  entries: readonly Eintrag[],
+  chartEntries: readonly Eintrag[],
+  fullData: readonly ChartZeile[],
+): KopfzahlMonate | null {
+  // fullData und chartEntries sind gleich lang (Zeile i gehört zu Monat i).
+  const vollstaendige = fullData.filter((_, i) => {
+    const e = chartEntries[i];
+    return e !== undefined && hatKontenWerte(e);
+  });
   const last = vollstaendige[vollstaendige.length - 1];
+  const neuester = entries[entries.length - 1];
+  if (!last || !neuester) return null;
   const prev = vollstaendige[vollstaendige.length - 2] || last;
-  const neuesterMonat = entries[entries.length - 1].monat;
+  const neuesterMonat = neuester.monat;
   return { last, prev, neuesterMonat, unfertigerMonatVorhanden: neuesterMonat !== last.monat };
 }
 
 // Zeitraum-Auswahl für das Diagramm: letzte 12 Monate, laufendes Jahr (des Kopfzahl-Monats) oder alles.
-export function zeitraumDaten(fullData, zeitraum, last) {
+export function zeitraumDaten(fullData: ChartZeile[], zeitraum: string, last: { monat: string }): ChartZeile[] {
   if (zeitraum === "1J") return fullData.slice(-12);
   if (zeitraum === "YTD") return fullData.filter((d) => jahrVon(d.monat) === jahrVon(last.monat));
   return fullData;
 }
 
 // Anteil in Prozent am Gesamtvermögen (Kacheln „Liquidität“/„Depot“); bei Gesamt 0: 0.
-export const anteilAmGesamt = (teil, gesamt) => (gesamt ? (teil / gesamt) * 100 : 0);
+export const anteilAmGesamt = (teil: number, gesamt: number): number => (gesamt ? (teil / gesamt) * 100 : 0);

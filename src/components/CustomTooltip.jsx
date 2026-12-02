@@ -1,4 +1,4 @@
-import { fmtEUR } from "../lib/format.js";
+import { fmtEUR } from "../lib/format.ts";
 
 // mitSumme zeigt zusätzlich die Gesamtsumme des Monats an (aus den Rohdaten des Datenpunkts,
 // nicht aus den gerenderten Chart-Serien — "Gesamt" ist selbst keine eigene Fläche/Linie im Chart).

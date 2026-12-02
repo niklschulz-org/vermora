@@ -1,9 +1,9 @@
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { fmtEURFull } from "../lib/format.js";
-import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.js";
-import { kontenKennzahlen } from "../lib/kontenKennzahlen.js";
-import { genutzteKontoIds } from "../lib/uebersicht.js";
-import { getKontoIcon } from "../lib/kontoIcons.js";
+import { fmtEURFull } from "../lib/format.ts";
+import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.ts";
+import { kontenKennzahlen } from "../lib/kontenKennzahlen.ts";
+import { genutzteKontoIds } from "../lib/uebersicht.ts";
+import { getKontoIcon } from "../lib/kontoIcons.ts";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
 

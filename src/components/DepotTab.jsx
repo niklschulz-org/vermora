@@ -1,7 +1,7 @@
-import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.js";
+import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import { ArrowUpRight, ArrowDownRight, AlertTriangle } from "lucide-react";
-import { depotWert } from "../lib/berechnungen.js";
-import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.js";
+import { depotWert } from "../lib/berechnungen.ts";
+import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
 import Geldbetrag from "./Geldbetrag.jsx";
 import MonatsTabelle from "./MonatsTabelle.jsx";
 

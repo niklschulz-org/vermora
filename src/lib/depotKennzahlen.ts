@@ -1,8 +1,30 @@
-import { depotWert } from "./berechnungen.js";
-import { aktuellePositionenMitBestand } from "./aktuellePositionen.js";
-import { berechnePositionInvestitionsVerlauf } from "./investition.js";
-import { depotMonate } from "./monatsauswahl.js";
-import { vergleichMitVormonat } from "./vergleich.js";
+import { depotWert } from "./berechnungen.ts";
+import { aktuellePositionenMitBestand, type AktuellePosition } from "./aktuellePositionen.ts";
+import { berechnePositionInvestitionsVerlauf } from "./investition.ts";
+import { depotMonate } from "./monatsauswahl.ts";
+import { vergleichMitVormonat, type Vergleich } from "./vergleich.ts";
+import type { Eintrag, Position } from "./typen.ts";
+
+export interface PositionMitAnteil extends AktuellePosition {
+  anteilAmDepot: number;
+}
+
+export interface PositionMitInvestition extends AktuellePosition {
+  kumInvestition: number;
+  kumKursgewinn: number;
+}
+
+export interface DepotKennzahlen extends Vergleich {
+  gesamt: number;
+  prevGesamt: number;
+  positionenMitAnteil: PositionMitAnteil[];
+  zielAbweichung: boolean;
+  positionenMitInvestition: PositionMitInvestition[];
+  gesamtInvestition: number;
+  gesamtKursgewinn: number;
+  gesamtRendite: number | null;
+  investitionAnteilProzent: number;
+}
 
 // Kennzahlen des Depot-Tabs (aus DepotTab.jsx ausgelagert, Verhalten unverändert).
 
@@ -10,7 +32,7 @@ import { vergleichMitVormonat } from "./vergleich.js";
 export const ZIEL_ABWEICHUNG_GRENZE = 5;
 
 // Wert einer Position in einem Monat für die Monatstabelle; ohne Anteile oder Kurs: kein Wert.
-export function positionsWertImMonat(entry, positionId) {
+export function positionsWertImMonat(entry: Eintrag, positionId: string): number | undefined {
   const p = entry.positionen[positionId];
   return p && p.anteile != null && p.kurs != null ? p.anteile * p.kurs : undefined;
 }
@@ -18,11 +40,12 @@ export function positionsWertImMonat(entry, positionId) {
 // Headline/Kennzahlen beziehen sich nur auf Monate mit echtem Depot-Bestand (Anteile+Kurs bekannt) —
 // ein Monat, der nur eine Investition ohne Anteile/Kurs enthält, zählt hier bewusst noch nicht mit.
 // Liefert null, wenn es noch keinen solchen Monat gibt.
-export function depotKennzahlen(entries, positionen) {
+export function depotKennzahlen(entries: readonly Eintrag[], positionen: readonly Position[]): DepotKennzahlen | null {
   const depotHistorie = depotMonate(entries);
-  if (depotHistorie.length === 0) return null;
+  const letzter = depotHistorie[depotHistorie.length - 1];
+  if (!letzter) return null;
 
-  const prevEntry = depotHistorie[depotHistorie.length - 2] || depotHistorie[depotHistorie.length - 1];
+  const prevEntry = depotHistorie[depotHistorie.length - 2] || letzter;
   const positions = aktuellePositionenMitBestand(entries, positionen);
   const gesamt = positions.reduce((s, p) => s + p.wert, 0);
   const prevGesamt = depotWert(prevEntry);

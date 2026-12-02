@@ -1,7 +1,7 @@
 // Investitionsverlauf und Kursgewinn (nur erfundene Daten).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berechnePositionInvestitionsVerlauf } from '../src/lib/investition.js';
+import { berechnePositionInvestitionsVerlauf } from '../src/lib/investition.ts';
 import { eintraege } from './testdaten.js';
 
 const zeile = (monat, wert, investition, kursgewinn, kumInvestition, kumKursgewinn) => ({

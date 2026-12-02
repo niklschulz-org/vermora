@@ -1,7 +1,7 @@
 // Rebalancing-Rechner: nur Käufe ganzer Anteile (nur erfundene Daten).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berechneRebalancing } from '../src/lib/rebalancing.js';
+import { berechneRebalancing } from '../src/lib/rebalancing.ts';
 
 const pos = (id, anteile, kurs, zielAnteil) => ({
   id, name: `${id} Test`, icon: null, color: 'var(--blau)', anteile, kurs, wert: anteile * kurs, zielAnteil,

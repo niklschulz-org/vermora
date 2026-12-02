@@ -1,7 +1,7 @@
 import { useState, useLayoutEffect } from "react";
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
-import { fmtEURFull, fmtOrDash } from "../lib/format.js";
-import { jahrVon } from "../lib/berechnungen.js";
+import { fmtEURFull, fmtOrDash } from "../lib/format.ts";
+import { jahrVon } from "../lib/berechnungen.ts";
 
 // Wiederverwendbare Monatstabelle mit Jahres-Navigation, genutzt in Übersicht (nur lesend),
 // Depot und Konten (jeweils bearbeitbar, aber nur für ihren eigenen Datenbereich).

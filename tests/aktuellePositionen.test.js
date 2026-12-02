@@ -1,8 +1,8 @@
 // Aktueller Depotbestand je Position (nur erfundene Daten).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aktuellePositionenMitBestand } from '../src/lib/aktuellePositionen.js';
-import { getPositionIcon } from '../src/lib/positionIcons.js';
+import { aktuellePositionenMitBestand } from '../src/lib/aktuellePositionen.ts';
+import { getPositionIcon } from '../src/lib/positionIcons.ts';
 import { eintraege, positionen } from './testdaten.js';
 
 const ohneIcon = ({ icon, ...rest }) => rest;

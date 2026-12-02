@@ -3,16 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   kontenMonate, depotMonate, sichtbareMonate, verlaesslicheMonate, standDatumFuerTab,
-} from '../src/lib/monatsauswahl.js';
-import { vergleichMitVormonat } from '../src/lib/vergleich.js';
+} from '../src/lib/monatsauswahl.ts';
+import { vergleichMitVormonat } from '../src/lib/vergleich.ts';
 import {
   berechneAchsenTicks, nulleIsolierteNullphasen, uebersichtsDaten, kopfzahlMonate, zeitraumDaten, anteilAmGesamt,
-} from '../src/lib/uebersicht.js';
-import { depotKennzahlen, positionsWertImMonat } from '../src/lib/depotKennzahlen.js';
-import { kontenKennzahlen, bisherigerKontostand } from '../src/lib/kontenKennzahlen.js';
+} from '../src/lib/uebersicht.ts';
+import { depotKennzahlen, positionsWertImMonat } from '../src/lib/depotKennzahlen.ts';
+import { kontenKennzahlen, bisherigerKontostand } from '../src/lib/kontenKennzahlen.ts';
 import {
   parseBetrag, formatKursInput, effektiverKurs, hatZielAnteil, positionenMitEingabeKurs,
-} from '../src/lib/rebalancingEingabe.js';
+} from '../src/lib/rebalancingEingabe.ts';
 import { eintraege, konten, positionen } from './testdaten.js';
 
 const monate = (liste) => liste.map((e) => e.monat);

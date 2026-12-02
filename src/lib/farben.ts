@@ -1,6 +1,6 @@
-import { FARB_KEYS, DEFAULT_FARBE, normalizeFarbe } from "../../shared/farbKeys.js";
+import { FARB_KEYS, DEFAULT_FARBE, normalizeFarbe, type FarbKey } from "../../shared/farbKeys.ts";
 
-const FARB_LABELS = {
+const FARB_LABELS: Record<FarbKey, string> = {
   rot: "Rot",
   violett: "Violett",
   blau: "Blau",
@@ -10,7 +10,7 @@ const FARB_LABELS = {
 
 export const FARB_OPTIONEN = FARB_KEYS.map((key) => ({ key, css: `var(--${key})`, label: FARB_LABELS[key] }));
 
-export function resolveFarbe(farbe) {
+export function resolveFarbe(farbe: unknown): string {
   return `var(--${normalizeFarbe(farbe)})`;
 }
 

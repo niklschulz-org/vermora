@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Wallet, TrendingUp, X, AlertTriangle } from "lucide-react";
-import { MONAT_NAMEN } from "../../shared/monat.js";
+import { MONAT_NAMEN } from "../../shared/monat.ts";
 import { createEntry, updateEntry } from "../lib/api.js";
-import { parseNum, jahreOptionen } from "../lib/eingabeHelpers.js";
-import { hatEchtenDepotBestand } from "../lib/berechnungen.js";
+import { parseNum, jahreOptionen } from "../lib/eingabeHelpers.ts";
+import { hatEchtenDepotBestand } from "../lib/berechnungen.ts";
 import CsvImportKonto from "./CsvImportKonto.jsx";
 
 // Erfasst Kontostände und Depot-Bestand (Anteile+Kurs) für einen Monat — bewusst getrennt von der

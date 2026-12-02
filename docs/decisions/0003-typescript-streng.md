@@ -1,6 +1,6 @@
 # 0003 – TypeScript im strengen Modus von Beginn an
 
-**Status:** Gültig (eingerichtet; Umstellung des Codes ab Phase 2)
+**Status:** Gültig (Rechenlogik umgestellt; Oberfläche folgt in Phase 3)
 
 ## Kontext
 

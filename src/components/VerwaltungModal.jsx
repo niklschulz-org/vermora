@@ -8,9 +8,9 @@ import {
   createPosition, updatePosition, deletePosition,
   updateDepotLink,
 } from "../lib/api.js";
-import { KONTO_ICON_OPTIONEN, getKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIcons.js";
-import { POSITION_ICON_OPTIONEN, getPositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIcons.js";
-import { FARB_OPTIONEN } from "../lib/farben.js";
+import { KONTO_ICON_OPTIONEN, getKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIcons.ts";
+import { POSITION_ICON_OPTIONEN, getPositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIcons.ts";
+import { FARB_OPTIONEN } from "../lib/farben.ts";
 
 function LinkFeld({ value, placeholder, onSave, indent = true }) {
   return (

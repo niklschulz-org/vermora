@@ -1,7 +1,7 @@
-import { Globe2, Sparkles, TrendingUp, BarChart3, LineChart, Coins, Landmark, PiggyBank } from "lucide-react";
-import { POSITION_ICON_KEYS, DEFAULT_POSITION_ICON, normalizePositionIcon } from "../../shared/positionIconKeys.js";
+import { Globe2, Sparkles, TrendingUp, BarChart3, LineChart, Coins, Landmark, PiggyBank, type LucideIcon } from "lucide-react";
+import { POSITION_ICON_KEYS, DEFAULT_POSITION_ICON, normalizePositionIcon, type PositionIconKey } from "../../shared/positionIconKeys.ts";
 
-const ICON_COMPONENTS = {
+const ICON_COMPONENTS: Record<PositionIconKey, LucideIcon> = {
   globe: Globe2,
   sparkles: Sparkles,
   "trending-up": TrendingUp,
@@ -12,7 +12,7 @@ const ICON_COMPONENTS = {
   "piggy-bank": PiggyBank,
 };
 
-const ICON_LABELS = {
+const ICON_LABELS: Record<PositionIconKey, string> = {
   globe: "Welt",
   sparkles: "Schwellenländer",
   "trending-up": "Wachstum",
@@ -25,7 +25,7 @@ const ICON_LABELS = {
 
 export const POSITION_ICON_OPTIONEN = POSITION_ICON_KEYS.map((key) => ({ key, label: ICON_LABELS[key] }));
 
-export function getPositionIcon(iconKey) {
+export function getPositionIcon(iconKey: unknown): LucideIcon {
   return ICON_COMPONENTS[normalizePositionIcon(iconKey)];
 }
 

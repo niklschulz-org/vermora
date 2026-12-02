@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
-import { parseCsvUmsatz } from "../lib/csvUmsatz.js";
-import { bisherigerKontostand } from "../lib/kontenKennzahlen.js";
-import { fmtEURFull } from "../lib/format.js";
-import { MONAT_NAMEN } from "../../shared/monat.js";
+import { parseCsvUmsatz } from "../lib/csvUmsatz.ts";
+import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
+import { fmtEURFull } from "../lib/format.ts";
+import { MONAT_NAMEN } from "../../shared/monat.ts";
 
 // Lädt die CSV nur clientseitig (File API) und wertet sie direkt im Speicher aus — kein
 // Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-

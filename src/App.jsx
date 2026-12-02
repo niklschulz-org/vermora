@@ -9,9 +9,9 @@ import InvestitionMaske from "./components/InvestitionMaske.jsx";
 import VerwaltungModal from "./components/VerwaltungModal.jsx";
 import RebalancingModal from "./components/RebalancingModal.jsx";
 import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./lib/api.js";
-import { fmtZeitpunkt } from "./lib/format.js";
-import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.js";
-import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.js";
+import { fmtZeitpunkt } from "./lib/format.ts";
+import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
+import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
 
 export default function App() {
   const [tab, setTab] = useState("uebersicht");

@@ -1,6 +1,9 @@
-import { hatEchtenDepotBestand } from "./berechnungen.js";
-import { fmtDatumLang } from "./format.js";
-import { letzterTagDesMonats } from "../../shared/monat.js";
+import { hatEchtenDepotBestand } from "./berechnungen.ts";
+import { fmtDatumLang } from "./format.ts";
+import { letzterTagDesMonats } from "../../shared/monat.ts";
+import type { Eintrag } from "./typen.ts";
+
+type Werte = Partial<Pick<Eintrag, "konten" | "positionen">>;
 
 // Welche Monate wo zählen (aus App.jsx und den Tabs ausgelagert, Verhalten unverändert).
 //
@@ -12,26 +15,27 @@ import { letzterTagDesMonats } from "../../shared/monat.js";
 // nicht als 0 €-Stand erscheint. Depot-Monate zählen nur mit echtem Bestand (Anteile+Kurs) — eine
 // reine Investition ohne Bestand ist noch kein verlässlicher Depot-Datenpunkt.
 
-export const hatKontenWerte = (entry) => Object.keys(entry.konten || {}).length > 0;
+export const hatKontenWerte = (entry: Werte): boolean => Object.keys(entry.konten || {}).length > 0;
 
-export const hatIrgendwelcheWerte = (entry) =>
+export const hatIrgendwelcheWerte = (entry: Werte): boolean =>
   Object.keys(entry.konten || {}).length > 0 || Object.keys(entry.positionen || {}).length > 0;
 
 // Monat mit Konten-Werten oder echtem Depot-Bestand: zählt für Diagramme und das Stand-Datum.
-export const istVerlaesslicherMonat = (entry) => hatKontenWerte(entry) || hatEchtenDepotBestand(entry);
+export const istVerlaesslicherMonat = (entry: Werte): boolean => hatKontenWerte(entry) || hatEchtenDepotBestand(entry);
 
-export const kontenMonate = (entries) => entries.filter(hatKontenWerte);
+export const kontenMonate = <T extends Werte>(entries: readonly T[]): T[] => entries.filter(hatKontenWerte);
 
-export const depotMonate = (entries) => entries.filter(hatEchtenDepotBestand);
+export const depotMonate = <T extends Werte>(entries: readonly T[]): T[] => entries.filter(hatEchtenDepotBestand);
 
-export const sichtbareMonate = (entries) => entries.filter(hatIrgendwelcheWerte);
+export const sichtbareMonate = <T extends Werte>(entries: readonly T[]): T[] => entries.filter(hatIrgendwelcheWerte);
 
-export const verlaesslicheMonate = (entries) => entries.filter(istVerlaesslicherMonat);
+export const verlaesslicheMonate = <T extends Werte>(entries: readonly T[]): T[] => entries.filter(istVerlaesslicherMonat);
 
 // "Stand"-Datum oben rechts: letzter Tag des letzten relevanten Monats des aktiven Tabs. Eine reine
 // Investition (ohne Anteile/Kurs) soll das Datum nicht schon auf sich ziehen.
-export function standDatumFuerTab(entries, tab) {
+export function standDatumFuerTab(entries: readonly Eintrag[], tab: string): string {
   const relevante =
     tab === "konten" ? kontenMonate(entries) : tab === "depot" ? depotMonate(entries) : verlaesslicheMonate(entries);
-  return relevante.length ? fmtDatumLang(letzterTagDesMonats(relevante[relevante.length - 1].monat)) : "–";
+  const letzter = relevante[relevante.length - 1];
+  return letzter ? fmtDatumLang(letzterTagDesMonats(letzter.monat)) : "–";
 }

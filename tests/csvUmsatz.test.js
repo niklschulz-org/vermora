@@ -1,7 +1,7 @@
 // CSV-Umsatzabgleich (nur erfundene Umsätze).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsvUmsatz } from '../src/lib/csvUmsatz.js';
+import { parseCsvUmsatz } from '../src/lib/csvUmsatz.ts';
 
 const CSV_SEMIKOLON = [
   '"Konto:";"Girokonto Test";',

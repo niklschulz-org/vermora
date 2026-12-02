@@ -1,0 +1,39 @@
+import { resolveFarbe } from "./farben.ts";
+import type { Eintrag } from "./typen.ts";
+
+export const round = (n: number, d: number): number => Math.round(n * 10 ** d) / 10 ** d;
+
+// Number(null) = 0, Number(undefined) = NaN – genau wie bei der bisherigen Rechnung `anteile * kurs`:
+// Eine Position ohne Anteile oder Kurs (null) zählt im Depotwert als 0 (s. Plan, Beobachtung b).
+export const depotWert = (entry: Partial<Pick<Eintrag, "positionen">>): number =>
+  Object.values(entry.positionen || {}).reduce((sum, p) => sum + Number(p.anteile) * Number(p.kurs), 0);
+
+// Eine Position "hat Bestand" für einen Monat nur, wenn Anteile UND Kurs bekannt sind — nicht schon,
+// wenn nur eine Investition eingetragen wurde (die allein ergibt keinen berechenbaren Wert). Wird
+// überall dort gebraucht, wo ein Monat als "echter" Depot-Datenpunkt zählen soll (Charts, Karten,
+// Stand-Datum) statt als reiner Investitions-Vormerkposten.
+export const hatEchtenDepotBestand = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
+  Object.values(entry.positionen || {}).some((p) => p.anteile != null && p.kurs != null);
+
+// Kein Wert (null) zählt in der Summe wie 0.
+export const kontenGesamt = (entry: Partial<Pick<Eintrag, "konten">>): number =>
+  Object.values(entry.konten || {}).reduce<number>((sum, v) => sum + (v || 0), 0);
+
+export const gesamtWert = (entry: Partial<Pick<Eintrag, "konten" | "positionen">>): number =>
+  depotWert(entry) + kontenGesamt(entry);
+
+/** Zweistelliges Jahr eines Monats, z. B. "Jun 26" -> "26". */
+export const jahrVon = (monat: string): string | undefined => monat.split(" ")[1];
+
+export function depotFarbe(): string {
+  return "var(--gruen)";
+}
+
+// Farben werden ausschließlich in der Verwaltung vergeben (kein index-basiertes Auto-Fallback mehr).
+export function farbeFuerKonto(konto: { farbe?: unknown } | null | undefined): string {
+  return resolveFarbe(konto && konto.farbe);
+}
+
+export function farbeFuerPosition(position: { farbe?: unknown } | null | undefined): string {
+  return resolveFarbe(position && position.farbe);
+}

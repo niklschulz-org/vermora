@@ -1,9 +1,9 @@
 import { Router } from "express";
 import db from "./db.js";
-import { sortByMonat } from "../shared/monat.js";
-import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../shared/kontoIconKeys.js";
-import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../shared/positionIconKeys.js";
-import { normalizeFarbe } from "../shared/farbKeys.js";
+import { sortByMonat } from "../shared/monat.ts";
+import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../shared/kontoIconKeys.ts";
+import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../shared/positionIconKeys.ts";
+import { normalizeFarbe } from "../shared/farbKeys.ts";
 
 const router = Router();
 
