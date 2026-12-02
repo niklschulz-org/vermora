@@ -2,6 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (Eingaben und CSV-Abgleich robuster)
+
+### Changed
+- Eingabemasken verstehen Tausenderpunkte vor dem Komma („1.234,56“). Ohne Komma bleibt der Punkt wie bisher Dezimalzeichen („12.5“), damit gespeicherte Werte unverändert wieder gespeichert werden können.
+- Bestandsmaske warnt beim Speichern, wenn zu Anteilen der Kurs fehlt (die Position zählt sonst als 0 €). Speichern bleibt mit „Trotzdem speichern“ möglich.
+- CSV-Abgleich: Zellen in Anführungszeichen werden als Ganzes gelesen – Beträge wie "12,50" in Dateien mit Komma-Trenner stimmen, und ein Semikolon im Verwendungszweck verschiebt die Spalten nicht mehr.
+- CSV-Abgleich: Ist der letzte frühere Kontostand bewusst leer gelassen, wird nicht mehr mit 0 € gerechnet, sondern ein Hinweis gezeigt.
+
+### Added
+- 5 Tests (jetzt 67); ein Test mit Freigabe an das neue Verhalten angepasst.
+
 ## 2026-12-02 (Rechenlogik auf TypeScript umgestellt)
 
 ### Changed

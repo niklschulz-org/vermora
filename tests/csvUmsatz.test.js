@@ -31,6 +31,17 @@ test('Komma als Trenner, Betrag (EUR), Groß-/Kleinschreibung egal', () => {
   assert.deepEqual(parseCsvUmsatz(csv, 2, 2026), { fehler: null, anzahl: 2, saldo: 70 });
 });
 
+test('Komma als Trenner: Beträge in Anführungszeichen mit Dezimalkomma', () => {
+  // Geändert mit Freigabe (Plan 2.5 c): vorher wurde "12,50" als 12 gelesen.
+  const csv = 'Wertstellung,Text,Betrag (€)\n"03.03.26","Test, mit Komma","12,50"\n"04.03.26",Test,"-1.000,25"\n';
+  assert.deepEqual(parseCsvUmsatz(csv, 2, 2026), { fehler: null, anzahl: 2, saldo: -987.75 });
+});
+
+test('Semikolon im Verwendungszweck verschiebt die Spalten nicht', () => {
+  const csv = '"Wertstellung";"Verwendungszweck";"Betrag (€)"\n"05.03.26";"Miete; März ""Test""";"-500,00 €"\n';
+  assert.deepEqual(parseCsvUmsatz(csv, 2, 2026), { fehler: null, anzahl: 1, saldo: -500 });
+});
+
 test('Saldo wird auf Cent gerundet', () => {
   const csv = 'Wertstellung;Betrag (€)\n01.05.26;0,10\n02.05.26;0,20\n';
   assert.deepEqual(parseCsvUmsatz(csv, 4, 2026), { fehler: null, anzahl: 2, saldo: 0.3 });

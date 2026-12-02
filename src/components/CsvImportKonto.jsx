@@ -44,9 +44,16 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
       setErgebnis({ fehler: null, anzahl: 0 });
     } else {
       const basis = bisherigerKontostand(entries, kontoId, zielMonat);
-      const neu = basis + res.saldo;
-      setErgebnis({ fehler: null, anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
-      onErgebnis(kontoId, neu.toFixed(2).replace(".", ","));
+      if (basis === null) {
+        // Ohne bekannten Vormonatsstand wäre „alt + Umsätze“ geraten – lieber nicht rechnen.
+        setErgebnis({
+          fehler: `${res.anzahl} Buchung${res.anzahl === 1 ? "" : "en"} gefunden (${res.saldo >= 0 ? "+ " : ""}${fmtEURFull(res.saldo)}), aber im letzten früheren Monat ist für dieses Konto kein Kontostand eingetragen. Bitte trage den neuen Kontostand selbst ein.`,
+        });
+      } else {
+        const neu = basis + res.saldo;
+        setErgebnis({ fehler: null, anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
+        onErgebnis(kontoId, neu.toFixed(2).replace(".", ","));
+      }
     }
 
     if (inputRef.current) inputRef.current.value = "";

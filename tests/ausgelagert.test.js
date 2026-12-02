@@ -181,6 +181,16 @@ test('Bisheriger Kontostand vor einem Monat', () => {
   assert.equal(bisherigerKontostand([...eintraege].reverse(), 'tagesgeld', 'Apr 26'), 4000);
 });
 
+test('Bisheriger Kontostand: bewusst leer gelassen ergibt null, nicht 0', () => {
+  // Geändert mit Freigabe (Plan 2.5 e): Der CSV-Abgleich rechnet dann nicht, sondern zeigt einen Hinweis.
+  const liste = [
+    { monat: 'Jan 26', konten: { giro: 500 }, positionen: {} },
+    { monat: 'Feb 26', konten: { giro: null }, positionen: {} },
+  ];
+  assert.equal(bisherigerKontostand(liste, 'giro', 'Mär 26'), null);
+  assert.equal(bisherigerKontostand(liste, 'giro', 'Feb 26'), 500);
+});
+
 // ---- Rebalancing-Eingaben
 
 test('Rebalancing-Betrag: Tausenderpunkte erlaubt, Ungültiges wird 0', () => {

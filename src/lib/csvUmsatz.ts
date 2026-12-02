@@ -2,6 +2,39 @@
 // bereits im Speicher gehaltenen Dateitext, hält selbst nichts fest und gibt lediglich das
 // Rechenergebnis zurück (kein DOM-, kein Storage-Zugriff).
 
+// Teilt eine CSV-Zeile in Zellen. Ein Trennzeichen innerhalb von Anführungszeichen gehört zum
+// Zellinhalt – so bleibt z. B. "12,50" in einer Datei mit Komma als Trenner ein Betrag, und ein
+// Semikolon im Verwendungszweck verschiebt die Spalten nicht. "" in Anführungszeichen steht für ".
+function zeileTeilen(zeile: string, trenner: string): string[] {
+  const zellen: string[] = [];
+  let zelle = "";
+  let inAnfuehrung = false;
+  for (let i = 0; i < zeile.length; i += 1) {
+    const zeichen = zeile[i];
+    if (inAnfuehrung) {
+      if (zeichen === '"' && zeile[i + 1] === '"') {
+        zelle += '"';
+        i += 1;
+      } else if (zeichen === '"') {
+        inAnfuehrung = false;
+      } else {
+        zelle += zeichen;
+      }
+    } else if (zeichen === trenner) {
+      zellen.push(zelle);
+      zelle = "";
+    } else if (zeichen === '"' && zelle.trim() === "") {
+      // Anführungszeichen zählen nur am Anfang einer Zelle als Beginn eines Textfelds.
+      zelle = "";
+      inAnfuehrung = true;
+    } else {
+      zelle += zeichen;
+    }
+  }
+  zellen.push(zelle);
+  return zellen;
+}
+
 function zelleBereinigen(zelle: string): string {
   return zelle.trim().replace(/^"|"$/g, "").trim();
 }
@@ -20,7 +53,7 @@ interface Header {
 function findeHeader(zeilen: readonly string[]): Header | null {
   for (const [i, zeile] of zeilen.entries()) {
     for (const trenner of [";", ","]) {
-      const zellen = zeile.split(trenner).map(zelleBereinigen);
+      const zellen = zeileTeilen(zeile, trenner).map(zelleBereinigen);
       const normalisiert = zellen.map((z) => z.toLowerCase().replace(/\s+/g, " "));
       const idxWertstellung = normalisiert.indexOf("wertstellung");
       const idxBetrag = normalisiert.findIndex((z) => z === "betrag (€)" || z === "betrag (eur)");
@@ -76,7 +109,7 @@ export function parseCsvUmsatz(text: string, monatIndex: number, jahr: number): 
   let anzahl = 0;
   let saldo = 0;
   for (const zeile of zeilen.slice(headerIndex + 1)) {
-    const zellen = zeile.split(trenner).map(zelleBereinigen);
+    const zellen = zeileTeilen(zeile, trenner).map(zelleBereinigen);
     if (zellen.length < minSpalten) continue;
     const wertstellung = zellen[idxWertstellung];
     const betragZelle = zellen[idxBetrag];

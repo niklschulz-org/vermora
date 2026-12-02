@@ -6,7 +6,7 @@ import { normalizeFarbe } from '../shared/farbKeys.ts';
 import { normalizeKontoIcon } from '../shared/kontoIconKeys.ts';
 import { normalizePositionIcon } from '../shared/positionIconKeys.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
-import { parseNum, jahreOptionen } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, positionenOhneKurs, jahreOptionen } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 
@@ -77,9 +77,33 @@ test('Zahleneingabe: Komma oder Punkt als Dezimalzeichen', () => {
   assert.ok(Number.isNaN(parseNum('abc')));
 });
 
-test('Zahleneingabe: Tausenderpunkte werden heute NICHT verstanden', () => {
-  // Heutiges Verhalten: "1.234,56" ergibt keine Zahl (die Maske zeigt dann einen Fehler).
-  assert.ok(Number.isNaN(parseNum('1.234,56')));
+test('Zahleneingabe: Tausenderpunkte vor dem Komma werden verstanden', () => {
+  // Geändert mit Freigabe (Plan 2.5 a): vorher ergab "1.234,56" keine Zahl.
+  assert.equal(parseNum('1.234,56'), 1234.56);
+  assert.equal(parseNum('12.345.678,9'), 12345678.9);
+  assert.equal(parseNum('-1.000,00'), -1000);
+  assert.equal(parseNum('1234,56'), 1234.56);
+});
+
+test('Zahleneingabe: ohne Komma bleibt der Punkt Dezimalzeichen, falsche Gruppen sind ungültig', () => {
+  // So lassen sich gespeicherte Werte, die die Maske mit Punkt vorbelegt, unverändert speichern.
+  assert.equal(parseNum('1.234'), 1.234);
+  assert.equal(parseNum('12.345'), 12.345);
+  assert.ok(Number.isNaN(parseNum('1.23,5')));
+  assert.ok(Number.isNaN(parseNum('1.2345,6')));
+  assert.ok(Number.isNaN(parseNum('1.234.5')));
+});
+
+test('Positionen mit Anteilen, aber ohne Kurs', () => {
+  assert.deepEqual(
+    positionenOhneKurs([
+      { name: 'Welt-ETF Test', anteile: 10, kurs: null },
+      { name: 'Schwellen-ETF Test', anteile: 5, kurs: 20 },
+      { name: 'Nur Kurs Test', anteile: null, kurs: 30 },
+      { name: 'Leer Test', anteile: null, kurs: null },
+    ]),
+    ['Welt-ETF Test'],
+  );
 });
 
 test('Jahresauswahl: drei Jahre zurück bis ein Jahr voraus', () => {

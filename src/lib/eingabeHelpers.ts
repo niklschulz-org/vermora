@@ -1,5 +1,28 @@
-// Ersetzt nur das erste Komma; Tausenderpunkte ("1.234,56") ergeben NaN (s. Plan, Beobachtung a).
-export const parseNum = (v: unknown): number => Number(String(v).replace(",", "."));
+// Gültige Tausendergruppen vor dem Komma, z. B. "1.234" oder "-12.345.678".
+const MIT_TAUSENDERPUNKTEN = /^\s*[+-]?\d{1,3}(\.\d{3})+$/;
+
+// Zahleneingabe der Masken. Das erste Komma ist das Dezimalzeichen; davor dürfen Tausenderpunkte
+// stehen ("1.234,56" -> 1234.56), aber nur in gültigen Dreiergruppen ("1.23,5" -> NaN).
+// Ohne Komma gilt ein Punkt wie bisher als Dezimalzeichen ("12.5" -> 12.5, "1.234" -> 1.234): Die
+// Masken füllen gespeicherte Werte mit Punkt vor, die sich so unverändert wieder speichern lassen.
+// Ungültiges ergibt NaN (die Maske zeigt dann einen Fehler).
+export function parseNum(v: unknown): number {
+  const text = String(v);
+  const komma = text.indexOf(",");
+  if (komma === -1) return Number(text);
+  const vorKomma = text.slice(0, komma);
+  const nachKomma = text.slice(komma + 1);
+  if (!vorKomma.includes(".")) return Number(`${vorKomma}.${nachKomma}`);
+  if (!MIT_TAUSENDERPUNKTEN.test(vorKomma)) return NaN;
+  return Number(`${vorKomma.replace(/\./g, "")}.${nachKomma}`);
+}
+
+/** Namen der Positionen, bei denen Anteile eingetragen sind, der Kurs aber fehlt. */
+export function positionenOhneKurs(
+  werte: readonly { name: string; anteile: number | null; kurs: number | null }[],
+): string[] {
+  return werte.filter((w) => w.anteile !== null && w.kurs === null).map((w) => w.name);
+}
 
 export function jahreOptionen(): string[] {
   const jetzt = new Date().getFullYear();

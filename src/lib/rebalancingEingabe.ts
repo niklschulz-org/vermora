@@ -2,8 +2,9 @@ import type { AktuellePosition } from "./aktuellePositionen.ts";
 
 // Eingaben des Rebalancing-Rechners (aus RebalancingModal.jsx ausgelagert, Verhalten unverändert).
 
-// Anders als parseNum (eingabeHelpers.js) versteht diese Funktion Tausenderpunkte ("2.500,50"),
-// und ungültige Eingaben ergeben 0 statt NaN.
+// Versteht wie parseNum (eingabeHelpers.ts) Tausenderpunkte vor dem Komma ("2.500,50"). Anders als
+// dort gilt ein Punkt hier immer als Tausenderpunkt ("2.500" -> 2500), und ungültige Eingaben ergeben
+// 0 statt NaN.
 export function parseBetrag(str: string): number {
   const bereinigt = str.replace(/\./g, "").replace(",", ".").trim();
   const n = Number(bereinigt);

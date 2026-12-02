@@ -25,8 +25,8 @@ export function kontenKennzahlen(entries: readonly Eintrag[]): KontenKennzahlen 
 }
 
 // Letzter bekannter Kontostand vor dem Zielmonat (aus CsvImportKonto.jsx ausgelagert). Grundlage
-// für den CSV-Abgleich: alter Stand + Umsätze des Monats. Ohne früheren Wert: 0. War der letzte
-// frühere Wert ausdrücklich leer gelassen, kommt null zurück (wird beim Abgleich wie 0 gerechnet).
+// für den CSV-Abgleich: alter Stand + Umsätze des Monats. Ohne früheren Eintrag: 0. War der letzte
+// frühere Wert ausdrücklich leer gelassen, kommt null zurück – der Abgleich rechnet dann nicht.
 export function bisherigerKontostand(entries: readonly Eintrag[], kontoId: string, zielMonat: string): Kontostand {
   const zielKey = monatSortKey(zielMonat);
   let bestKey = -Infinity;
