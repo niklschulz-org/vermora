@@ -1,0 +1,134 @@
+import { useEffect, useRef, useState } from "react";
+import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
+import { parseCsvUmsatz } from "../lib/csvUmsatz.js";
+import { fmtEURFull } from "../lib/format.js";
+import { MONAT_NAMEN, monatSortKey } from "../../shared/monat.js";
+
+function bisherigerKontostand(entries, kontoId, zielMonat) {
+  const zielKey = monatSortKey(zielMonat);
+  let bestKey = -Infinity;
+  let wert = 0;
+  for (const e of entries) {
+    const key = monatSortKey(e.monat);
+    if (key < zielKey && key > bestKey && e.konten && e.konten[kontoId] !== undefined) {
+      bestKey = key;
+      wert = e.konten[kontoId];
+    }
+  }
+  return wert;
+}
+
+// Lädt die CSV nur clientseitig (File API) und wertet sie direkt im Speicher aus — kein
+// Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-
+// inhalt noch das File-Objekt weiter referenziert; der <input>-Wert wird zurückgesetzt.
+export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, onErgebnis }) {
+  const [kontoId, setKontoId] = useState(konten[0]?.id ?? "");
+  const [dragActive, setDragActive] = useState(false);
+  const [ergebnis, setErgebnis] = useState(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    setErgebnis(null);
+  }, [monatName, jahrKurz, kontoId]);
+
+  if (konten.length === 0) return null;
+
+  const zielMonat = `${monatName} ${jahrKurz}`;
+  const monatIndex = MONAT_NAMEN.indexOf(monatName);
+  const jahrVoll = 2000 + Number(jahrKurz);
+
+  const verarbeiteDatei = async (file) => {
+    if (!file) return;
+    let inhalt;
+    try {
+      inhalt = await file.text();
+    } catch {
+      setErgebnis({ fehler: "Datei konnte nicht gelesen werden." });
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+
+    const res = parseCsvUmsatz(inhalt, monatIndex, jahrVoll);
+    inhalt = null; // Dateiinhalt diente nur der Berechnung, wird nicht weiter gehalten.
+
+    if (res.fehler) {
+      setErgebnis({ fehler: res.fehler });
+    } else if (res.anzahl === 0) {
+      setErgebnis({ fehler: null, anzahl: 0 });
+    } else {
+      const basis = bisherigerKontostand(entries, kontoId, zielMonat);
+      const neu = basis + res.saldo;
+      setErgebnis({ fehler: null, anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
+      onErgebnis(kontoId, neu.toFixed(2).replace(".", ","));
+    }
+
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  return (
+    <div className="csv-import">
+      {konten.length > 1 && (
+        <label className="field csv-import-konto-feld">
+          <span>Konto für CSV-Import</span>
+          <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
+            {konten.map((k) => (
+              <option key={k.id} value={k.id}>{k.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <div
+        className={`csv-dropzone${dragActive ? " active" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragActive(false);
+          verarbeiteDatei(e.dataTransfer.files?.[0]);
+        }}
+        onClick={() => inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+      >
+        <Upload size={16} />
+        <span>CSV-Datei hierher ziehen oder klicken zum Auswählen</span>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".csv"
+          style={{ display: "none" }}
+          onChange={(e) => verarbeiteDatei(e.target.files?.[0])}
+        />
+      </div>
+
+      {ergebnis && (
+        <div className={`csv-ergebnis${ergebnis.fehler ? " fehler" : ergebnis.anzahl === 0 ? " hinweis" : ""}`}>
+          {ergebnis.fehler ? (
+            <>
+              <AlertTriangle size={13} />
+              <span>{ergebnis.fehler}</span>
+            </>
+          ) : ergebnis.anzahl === 0 ? (
+            <>
+              <AlertTriangle size={13} />
+              <span>Keine Umsätze für {zielMonat} gefunden.</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={13} />
+              <span>
+                {ergebnis.anzahl} Buchung{ergebnis.anzahl === 1 ? "" : "en"} für {zielMonat} gefunden ·{" "}
+                <span className={ergebnis.saldo >= 0 ? "csv-saldo-positiv" : "csv-saldo-negativ"}>
+                  {ergebnis.saldo >= 0 ? "+ " : ""}{fmtEURFull(ergebnis.saldo)}
+                </span>
+                {" · Neuer Kontostand: "}
+                <strong>{fmtEURFull(ergebnis.neuerKontostand)}</strong>
+              </span>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

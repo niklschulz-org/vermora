@@ -1,0 +1,18 @@
+# Vermora
+
+Persönliches Vermögensdashboard als Web-App für Mac und iPhone: Kontostände, Depot und Investitionen Monat für Monat erfassen und auswerten.
+
+## Grundsätze
+
+- **Daten bleiben auf deinen Geräten.** Die App speichert alles lokal im Browser (IndexedDB). Es gibt keinen Server, kein Konto und kein Tracking.
+- **Sicherung per Datei.** Backups werden manuell als JSON-Datei exportiert und wieder importiert.
+- **Funktioniert offline** nach dem ersten Laden und lässt sich auf dem Home-Bildschirm bzw. im Dock installieren.
+- Dieses Repository enthält **nur Code** und erfundene Testdaten, niemals echte Vermögensdaten.
+
+## Stand
+
+Im Umbau. Der Code ist derzeit noch die übernommene Fassung einer lokalen Mac-Anwendung (React, Express, SQLite). Ziel und Entscheidungen: [`docs/architecture.md`](docs/architecture.md) und [`docs/decisions/`](docs/decisions/).
+
+## Lizenz
+
+Noch nicht festgelegt.

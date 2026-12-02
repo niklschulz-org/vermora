@@ -1,0 +1,25 @@
+# Echte Daten – niemals ins Repo (s. CLAUDE.md)
+server/data/
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*backup*.json
+*export*.json
+*import*.json
+vermoegen*.json
+vermora*.json
+
+# Erzeugt
+node_modules/
+dist/
+coverage/
+
+# Lokale Einstellungen und Geheimnisse
+.env
+.env.*
+.claude/settings.local.json
+
+# Mac
+.DS_Store
