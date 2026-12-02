@@ -10,7 +10,8 @@
     "build": "vite build",
     "start": "node server/index.js",
     "check": "node scripts/check-repo.js",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "TZ=Europe/Berlin node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "better-sqlite3": "^11.3.0",

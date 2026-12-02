@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (Tests für die Rechenlogik)
+
+### Added
+- 43 Tests mit erfundenen Daten für Berechnungen, Investitionsverlauf/Kursgewinn, Rebalancing, CSV-Umsätze, Monate, Formatierung und Eingaben (`tests/`, `npm test`). Laufen auch vor jedem Commit.
+
 ## 2026-12-02 (Sicherheitsupdates)
 
 ### Security

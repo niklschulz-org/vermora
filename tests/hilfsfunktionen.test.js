@@ -1,0 +1,92 @@
+// Monate, Formatierung, Eingaben, Auswahllisten (nur erfundene Werte).
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../shared/monat.js';
+import { normalizeFarbe } from '../shared/farbKeys.js';
+import { normalizeKontoIcon } from '../shared/kontoIconKeys.js';
+import { normalizePositionIcon } from '../shared/positionIconKeys.js';
+import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.js';
+import { parseNum, jahreOptionen } from '../src/lib/eingabeHelpers.js';
+
+const NBSP = ' ';
+
+test('Monatsnamen in deutscher Kurzform', () => {
+  assert.deepEqual(MONAT_NAMEN, ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']);
+});
+
+test('Monate sortieren über den Jahreswechsel', () => {
+  assert.ok(monatSortKey('Dez 25') < monatSortKey('Jan 26'));
+  const sortiert = sortByMonat([{ monat: 'Jan 26' }, { monat: 'Mär 25' }, { monat: 'Dez 25' }, { monat: 'Feb 26' }]);
+  assert.deepEqual(sortiert.map((e) => e.monat), ['Mär 25', 'Dez 25', 'Jan 26', 'Feb 26']);
+});
+
+test('sortByMonat: eigener Schlüssel, Original bleibt unverändert', () => {
+  const liste = [{ m: 'Jun 26' }, { m: 'Mai 26' }];
+  assert.deepEqual(sortByMonat(liste, (x) => x.m).map((x) => x.m), ['Mai 26', 'Jun 26']);
+  assert.deepEqual(liste.map((x) => x.m), ['Jun 26', 'Mai 26']);
+});
+
+test('Letzter Tag des Monats, auch im Schaltjahr', () => {
+  const tag = (m) => { const d = letzterTagDesMonats(m); return [d.getFullYear(), d.getMonth() + 1, d.getDate()]; };
+  assert.deepEqual(tag('Jun 26'), [2026, 6, 30]);
+  assert.deepEqual(tag('Feb 24'), [2024, 2, 29]);
+  assert.deepEqual(tag('Feb 26'), [2026, 2, 28]);
+  assert.deepEqual(tag('Dez 25'), [2025, 12, 31]);
+});
+
+test('Unbekannte Farben und Symbole fallen auf den Standard zurück', () => {
+  assert.equal(normalizeFarbe('violett'), 'violett');
+  assert.equal(normalizeFarbe('#ff0000'), 'blau');
+  assert.equal(normalizeKontoIcon('euro'), 'euro');
+  assert.equal(normalizeKontoIcon(undefined), 'wallet');
+  assert.equal(normalizePositionIcon('coins'), 'coins');
+  assert.equal(normalizePositionIcon('gibt-es-nicht'), 'globe');
+});
+
+test('Euro-Beträge', () => {
+  assert.equal(fmtEUR(1234.56), `1.235${NBSP}€`);
+  assert.equal(fmtEUR(-50), `-50${NBSP}€`);
+  assert.equal(fmtEURFull(1500.5), `1.500,50${NBSP}€`);
+  assert.equal(fmtEURFull(0), `0,00${NBSP}€`);
+});
+
+test('Kein Wert zeigt Strich, 0 zeigt 0,00 €', () => {
+  assert.equal(fmtOrDash(undefined), '–');
+  assert.equal(fmtOrDash(null), '–');
+  assert.equal(fmtOrDash(0), `0,00${NBSP}€`);
+});
+
+test('Anteile ganzzahlig, Prozent mit einer Nachkommastelle', () => {
+  assert.equal(fmtAnteileGanz(1234.4), '1.234');
+  assert.equal(fmtAnteileGanz(2.5), '3');
+  assert.equal(fmtPct(12.34), '12,3 %');
+  assert.equal(fmtPct(0), '0,0 %');
+});
+
+test('Zeitpunkt und Datum (deutsche Zeit)', () => {
+  assert.equal(fmtZeitpunkt(null), null);
+  assert.equal(fmtZeitpunkt('2026-01-15T09:05:00Z'), '15.01.2026, 10:05');
+  assert.equal(fmtDatumLang(new Date(2026, 5, 30)), '30. Juni 2026');
+});
+
+test('Zahleneingabe: Komma oder Punkt als Dezimalzeichen', () => {
+  assert.equal(parseNum('12,5'), 12.5);
+  assert.equal(parseNum('12.5'), 12.5);
+  assert.equal(parseNum(7), 7);
+  assert.equal(parseNum('-3,25'), -3.25);
+  assert.ok(Number.isNaN(parseNum('abc')));
+});
+
+test('Zahleneingabe: Tausenderpunkte werden heute NICHT verstanden', () => {
+  // Heutiges Verhalten: "1.234,56" ergibt keine Zahl (die Maske zeigt dann einen Fehler).
+  assert.ok(Number.isNaN(parseNum('1.234,56')));
+});
+
+test('Jahresauswahl: drei Jahre zurück bis ein Jahr voraus', () => {
+  mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 15) });
+  try {
+    assert.deepEqual(jahreOptionen(), ['23', '24', '25', '26', '27']);
+  } finally {
+    mock.timers.reset();
+  }
+});

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Startet vor jedem Commit das Prüfskript und die Typprüfung (s. CLAUDE.md). Schlägt es fehl,
+# Startet vor jedem Commit Prüfskript, Typprüfung und Tests (s. CLAUDE.md). Schlägt es fehl,
 # wird nicht gespeichert. Aktiviert über: git config core.hooksPath scripts/hooks
 if ! command -v node >/dev/null 2>&1; then
   [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1
@@ -12,3 +12,6 @@ node scripts/check-repo.js || exit 1
 echo "Typprüfung …"
 npx --no-install tsc -p . || { echo "✗ Typprüfung fehlgeschlagen, Commit abgebrochen." >&2; exit 1; }
 echo "✓ Typprüfung bestanden."
+echo "Tests …"
+npm test --silent >/dev/null 2>&1 || { npm test --silent 2>&1 | grep -E "^✖|AssertionError" >&2; echo "✗ Tests fehlgeschlagen, Commit abgebrochen." >&2; exit 1; }
+echo "✓ Tests bestanden."

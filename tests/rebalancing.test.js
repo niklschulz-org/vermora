@@ -1,0 +1,74 @@
+// Rebalancing-Rechner: nur Käufe ganzer Anteile (nur erfundene Daten).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { berechneRebalancing } from '../src/lib/rebalancing.js';
+
+const pos = (id, anteile, kurs, zielAnteil) => ({
+  id, name: `${id} Test`, icon: null, color: 'var(--blau)', anteile, kurs, wert: anteile * kurs, zielAnteil,
+});
+
+// Gesamtwert 2000: Welt 50 %, Schwellen 30 %, Gold 20 % (ohne Zielanteil)
+const depot = () => [pos('welt', 10, 100, 70), pos('schwellen', 20, 30, 30), pos('gold', 8, 50, null)];
+
+const kurz = (ergebnis) => ergebnis.positionen.map((p) => [p.id, p.kaufAnteile]);
+
+test('Ohne Zielanteile: Hinweis, keine Positionen', () => {
+  const e = berechneRebalancing([pos('welt', 10, 100, null), pos('gold', 1, 50, 0)], 500);
+  assert.equal(e.fehler, 'Lege für mindestens eine Position einen Zielanteil fest, um den Rechner zu nutzen.');
+  assert.deepEqual(e.positionen, []);
+  assert.equal(e.gesamtVorher, 1050);
+  assert.equal(e.restbetrag, 0);
+});
+
+test('Ohne Einzahlung: Ruhezustand, Kandidaten ohne Kauf mit heutigem Anteil', () => {
+  const e = berechneRebalancing(depot(), 0);
+  assert.equal(e.fehler, null);
+  assert.equal(e.gesamtVorher, 2000);
+  assert.equal(e.vNeu, 2000);
+  assert.deepEqual(kurz(e), [['welt', 0], ['schwellen', 0]]);
+  assert.equal(e.positionen[0].anteilVorherProzent, 50);
+  assert.equal(e.positionen[1].anteilNachherProzent, 30);
+});
+
+test('Einzahlung kleiner als günstigster Kurs: Hinweis, Betrag bleibt Rest', () => {
+  const e = berechneRebalancing(depot(), 20);
+  assert.equal(e.fehler, 'Der Einzahlungsbetrag reicht nicht aus, um mindestens einen Anteil zu kaufen.');
+  assert.equal(e.restbetrag, 20);
+  assert.deepEqual(kurz(e), [['welt', 0], ['schwellen', 0]]);
+});
+
+test('Budget reicht nicht für alle Lücken: anteilig kürzen, Rest optimal verteilen', () => {
+  const e = berechneRebalancing(depot(), 1000);
+  assert.equal(e.fehler, null);
+  assert.equal(e.vNeu, 3000);
+  assert.deepEqual(kurz(e), [['welt', 7], ['schwellen', 10]]);
+  assert.equal(e.restbetrag, 0);
+  const [welt, schwellen] = e.positionen;
+  assert.equal(welt.kaufWert, 700);
+  assert.equal(welt.anteileNachher, 17);
+  assert.equal(welt.wertNachher, 1700);
+  assert.equal(schwellen.wertNachher, 900);
+  assert.equal(schwellen.anteilNachherProzent, 30);
+});
+
+test('Alle Lücken schließbar: Überschuss nach Zielanteilen verteilt', () => {
+  const e = berechneRebalancing([pos('a', 10, 100, 40), pos('b', 20, 50, 40)], 1000);
+  assert.deepEqual(kurz(e), [['a', 5], ['b', 10]]);
+  assert.equal(e.restbetrag, 0);
+});
+
+test('Niemand unter Ziel: Kauf dort, wo die Quote am stärksten zurückliegt', () => {
+  const e = berechneRebalancing([pos('a', 14, 100, 50), pos('b', 20, 30, 20)], 60);
+  assert.deepEqual(kurz(e), [['a', 0], ['b', 2]]);
+  assert.equal(e.restbetrag, 0);
+});
+
+test('Nie Verkäufe, nie mehr ausgeben als eingezahlt', () => {
+  for (const einzahlung of [30, 99.99, 250, 1234.56, 10000]) {
+    const e = berechneRebalancing(depot(), einzahlung);
+    const ausgegeben = e.positionen.reduce((s, p) => s + p.kaufWert, 0);
+    assert.ok(e.positionen.every((p) => p.kaufAnteile >= 0 && Number.isInteger(p.kaufAnteile)), `${einzahlung}`);
+    assert.ok(ausgegeben <= einzahlung + 1e-9, `${einzahlung}`);
+    assert.ok(Math.abs(ausgegeben + e.restbetrag - einzahlung) < 1e-6, `${einzahlung}`);
+  }
+});
