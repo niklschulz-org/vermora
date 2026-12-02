@@ -9,7 +9,8 @@
     "dev:client": "vite",
     "build": "vite build",
     "start": "node server/index.js",
-    "check": "node scripts/check-repo.js"
+    "check": "node scripts/check-repo.js",
+    "typecheck": "tsc -p ."
   },
   "dependencies": {
     "better-sqlite3": "^11.3.0",
@@ -20,8 +21,11 @@
     "recharts": "^2.13.3"
   },
   "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
+    "typescript": "^7.0.2",
     "vite": "^6.0.5"
   },
   "allowScripts": {

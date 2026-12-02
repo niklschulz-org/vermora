@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (TypeScript eingerichtet)
+
+### Added
+- TypeScript 7 im strengen Modus (`tsconfig.json`), Typbeschreibungen für React 18, Befehl `npm run typecheck`, der auch vor jedem Commit läuft. Bestehende `.js`/`.jsx`-Dateien werden vorerst nicht geprüft ([ADR 0003](decisions/0003-typescript-streng.md)).
+
 ## 2026-12-02 (Projektgerüst)
 
 ### Added

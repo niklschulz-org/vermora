@@ -26,6 +26,7 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 - Arbeit in Feature-Branches. Nach `main` (= Veröffentlichung) nur auf ausdrückliche Anweisung.
 - Commits mit der GitHub-`noreply`-Adresse (in diesem Repo lokal eingestellt).
 - **Vor jedem Commit läuft `npm run check`** (`scripts/check-repo.js`) automatisch über `scripts/hooks/pre-commit`. Es blockiert Datenbanken, Datenordner, Backup-/Export-/Importdateien (nur am Namen erkannt, nie geöffnet), lokale Pfade, fremde E-Mail-Adressen, IBAN-ähnliche Nummern, Tailscale-Adressen, tote Verweise und fehlende Statuszeilen. Nie mit `--no-verify` umgehen. Nach einem neuen Klonen einmal `git config core.hooksPath scripts/hooks` ausführen.
+- **TypeScript im strengen Modus** ([ADR 0003](docs/decisions/0003-typescript-streng.md)): `npm run typecheck` läuft ebenfalls vor jedem Commit. Neue Dateien als `.ts`/`.tsx` schreiben. Alte `.js`/`.jsx` werden noch nicht geprüft und erst umgestellt, wenn Tests sie absichern. „Kein Wert“ als `null` typisieren, nie als `0`. Typfehler nicht mit `any`, `@ts-ignore` oder `as` wegdrücken, sondern beheben.
 
 ## Doku bei jeder Änderung mitpflegen
 
@@ -42,4 +43,4 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 
 ## Stand
 
-Phase 1 (Projektgerüst). Der Code ist noch die übernommene Fassung der alten App (React + Express + SQLite). Prüfskript und `.gitignore` stehen; TypeScript folgt.
+Phase 1 (Projektgerüst). Der Code ist noch die übernommene Fassung der alten App (React + Express + SQLite). Prüfskript, `.gitignore` und TypeScript stehen; der Code selbst ist noch unverändert.

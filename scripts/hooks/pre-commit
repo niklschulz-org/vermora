@@ -1,5 +1,5 @@
 #!/bin/sh
-# Startet vor jedem Commit das Prüfskript (s. CLAUDE.md). Schlägt es fehl,
+# Startet vor jedem Commit das Prüfskript und die Typprüfung (s. CLAUDE.md). Schlägt es fehl,
 # wird nicht gespeichert. Aktiviert über: git config core.hooksPath scripts/hooks
 if ! command -v node >/dev/null 2>&1; then
   [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1
@@ -8,4 +8,7 @@ if ! command -v node >/dev/null 2>&1; then
   echo "✗ Node.js nicht gefunden – Prüfung nicht möglich, Commit abgebrochen." >&2
   exit 1
 fi
-exec node scripts/check-repo.js
+node scripts/check-repo.js || exit 1
+echo "Typprüfung …"
+npx --no-install tsc -p . || { echo "✗ Typprüfung fehlgeschlagen, Commit abgebrochen." >&2; exit 1; }
+echo "✓ Typprüfung bestanden."

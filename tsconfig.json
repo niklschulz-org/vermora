@@ -1,0 +1,25 @@
+{
+  // Typprüfung im strengen Modus (ADR 0003). Vite übersetzt den Code selbst;
+  // tsc prüft nur und erzeugt keine Dateien.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // Während der Umstellung: alte .js/.jsx-Dateien dürfen importiert werden,
+    // werden aber noch nicht geprüft. Umgestellte Dateien (.ts/.tsx) schon.
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["src", "shared"]
+}
