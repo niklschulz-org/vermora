@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-02 (Sicherheitsupdates)
+
+### Security
+- Kleine Updates innerhalb der Hauptversionen (u. a. `vite` 6.4.6, `concurrently` 9.2.5, `express` 4.22.3 und abhängige Pakete). `npm audit` meldet 0 Lücken. Große Versionssprünge (React 19, Vite 8, Recharts 3, lucide-react 1) folgen getrennt nach Phase 2.
+
 ## 2026-12-02 (TypeScript eingerichtet)
 
 ### Added
