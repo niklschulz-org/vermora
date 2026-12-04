@@ -16,6 +16,10 @@ import type { ChartZeile } from "../lib/uebersicht.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 
 // Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
+// Achsenbeschriftung der Diagramme. Recharts setzt sie als SVG-Attribut, dort wirkt keine
+// CSS-Variable – Wert entspricht --schrift-klein (src/styles/global.css).
+const DIAGRAMM_SCHRIFT = 12;
+
 const kontoWert = (zeile: ChartZeile, id: string): number => {
   const wert = zeile[id];
   return typeof wert === "number" ? wert : 0;
@@ -42,7 +46,7 @@ interface AchsenTickProps {
 function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
   const text = payload && sichtbareTicks.has(payload.value) ? payload.value : "";
   return (
-    <text x={x} y={y + 4} dy={8} textAnchor="middle" fontSize={11} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
+    <text x={x} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
       {text}
     </text>
   );
@@ -58,7 +62,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (entries.length === 0) {
     return (
-      <div className="headline-label" style={{ marginTop: 20 }}>
+      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über den „+“-Button ein.
       </div>
     );
@@ -68,7 +72,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (kopf === null) {
     return (
-      <div className="headline-label" style={{ marginTop: 20 }}>
+      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
         Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
         Gesamtvermögen berechnet werden kann.
       </div>
@@ -128,7 +132,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
                 {a.label}
               </div>
               <div className="account-value num"><Geldbetrag value={a.val} /></div>
-              <div className="num" style={{ fontSize: 11, color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
+              <div className="num" style={{ fontSize: "var(--schrift-klein)", color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
                 {d >= 0 ? "+" : ""}{fmtEURFull(d)} ggü. Vormonat
               </div>
             </div>
@@ -162,7 +166,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis tick={{ fontSize: 11, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
+          <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
           <Tooltip content={<CustomTooltip mitSumme />} />
           <Area type="linear" dataKey="Depot" stackId="1" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
@@ -205,7 +209,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis tick={{ fontSize: 11, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
+          <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="linear" dataKey="Konten" stroke="var(--blau)" strokeWidth={1.5} fill="url(#g-vgl-konten)" connectNulls={false} isAnimationActive={false} />

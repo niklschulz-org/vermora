@@ -5,6 +5,7 @@
 Eine reine Browser-App ohne eigenen Server, hervorgegangen aus der bisherigen lokalen Mac-Anwendung:
 
 - **Oberfläche:** React 19 mit Vite 8, Diagramme mit Recharts 3, Symbole mit lucide-react 1, eine CSS-Datei (`src/styles/global.css`).
+- **Gestaltung:** Abstände, Schriftgrößen, Rundungen und Schatten als Design-Tokens am Anfang von `src/styles/global.css`, eine Breiten-Grenze (unter 768 px = iPhone), Eingabefelder mit 16 px ([ADR 0009](decisions/0009-layout-grundsaetze.md)).
 - **Daten:** im Browser (IndexedDB über Dexie), angesprochen ausschließlich über `src/daten/api.ts` (siehe unten). Der frühere Server (Express mit SQLite) ist entfernt; `npm run dev` startet nur noch Vite.
 - **Rechenlogik:** frei von der Oberfläche in `src/lib/` (Berechnungen, Investitionen, Rebalancing, CSV-Umsätze, Formatierung, Monatsformat, dazu Monatsauswahl, Vormonatsvergleich und die Kennzahlen von Übersicht, Konten- und Depot-Tab). Die Bildschirmteile rechnen selbst nichts mehr Wesentliches. Abgesichert durch Tests in `tests/`; die gemeinsamen Datentypen stehen in `src/lib/typen.ts`.
 - **Sprache:** der gesamte Code in `src/` ist TypeScript (`.ts`, Bildschirmteile `.tsx`) und wird bei jedem Commit streng geprüft. Die Prüfung der Bildschirmteile sichern die Typprüfung und der Vergleich der 13 Ansichten im Browser ab; Rechentests gibt es für die ausgelagerte Logik.
@@ -62,6 +63,7 @@ Später: eigener Server liefert die App aus und synchronisiert
 | Datenmodell | Eine Zeile je Wert, UUIDs, Zeitstempel ([ADR 0006](decisions/0006-datenmodell.md)) |
 | Schutzregel | Content-Security-Policy als Meta-Tag, nur eigene Adresse ([ADR 0007](decisions/0007-schutzregel-csp.md)) |
 | Installation | Manifest und Service Worker mit vite-plugin-pwa, Updates nur auf Tippen ([ADR 0008](decisions/0008-installierbar-offline.md)) |
+| Layout | Design-Tokens, eine Breiten-Grenze, nichts nur per Maus ([ADR 0009](decisions/0009-layout-grundsaetze.md)) |
 | Offline und Installation | Web-App-Manifest und Service Worker (Phase 6) |
 
 ## Später: eigener Server

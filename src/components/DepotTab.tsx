@@ -16,7 +16,7 @@ interface Props {
 export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="headline-label" style={{ marginTop: 20 }}>
+      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über den „+“-Button ein.
       </div>
     );
@@ -29,7 +29,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     // Monatsübersicht zeigt also nur die Konto-Monate, damit sich darüber Depot-Werte nachtragen lassen.
     return (
       <>
-        <div className="headline-label" style={{ marginTop: 20 }}>
+        <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
           Noch keine Depot-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </div>
         <div className="section-title">Monatsübersicht</div>
@@ -84,7 +84,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                   <div className="alloc-ziel" style={{ left: `${p.zielAnteil}%` }} title={`Ziel: ${fmtPct(p.zielAnteil)}`} />
                 )}
               </div>
-              <div className="num" style={{ fontSize: 11, color: "var(--ink-soft)", marginTop: 4 }}>
+              <div className="num" style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)", marginTop: "var(--abstand-1)" }}>
                 {fmtPct(anteilAmDepot)} des Depots
                 {p.zielAnteil !== null && ` · Ziel ${fmtPct(p.zielAnteil)}`}
               </div>
@@ -93,7 +93,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
         })}
       </div>
       {zielAbweichung && (
-        <div className="delta-pill delta-down" style={{ marginTop: 10 }}>
+        <div className="delta-pill delta-down" style={{ marginTop: "var(--abstand-25)" }}>
           <AlertTriangle size={13} />
           Positionsanteile weichen um mehr als 5% vom Zielwert ab.
         </div>
@@ -152,7 +152,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
               <tr key={p.id} className="num">
                 <td style={{ fontFamily: "IBM Plex Sans" }}>
                   {p.name}
-                  {p.kuerzel && <div style={{ fontSize: 10.5, color: "var(--ink-soft)" }}>{p.kuerzel}</div>}
+                  {p.kuerzel && <div style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)" }}>{p.kuerzel}</div>}
                 </td>
                 <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>
                 <td>{fmtEURFull(p.kurs ?? 0)}</td>

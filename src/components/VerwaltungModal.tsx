@@ -57,7 +57,7 @@ function ZielAnteilFeld({ value, onSave }: { value: number | null; onSave: (ziel
         defaultValue={value ?? ""}
         onBlur={(e) => onSave(e.target.value)}
       />
-      <span className="num" style={{ fontSize: 11.5, color: "var(--ink-soft)" }}>%</span>
+      <span className="num" style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)" }}>%</span>
       <span className="verwaltung-detail-label">Zielanteil am Depot</span>
     </div>
   );
@@ -556,7 +556,7 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
           <div className="vw-panel">
             <LinkFeld value={depotLink} placeholder="Link zum Online-Banking (Depot)" onSave={changeDepotLink} indent={false} />
 
-            <div className="verwaltung-list" style={{ marginTop: 14 }}>
+            <div className="verwaltung-list" style={{ marginTop: "var(--abstand-4)" }}>
               {positionen.map((p) => (
                 <VerwaltungZeile
                   key={p.id}

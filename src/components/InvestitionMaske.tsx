@@ -114,7 +114,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
         </div>
 
         {istGesperrt ? (
-          <div className="field" style={{ marginBottom: 16 }}>
+          <div className="field" style={{ marginBottom: "var(--abstand-4)" }}>
             <span>Monat</span>
             <input type="text" value={lockedMonat} disabled />
           </div>

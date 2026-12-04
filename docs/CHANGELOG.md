@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Layout-Fundament)
+
+### Changed
+- Design-Tokens für Abstände, Schriftgrößen, Rundungen und Schatten an einer Stelle in `src/styles/global.css`; alle Einzelwerte im CSS und in den Bildschirmteilen darauf umgestellt ([ADR 0009](decisions/0009-layout-grundsaetze.md), Plan 7.1).
+- Schrift etwas größer: kleinste Schrift 12 px statt 10 px, Text und Tabellen 14 px statt 12–13 px; aus 14 Schriftgrößen werden 8 Stufen.
+- Alle Eingabefelder mit 16 px Schrift (das iPhone zoomt sonst beim Antippen hinein).
+- Breiten-Grenze für die iPhone-Darstellung bei 768 px statt 560 px.
+
 ## 2026-12-04 (Version 0.5.1)
 
 ### Changed

@@ -18,7 +18,7 @@ interface Props {
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="headline-label" style={{ marginTop: 20 }}>
+      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über den „+“-Button ein.
       </div>
     );
@@ -29,7 +29,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
   if (kennzahlen === null) {
     return (
       <>
-        <div className="headline-label" style={{ marginTop: 20 }}>
+        <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
           Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </div>
         <div className="section-title">Monatsübersicht</div>
@@ -81,7 +81,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
                 {a.label}
               </div>
               <div className="account-value num"><Geldbetrag value={a.val} /></div>
-              <div className="num" style={{ fontSize: 11, color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
+              <div className="num" style={{ fontSize: "var(--schrift-klein)", color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
                 {d >= 0 ? "+" : ""}{fmtEURFull(d)} ggü. Vormonat
               </div>
             </div>
