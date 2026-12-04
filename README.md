@@ -15,4 +15,6 @@ Im Umbau. Die App läuft bereits ganz im Browser (React, Daten in IndexedDB); Of
 
 ## Lizenz
 
-Noch nicht festgelegt.
+Für den Code von Vermora gibt es bewusst keine offene Lizenz: Er darf angesehen, aber nicht weiterverwendet werden.
+
+Die mitgelieferte Schrift **IBM Plex Sans** (`public/fonts/`) steht unter der SIL Open Font License 1.1, Copyright © 2017 IBM Corp.; der Lizenztext liegt in [`public/fonts/OFL.txt`](public/fonts/OFL.txt).

@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Vorbereitung für GitHub)
+
+### Added
+- Lizenztext der Schrift IBM Plex Sans (`public/fonts/OFL.txt`, SIL Open Font License 1.1), wie die Lizenz es bei Weitergabe verlangt; Hinweis im README.
+
+### Changed
+- README: Für den Code von Vermora gibt es bewusst keine offene Lizenz.
+
 ## 2026-12-04 (Umzug der Daten geprüft)
 
 ### Changed
