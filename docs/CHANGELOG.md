@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Datenschicht im Browser)
+
+### Added
+- Datenbank im Browser mit Dexie (`src/daten/datenbank.ts`) nach dem neuen Datenmodell und eine Datenschicht mit denselben Befehlen wie die bisherige Server-Verbindung (`src/daten/datenschicht.ts`). Die App nutzt sie noch nicht.
+- Umwandlung „Jun 26“ ↔ `2026-06` in `shared/monat.ts`.
+- 20 Tests mit nachgebautem Browser-Speicher (`fake-indexeddb`), jetzt 87; Gegenprobe mit zwei absichtlichen Fehlern erkannt.
+
 ## 2026-12-04 (Große Versionssprünge)
 
 ### Changed

@@ -18,6 +18,22 @@ export function sortByMonat<T>(entries: readonly T[], key: (e: T) => string = mo
   return [...entries].sort((a, b) => monatSortKey(key(a)) - monatSortKey(key(b)));
 }
 
+// Speicherformat der Datenbank (ADR 0006): "Jun 26" <-> "2026-06". Die Anzeige bleibt "Jun 26".
+// Unbekannte Formate werfen einen Fehler, statt still einen falschen Monat zu speichern.
+export function monatZuSchluessel(monat: string): string {
+  const treffer = /^(\S+) (\d{2})$/.exec(monat);
+  const index = treffer ? monatsIndex(treffer[1]) : -1;
+  if (!treffer || index === -1) throw new Error(`Ungültiger Monat: "${monat}"`);
+  return `20${treffer[2]}-${String(index + 1).padStart(2, "0")}`;
+}
+
+export function schluesselZuMonat(schluessel: string): string {
+  const treffer = /^20(\d{2})-(\d{2})$/.exec(schluessel);
+  const name = treffer ? MONAT_NAMEN[Number(treffer[2]) - 1] : undefined;
+  if (!treffer || name === undefined) throw new Error(`Ungültiger Monatsschlüssel: "${schluessel}"`);
+  return `${name} ${treffer[1]}`;
+}
+
 // Letzter Kalendertag des angegebenen Monats, z. B. "Jun 26" -> Date(2026, 5, 30).
 export function letzterTagDesMonats(monat: string): Date {
   const [name, jahrKurz] = monat.split(" ");

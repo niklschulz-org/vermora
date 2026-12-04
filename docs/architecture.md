@@ -11,6 +11,21 @@ Der Code ist die übernommene Fassung der bisherigen lokalen Mac-Anwendung:
 
 Server und SQLite werden in Phase 3 durch eine lokale Datenbank im Browser ersetzt.
 
+## Datenschicht im Browser (Phase 3, gebaut, noch nicht angeschlossen)
+
+- `src/daten/datenbank.ts`: Aufbau der IndexedDB-Datenbank mit Dexie nach [ADR 0006](decisions/0006-datenmodell.md) – Tabellen `konten`, `positionen`, `kontostaende`, `depotstaende`, `investitionen`, `einstellungen`, `meta`. Monate als `JJJJ-MM`, Wert-Zeilen mit der ID „Monat|Konto“ bzw. „Monat|Position“.
+- `src/daten/datenschicht.ts`: dieselben Befehle wie `src/lib/api.js` (`getState`, `createKonto`, `updateEntry`, …) mit den Regeln aus `server/routes.js`; dazu `richteEin` (Beispieldaten beim allerersten Start), `importState` (Sicherung im bisherigen Format) und `letzteAenderung`. Nach außen bleibt das bisherige Format (ein Eintrag je Monat, „Jun 26“).
+- Löschen setzt eine Löschmarke (`deletedAt`), statt Zeilen zu entfernen; ein Import ersetzt dagegen alles vollständig.
+- Tests: `tests/datenschicht.test.js` mit `fake-indexeddb` (nachgebauter Browser-Speicher) und erfundenen Daten.
+
+Bewusste Abweichungen vom alten Server:
+- Neue Konten und Positionen bekommen eine zufällige ID statt einer aus dem Namen abgeleiteten; importierte IDs bleiben.
+- Ein Monat ohne einen einzigen Wert existiert nicht mehr als leere Hülle.
+- Eine Position ohne Anteile, Kurs und Investition wird nicht gespeichert (die Masken entfernen solche Angaben ohnehin).
+- Die Werte eines Monats stehen in der Reihenfolge der Konten bzw. Positionen in der Verwaltung, nicht in der Reihenfolge des Speicherns.
+- Beispieldaten nur beim allerersten Start und ohne Banknamen; der alte Server legte sie bei jedem Start ohne Konten neu an.
+- Ein Monat, der in einer Sicherung doppelt vorkommt, oder ein unlesbarer Monat bricht den Import ab; die bisherigen Daten bleiben dann unverändert.
+
 ## Ziel
 
 ```

@@ -1,6 +1,6 @@
 # 0004 – Lokale Datenhaltung mit IndexedDB und Dexie
 
-**Status:** Gültig (noch nicht umgesetzt)
+**Status:** Gültig (Datenschicht gebaut; die App nutzt sie ab Phase 3 Teil 2)
 
 ## Kontext
 
