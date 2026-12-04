@@ -1,4 +1,4 @@
-import { MONAT_NAMEN } from "../../shared/monat.ts";
+import { MONAT_NAMEN } from "./monat.ts";
 
 // Gültige Tausendergruppen vor dem Komma, z. B. "1.234" oder "-12.345.678".
 const MIT_TAUSENDERPUNKTEN = /^\s*[+-]?\d{1,3}(\.\d{3})+$/;

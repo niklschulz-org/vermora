@@ -1,5 +1,5 @@
 import { Wallet, PiggyBank, Landmark, CreditCard, Banknote, Building2, Coins, Euro, type LucideIcon } from "lucide-react";
-import { KONTO_ICON_KEYS, DEFAULT_KONTO_ICON, normalizeKontoIcon, type KontoIconKey } from "../../shared/kontoIconKeys.ts";
+import { KONTO_ICON_KEYS, DEFAULT_KONTO_ICON, normalizeKontoIcon, type KontoIconKey } from "./kontoIconKeys.ts";
 
 const ICON_COMPONENTS: Record<KontoIconKey, LucideIcon> = {
   wallet: Wallet,

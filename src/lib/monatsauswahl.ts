@@ -1,6 +1,6 @@
 import { hatEchtenDepotBestand } from "./berechnungen.ts";
 import { fmtDatumLang } from "./format.ts";
-import { letzterTagDesMonats } from "../../shared/monat.ts";
+import { letzterTagDesMonats } from "./monat.ts";
 import type { Eintrag } from "./typen.ts";
 
 type Werte = Partial<Pick<Eintrag, "konten" | "positionen">>;

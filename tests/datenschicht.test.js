@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VermoraDatenbank } from '../src/daten/datenbank.ts';
 import { erstelleDatenschicht } from '../src/daten/datenschicht.ts';
-import { monatZuSchluessel, schluesselZuMonat } from '../shared/monat.ts';
+import { monatZuSchluessel, schluesselZuMonat } from '../src/lib/monat.ts';
 
 const BEISPIEL = JSON.parse(readFileSync(new URL('./fixtures/beispieldaten-app.json', import.meta.url), 'utf8'));
 

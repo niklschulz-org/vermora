@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { TrendingUp, X, AlertTriangle } from "lucide-react";
-import { MONAT_NAMEN } from "../../shared/monat.ts";
+import { MONAT_NAMEN } from "../lib/monat.ts";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";

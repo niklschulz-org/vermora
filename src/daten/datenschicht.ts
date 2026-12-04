@@ -1,7 +1,7 @@
-import { monatZuSchluessel, schluesselZuMonat } from "../../shared/monat.ts";
-import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../../shared/kontoIconKeys.ts";
-import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../../shared/positionIconKeys.ts";
-import { normalizeFarbe } from "../../shared/farbKeys.ts";
+import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
+import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIconKeys.ts";
+import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIconKeys.ts";
+import { normalizeFarbe } from "../lib/farbKeys.ts";
 import type { Eintrag, Konto, Kontostand, Position, PositionsWert } from "../lib/typen.ts";
 import {
   SCHEMA_STAND,

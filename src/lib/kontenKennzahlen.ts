@@ -1,6 +1,6 @@
 import { kontenGesamt } from "./berechnungen.ts";
 import { kontenMonate } from "./monatsauswahl.ts";
-import { monatSortKey } from "../../shared/monat.ts";
+import { monatSortKey } from "./monat.ts";
 import { vergleichMitVormonat, type Vergleich } from "./vergleich.ts";
 import type { Eintrag, Kontostand } from "./typen.ts";
 

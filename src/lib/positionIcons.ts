@@ -1,5 +1,5 @@
 import { Globe2, Sparkles, TrendingUp, BarChart3, LineChart, Coins, Landmark, PiggyBank, type LucideIcon } from "lucide-react";
-import { POSITION_ICON_KEYS, DEFAULT_POSITION_ICON, normalizePositionIcon, type PositionIconKey } from "../../shared/positionIconKeys.ts";
+import { POSITION_ICON_KEYS, DEFAULT_POSITION_ICON, normalizePositionIcon, type PositionIconKey } from "./positionIconKeys.ts";
 
 const ICON_COMPONENTS: Record<PositionIconKey, LucideIcon> = {
   globe: Globe2,

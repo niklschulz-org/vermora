@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (`shared/` eingeordnet)
+
+### Changed
+- Die vier Dateien aus `shared/` (Monate, Farben, Konto- und Positionssymbole) liegen jetzt in `src/lib/`; der Ordner `shared/` entfällt, da es keinen Server mehr gibt, der sie mitbenutzt. Nur Verweise angepasst, Inhalt unverändert: 89 Tests grün, 13 Ansichten gleich.
+
 ## 2026-12-04 (Bildschirmteile in TypeScript)
 
 ### Changed

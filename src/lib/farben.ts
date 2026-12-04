@@ -1,4 +1,4 @@
-import { FARB_KEYS, DEFAULT_FARBE, normalizeFarbe, type FarbKey } from "../../shared/farbKeys.ts";
+import { FARB_KEYS, DEFAULT_FARBE, normalizeFarbe, type FarbKey } from "./farbKeys.ts";
 
 const FARB_LABELS: Record<FarbKey, string> = {
   rot: "Rot",

@@ -3,7 +3,7 @@ import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
 import { parseCsvUmsatz } from "../lib/csvUmsatz.ts";
 import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull } from "../lib/format.ts";
-import { MONAT_NAMEN } from "../../shared/monat.ts";
+import { MONAT_NAMEN } from "../lib/monat.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 
 type Ergebnis =

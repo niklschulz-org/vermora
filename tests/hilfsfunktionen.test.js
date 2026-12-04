@@ -1,10 +1,10 @@
 // Monate, Formatierung, Eingaben, Auswahllisten (nur erfundene Werte).
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../shared/monat.ts';
-import { normalizeFarbe } from '../shared/farbKeys.ts';
-import { normalizeKontoIcon } from '../shared/kontoIconKeys.ts';
-import { normalizePositionIcon } from '../shared/positionIconKeys.ts';
+import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../src/lib/monat.ts';
+import { normalizeFarbe } from '../src/lib/farbKeys.ts';
+import { normalizeKontoIcon } from '../src/lib/kontoIconKeys.ts';
+import { normalizePositionIcon } from '../src/lib/positionIconKeys.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
 import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext } from '../src/lib/eingabeHelpers.ts';
 
