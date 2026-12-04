@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Umzug der Daten geprüft)
+
+### Changed
+- Für den Datenumzug gab es vorübergehend einen Vergleich alter und neuer Sicherungen im Terminal (Plan 4.3). Die Nutzerperson hat damit ihre echten Daten selbst verglichen: Ergebnis „stimmt“ (Plan 4.4). Danach wurde das Skript auf ihren Wunsch wieder entfernt; es ist nie in `main` gelandet.
+
 ## 2026-12-04 (Warnung beim Import und Backup-Erinnerung)
 
 ### Added
