@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Plus, Menu, Settings, Scale, Wallet, TrendingUp } from "lucide-react";
+import { Plus, Menu, Settings, Scale, Wallet, TrendingUp, X } from "lucide-react";
 import "./styles/global.css";
 import UebersichtTab from "./components/UebersichtTab.tsx";
 import KontenTab from "./components/KontenTab.tsx";
@@ -9,8 +9,8 @@ import InvestitionMaske from "./components/InvestitionMaske.tsx";
 import VerwaltungModal from "./components/VerwaltungModal.tsx";
 import RebalancingModal from "./components/RebalancingModal.tsx";
 import ImportVorschau from "./components/ImportVorschau.tsx";
-import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung } from "./daten/api.ts";
-import type { GeleseneSicherung } from "./daten/backup.ts";
+import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
+import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
@@ -41,7 +41,9 @@ export default function App() {
   const [verwaltungOpen, setVerwaltungOpen] = useState(false);
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
   // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
-  const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung } | null>(null);
+  // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
+  const [backupHinweis, setBackupHinweis] = useState(false);
+  const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung; warnung: ImportWarnung | null } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -102,6 +104,11 @@ export default function App() {
   const handleEntrySaved = () => {
     closeEntryModal();
     refresh();
+    setBackupHinweis(true);
+  };
+  const sichern = async () => {
+    await exportBackup();
+    setBackupHinweis(false);
   };
   const openCreateBestand = () => {
     setEntryModal({ open: true, art: "bestand", monat: null });
@@ -159,7 +166,8 @@ export default function App() {
     setActionError("");
     setPendingImport(null);
     try {
-      setPendingImport({ dateiname: file.name, sicherung: await pruefeSicherung(file) });
+      const [sicherung, geraetStand] = await Promise.all([pruefeSicherung(file), letzteAenderung()]);
+      setPendingImport({ dateiname: file.name, sicherung, warnung: importWarnung(geraetStand, sicherung.stand) });
     } catch (e) {
       setActionError(`„${file.name}“ lässt sich nicht einlesen: ${meldung(e)}`);
       dateiauswahlLeeren();
@@ -251,6 +259,16 @@ export default function App() {
         </div>
       </div>
 
+      {backupHinweis && (
+        <div className="backup-hinweis" role="status">
+          <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
+          <button type="button" className="btn-secondary" onClick={sichern}>Jetzt sichern</button>
+          <button type="button" className="icon-btn" onClick={() => setBackupHinweis(false)} aria-label="Hinweis schließen">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       <div className="panel-card content-panel">
         {tab === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
         {tab === "konten" && (
@@ -282,7 +300,7 @@ export default function App() {
         </div>
 
         <div className="footer-actions">
-          <button type="button" className="btn-secondary" onClick={exportBackup}>Exportieren</button>
+          <button type="button" className="btn-secondary" onClick={sichern}>Exportieren</button>
           <button type="button" className="btn-secondary" onClick={() => fileInputRef.current?.click()}>Importieren</button>
           <input
             ref={fileInputRef}
@@ -296,6 +314,8 @@ export default function App() {
           <ImportVorschau
             dateiname={pendingImport.dateiname}
             sicherung={pendingImport.sicherung}
+            warnung={pendingImport.warnung}
+            onSichern={exportBackup}
             onBestaetigen={confirmImport}
             onAbbrechen={cancelImport}
           />

@@ -33,6 +33,11 @@ export interface GeleseneSicherung {
   format: "neu" | "alt";
   exportedAt: string | null;
   geraet: string | null;
+  /**
+   * Stand der Daten in der Datei: Exportzeitpunkt, bei alten Dateien die letzte Änderung eines Monats
+   * (`updatedAt`); `null` = unbekannt.
+   */
+  stand: string | null;
   /** Daten im bisherigen Format, bereit für importState. */
   daten: Record<string, unknown>;
   vorschau: Vorschau;
@@ -77,16 +82,40 @@ export function leseSicherung(text: string): GeleseneSicherung {
     }
     const daten = inhalt.data;
     if (!istObjekt(daten)) throw new Error(UNGUELTIG);
+    const exportedAt = gueltigerZeitpunkt(inhalt.exportedAt);
     return {
       format: "neu",
-      exportedAt: typeof inhalt.exportedAt === "string" ? inhalt.exportedAt : null,
+      exportedAt,
       geraet: typeof inhalt.geraet === "string" ? inhalt.geraet : null,
+      stand: exportedAt ?? gueltigerZeitpunkt(daten.updatedAt),
       daten,
       vorschau: vorschauFuer(daten),
     };
   }
 
-  return { format: "alt", exportedAt: null, geraet: null, daten: inhalt, vorschau: vorschauFuer(inhalt) };
+  return {
+    format: "alt", exportedAt: null, geraet: null, stand: gueltigerZeitpunkt(inhalt.updatedAt),
+    daten: inhalt, vorschau: vorschauFuer(inhalt),
+  };
+}
+
+// Nur echte Zeitangaben gelten; alles andere zählt als „unbekannt“.
+function gueltigerZeitpunkt(wert: unknown): string | null {
+  return typeof wert === "string" && !Number.isNaN(Date.parse(wert)) ? wert : null;
+}
+
+/**
+ * Warnung vor dem Import: Wurde auf diesem Gerät nach dem Stand der Datei noch etwas geändert,
+ * gingen diese Änderungen verloren. Ohne eigene Änderungen auf dem Gerät gibt es keine Warnung.
+ */
+export type ImportWarnung =
+  | { art: "geraetNeuer"; geraetStand: string; dateiStand: string }
+  | { art: "dateiOhneZeit"; geraetStand: string };
+
+export function importWarnung(geraetStand: string | null, dateiStand: string | null): ImportWarnung | null {
+  if (geraetStand === null) return null;
+  if (dateiStand === null) return { art: "dateiOhneZeit", geraetStand };
+  return Date.parse(geraetStand) > Date.parse(dateiStand) ? { art: "geraetNeuer", geraetStand, dateiStand } : null;
 }
 
 // Gleiche Prüfregeln wie importState: Listen vorhanden, Namen und IDs als Text, Monate lesbar und einmalig.

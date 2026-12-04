@@ -265,6 +265,14 @@ test('Jede Änderung merkt sich den Zeitpunkt, auch Löschen und Einstellungen',
   assert.equal(await schicht.letzteAenderung(), '2026-12-01T10:02:00.000Z');
 });
 
+test('Import merkt sich den Stand der Sicherung als letzte Änderung, sonst den Importzeitpunkt', async () => {
+  const { schicht } = neueSchicht();
+  await schicht.importState({ konten: [GIRO], positionen: [], entries: [] }, '2026-11-30T08:00:00.000Z');
+  assert.equal(await schicht.letzteAenderung(), '2026-11-30T08:00:00.000Z');
+  await schicht.importState({ konten: [GIRO], positionen: [], entries: [] });
+  assert.equal(await schicht.letzteAenderung(), '2026-12-01T10:00:00.000Z');
+});
+
 // ---- Sicherung im bisherigen Format
 
 test('Import der Beispieldaten: alles kommt unverändert wieder heraus', async () => {

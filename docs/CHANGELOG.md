@@ -2,6 +2,16 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Warnung beim Import und Backup-Erinnerung)
+
+### Added
+- Warnung in der Import-Vorschau, wenn auf dem Gerät nach dem Stand der Datei etwas geändert wurde oder die Datei keinen Zeitpunkt enthält, mit Knopf „Aktuellen Stand zuerst sichern“.
+- Hinweis nach dem Speichern eines Monats, ein Backup zu machen („Jetzt sichern“ oder schließen).
+- 6 Tests (insgesamt 104); Gegenprobe mit zwei absichtlichen Fehlern.
+
+### Changed
+- Ein Import merkt sich den Stand der Datei als letzte Änderung des Geräts (statt des Importzeitpunkts), damit dieselbe Datei später nicht als älter gilt.
+
 ## 2026-12-04 (Backup-Format mit Vorschau)
 
 ### Added

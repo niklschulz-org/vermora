@@ -1,6 +1,6 @@
 # 0005 – Manuelles JSON-Backup und Import
 
-**Status:** Gültig (teilweise umgesetzt: Format, Import des alten Formats, Vorschau und Transaktion; Warnung, Sicherungsangebot und Erinnerung folgen)
+**Status:** Gültig (umgesetzt; Ablage über den Teilen-Dialog auf dem iPhone folgt mit der Auslieferung)
 
 ## Kontext
 

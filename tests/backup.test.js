@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { VermoraDatenbank } from '../src/daten/datenbank.ts';
 import { erstelleDatenschicht } from '../src/daten/datenschicht.ts';
 import {
-  BACKUP_APP, BACKUP_FORMAT_VERSION, erstelleBackup, leseSicherung, geraetAus,
+  BACKUP_APP, BACKUP_FORMAT_VERSION, erstelleBackup, leseSicherung, geraetAus, importWarnung,
 } from '../src/daten/backup.ts';
 
 // Beispieldaten im alten Format (ohne Kopf), wie sie die bisherige App exportiert.
@@ -14,10 +14,10 @@ const ALT_TEXT = readFileSync(new URL('./fixtures/beispieldaten-app.json', impor
 const ALT = JSON.parse(ALT_TEXT);
 
 let zaehler = 0;
-function neueSchicht() {
+function neueSchicht(jetzt = '2026-12-01T10:00:00.000Z') {
   zaehler += 1;
   const db = new VermoraDatenbank(`vermora-backup-test-${zaehler}`);
-  return erstelleDatenschicht(db, { jetzt: () => '2026-12-01T10:00:00.000Z' });
+  return erstelleDatenschicht(db, { jetzt: () => jetzt });
 }
 
 const GIRO = { id: 'giro', name: 'Girokonto Test', aktiv: true, icon: 'wallet', farbe: 'blau', link: '' };
@@ -128,4 +128,41 @@ test('Altes Format lässt sich wie bisher einlesen', async () => {
   const direkt = await a.importState(ALT);
   const b = neueSchicht();
   assert.deepEqual(await b.importState(leseSicherung(ALT_TEXT).daten), direkt);
+});
+
+// ---- Warnung vor dem Überschreiben neuerer Änderungen
+
+test('Stand der Datei: Exportzeitpunkt, sonst letzte Monatsänderung, sonst unbekannt', () => {
+  assert.equal(leseSicherung(mitKopf(ALT)).stand, '2026-12-04T09:30:00.000Z');
+  const mitMonat = { konten: [], positionen: [], entries: [], updatedAt: '2026-11-02T10:00:00.000Z' };
+  assert.equal(leseSicherung(mitKopf(mitMonat, { exportedAt: undefined })).stand, '2026-11-02T10:00:00.000Z');
+  assert.equal(leseSicherung(JSON.stringify(mitMonat)).stand, '2026-11-02T10:00:00.000Z');
+  assert.equal(leseSicherung(JSON.stringify({ ...mitMonat, updatedAt: 'gestern' })).stand, null);
+  assert.equal(leseSicherung(JSON.stringify({ konten: [], positionen: [], entries: [] })).stand, null);
+});
+
+test('Warnung nur, wenn das Gerät nach dem Stand der Datei geändert wurde', () => {
+  assert.equal(importWarnung(null, '2026-12-04T09:30:00.000Z'), null);
+  assert.equal(importWarnung(null, null), null);
+  assert.equal(importWarnung('2026-12-04T09:30:00.000Z', '2026-12-04T09:30:00.000Z'), null);
+  assert.equal(importWarnung('2026-12-03T09:30:00.000Z', '2026-12-04T09:30:00.000Z'), null);
+  assert.deepEqual(importWarnung('2026-12-04T09:31:00.000Z', '2026-12-04T09:30:00.000Z'), {
+    art: 'geraetNeuer', geraetStand: '2026-12-04T09:31:00.000Z', dateiStand: '2026-12-04T09:30:00.000Z',
+  });
+  assert.deepEqual(importWarnung('2026-12-04T09:31:00.000Z', null), { art: 'dateiOhneZeit', geraetStand: '2026-12-04T09:31:00.000Z' });
+});
+
+test('Nach dem Import warnt dieselbe Datei nicht erneut, nach einer Änderung schon', async () => {
+  const schicht = neueSchicht('2026-12-05T08:00:00.000Z');
+  const sicherung = leseSicherung(mitKopf(ALT));
+  await schicht.importState(sicherung.daten, sicherung.stand);
+  assert.equal(importWarnung(await schicht.letzteAenderung(), sicherung.stand), null);
+  await schicht.updateDepotLink('https://example.com/depot');
+  assert.equal(importWarnung(await schicht.letzteAenderung(), sicherung.stand)?.art, 'geraetNeuer');
+});
+
+test('Frisch eingerichtetes Gerät mit Beispieldaten warnt nicht', async () => {
+  const schicht = neueSchicht();
+  await schicht.richteEin();
+  assert.equal(importWarnung(await schicht.letzteAenderung(), null), null);
 });

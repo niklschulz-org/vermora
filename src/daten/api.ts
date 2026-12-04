@@ -20,6 +20,9 @@ export async function getState(): Promise<Zustand> {
   return schicht.getState();
 }
 
+/** Zeitpunkt der letzten Änderung auf diesem Gerät; null = noch keine eigene Änderung. */
+export const letzteAenderung = () => schicht.letzteAenderung();
+
 export const createKonto = (name: unknown, icon?: unknown) => schicht.createKonto(name, icon);
 export const updateKonto = (id: string, patch: KontoAenderung) => schicht.updateKonto(id, patch);
 export const deleteKonto = (id: string) => schicht.deleteKonto(id);
@@ -62,7 +65,7 @@ export async function pruefeSicherung(datei: Blob): Promise<GeleseneSicherung> {
 // Ersetzt alle Daten durch eine geprüfte Sicherung, ganz oder gar nicht (eine Transaktion).
 export async function importiereSicherung(sicherung: GeleseneSicherung): Promise<Zustand> {
   await eingerichtet();
-  return schicht.importState(sicherung.daten);
+  return schicht.importState(sicherung.daten, sicherung.stand);
 }
 
 // Prüfen und Einlesen in einem Schritt (ohne Vorschau), z. B. für Testdaten im Browser.

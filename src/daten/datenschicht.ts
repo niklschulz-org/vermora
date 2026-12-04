@@ -548,8 +548,12 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
 
     // ---- Sicherung im bisherigen Format (neues Format folgt in Phase 4)
 
-    /** Ersetzt alle Daten durch den Inhalt einer Sicherung im bisherigen Format (wie POST /api/import). */
-    async importState(daten: unknown): Promise<Zustand> {
+    /**
+     * Ersetzt alle Daten durch den Inhalt einer Sicherung im bisherigen Format (wie POST /api/import).
+     * `stand`: Zeitpunkt der Sicherung. Er gilt danach als letzte Änderung auf diesem Gerät, damit
+     * dieselbe Datei später nicht als „älter als das Gerät“ gilt. Ohne Angabe: Zeitpunkt des Imports.
+     */
+    async importState(daten: unknown, stand: string | null = null): Promise<Zustand> {
       if (
         !istObjekt(daten) ||
         !Array.isArray(daten.konten) ||
@@ -595,7 +599,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         await db.meta.bulkPut([
           { schluessel: META_EINGERICHTET, wert: zeit },
           { schluessel: META_SCHEMA, wert: String(SCHEMA_STAND) },
-          { schluessel: META_LETZTE_AENDERUNG, wert: zeit },
+          { schluessel: META_LETZTE_AENDERUNG, wert: stand || zeit },
         ]);
       });
       return getState();
