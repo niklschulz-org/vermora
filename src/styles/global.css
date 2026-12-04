@@ -276,6 +276,46 @@ html, body {
 /* Hinweise oberhalb des Inhalts: Abstand kommt vom Gerüst (gap). */
 .app-inhalt > .backup-hinweis, .app-inhalt > .import-vorschau, .app-inhalt > .save-error { margin: 0; }
 
+/* --- Seiten aus einzelnen Karten (Plan 7.3, zuerst die Übersicht) --- */
+.seiten-raster { display: flex; flex-direction: column; gap: var(--abstand-3); min-width: 0; }
+.karte { padding: var(--abstand-5) var(--abstand-6); min-width: 0; }
+.karte > :last-child { margin-bottom: 0; }
+.karten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--abstand-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--abstand-3);
+}
+.karten-titel {
+  margin: 0;
+  font-size: var(--schrift-titel);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.karte > .karten-titel { margin-bottom: var(--abstand-3); }
+.karten-kopf .range-row { margin: 0; }
+.seiten-raster > .accounts-row { margin: 0; gap: var(--abstand-3); }
+/* Zwei Diagramme nebeneinander, sobald jedes mindestens 520 px Platz hat (Fenster ab ca. 1.350 px). */
+.diagramm-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: var(--abstand-3);
+}
+.kennzahl-reihe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--abstand-2);
+  margin-bottom: var(--abstand-4);
+}
+.kennzahl-box {
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-l);
+  padding: var(--abstand-3) var(--abstand-4);
+}
+.kennzahl-box .liquiditaet-value { margin-bottom: var(--abstand-1); }
+
 /* Schmales Mac-Fenster: Sidebar nur mit Symbolen. Der Name erscheint beim Darüberfahren oder
    beim Ansteuern per Tastatur; für Vorleseprogramme bleibt er im Text erhalten. */
 @media (max-width: 1099px) {
@@ -343,12 +383,6 @@ html, body {
   padding: var(--abstand-2) var(--abstand-3);
   margin-top: calc(-1 * var(--abstand-4));
   margin-bottom: var(--abstand-6);
-}
-.liquiditaet-row {
-  display: flex;
-  gap: var(--abstand-12);
-  flex-wrap: wrap;
-  margin-bottom: var(--abstand-5);
 }
 .liquiditaet-value {
   font-family: 'IBM Plex Sans', sans-serif;
@@ -1272,6 +1306,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 @media (max-width: 767px) {
   .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
   .content-panel { padding: var(--abstand-5) var(--abstand-4) var(--abstand-6); }
+  .karte { padding: var(--abstand-4); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }

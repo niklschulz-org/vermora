@@ -52,8 +52,26 @@ function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
   );
 }
 
+// Diagrammhöhe in den Karten (Plan 7.3).
+const DIAGRAMM_HOEHE = 260;
+
+// Zeitraum-Schalter 1J / YTD / MAX; jedes Diagramm hat seinen eigenen (Entscheidung 04.12.2026).
+function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: string) => void; name: string }) {
+  return (
+    <div className="range-row" role="group" aria-label={`Zeitraum ${name}`}>
+      {ZEITRAUM_OPTIONEN.map((o) => (
+        <button key={o.key} type="button" className={`tab-btn small ${wert === o.key ? "active" : ""}`}
+          aria-pressed={wert === o.key} onClick={() => onWahl(o.key)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function UebersichtTab({ entries, konten }: { entries: Eintrag[]; konten: Konto[] }) {
-  const [zeitraum, setZeitraum] = useState("MAX");
+  const [zeitraumEntwicklung, setZeitraumEntwicklung] = useState("MAX");
+  const [zeitraumAufteilung, setZeitraumAufteilung] = useState("MAX");
 
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
@@ -62,8 +80,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (entries.length === 0) {
     return (
-      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
-        Noch keine Einträge vorhanden. Trage deinen ersten Monat über den „+“-Button ein.
+      <div className="panel-card karte headline-label">
+        Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
       </div>
     );
   }
@@ -72,7 +90,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (kopf === null) {
     return (
-      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
+      <div className="panel-card karte headline-label">
         Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
         Gesamtvermögen berechnet werden kann.
       </div>
@@ -82,10 +100,12 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
   const { last, prev, neuesterMonat, unfertigerMonatVorhanden } = kopf;
   const { delta, deltaPct, isUp } = vergleichMitVormonat(last.Gesamt, prev.Gesamt);
 
-  const chartData = zeitraumDaten(fullData, zeitraum, last);
+  const datenEntwicklung = zeitraumDaten(fullData, zeitraumEntwicklung, last);
+  const datenAufteilung = zeitraumDaten(fullData, zeitraumAufteilung, last);
   // Nur die Beschriftung der X-Achse wird reduziert (per tickFormatter) — die Datenpunkte selbst
   // bleiben alle erhalten, damit die Linien nicht verfälscht werden.
-  const sichtbareAchsenTicks = new Set(berechneAchsenTicks(chartData.map((d) => d.monat)));
+  const ticksEntwicklung = new Set(berechneAchsenTicks(datenEntwicklung.map((d) => d.monat)));
+  const ticksAufteilung = new Set(berechneAchsenTicks(datenAufteilung.map((d) => d.monat)));
 
   const accounts = [
     { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
@@ -104,8 +124,11 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
     ...kontoIdsUsed.map((id) => ({ id, label: kontoNameById[id], wert: (e: Eintrag) => e.konten[id] })),
   ];
 
+  // Übersicht als Karten-Raster (Plan 7.3): Kopfkarte, Kontokarten, zwei Diagrammkarten
+  // (nebeneinander, sobald der Platz reicht), Monatsübersicht. Am iPhone später untereinander.
   return (
-    <>
+    <div className="seiten-raster">
+      <section className="panel-card karte">
       <div className="headline">
         <div className="headline-value num"><Geldbetrag value={last.Gesamt} /></div>
         <div className={`delta-pill ${isUp ? "delta-up" : "delta-down"}`}>
@@ -120,6 +143,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           noch) — Gesamtvermögen zeigt weiterhin den Stand {last.monat}.
         </div>
       )}
+      </section>
 
       <div className="accounts-row">
         {accounts.map((a) => {
@@ -140,17 +164,14 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         })}
       </div>
 
-      <div className="section-title">Entwicklung</div>
-      <div className="range-row">
-        {ZEITRAUM_OPTIONEN.map((o) => (
-          <button key={o.key} className={`tab-btn small ${zeitraum === o.key ? "active" : ""}`}
-            onClick={() => setZeitraum(o.key)}>
-            {o.label}
-          </button>
-        ))}
+      <div className="diagramm-raster">
+      <section className="panel-card karte">
+      <div className="karten-kopf">
+        <h2 className="karten-titel">Entwicklung</h2>
+        <ZeitraumSchalter name="Entwicklung" wert={zeitraumEntwicklung} onWahl={setZeitraumEntwicklung} />
       </div>
-      <ResponsiveContainer width="100%" height={230}>
-        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
+      <ResponsiveContainer width="100%" height={DIAGRAMM_HOEHE}>
+        <AreaChart data={datenEntwicklung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-Depot" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.55} />
@@ -164,7 +185,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
             ))}
           </defs>
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
+          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksEntwicklung} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
@@ -182,20 +203,25 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <span key={id} className="legend-item"><span className="legend-dot" style={{ background: farbeFuerId(id) }} />{kontoNameById[id]}</span>
         ))}
       </div>
+      </section>
 
-      <div className="section-title">Liquidität</div>
-      <div className="liquiditaet-row">
-        <div className="liquiditaet-block">
+      <section className="panel-card karte">
+      <div className="karten-kopf">
+        <h2 className="karten-titel">Konten und Depot</h2>
+        <ZeitraumSchalter name="Konten und Depot" wert={zeitraumAufteilung} onWahl={setZeitraumAufteilung} />
+      </div>
+      <div className="kennzahl-reihe">
+        <div className="kennzahl-box">
           <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Konten ?? 0, last.Gesamt))}</div>
           <div className="liquiditaet-label">Liquiditätsquote</div>
         </div>
-        <div className="liquiditaet-block">
+        <div className="kennzahl-box">
           <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Depot ?? 0, last.Gesamt))}</div>
           <div className="liquiditaet-label">Investitionsquote</div>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={230}>
-        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
+      <ResponsiveContainer width="100%" height={DIAGRAMM_HOEHE}>
+        <AreaChart data={datenAufteilung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-vgl-konten" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--blau)" stopOpacity={0.35} />
@@ -207,7 +233,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
+          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksAufteilung} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
@@ -220,14 +246,18 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Konten gesamt</span>
         <span className="legend-item"><span className="legend-dot" style={{ background: depotFarbe() }} />Depot</span>
       </div>
+      </section>
+      </div>
 
-      <div className="section-title">Monatsübersicht</div>
+      <section className="panel-card karte">
+      <h2 className="karten-titel">Monatsübersicht</h2>
       <MonatsTabelle
         entries={entries}
         spalten={tabellenSpalten}
         gesamtFn={gesamtWert}
         editable={false}
       />
-    </>
+      </section>
+    </div>
   );
 }

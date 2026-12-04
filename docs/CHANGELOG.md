@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Übersicht als Karten-Raster)
+
+### Changed
+- Die Übersicht besteht aus einzelnen Karten mit kleinen Abständen: Gesamtvermögen, Kontokarten, „Entwicklung“, „Konten und Depot“ und Monatsübersicht (Plan 7.3).
+- Die beiden Diagramme stehen nebeneinander, sobald der Platz reicht (Fenster ab ca. 1.350 px), sonst untereinander; etwas höher als bisher.
+- Jedes Diagramm hat einen eigenen Zeitraum-Schalter (1J / YTD / MAX).
+- Liquiditäts- und Investitionsquote stehen als eigene Boxen über dem Diagramm „Konten und Depot“.
+- Leer-Hinweis nennt „Neuer Eintrag“ statt des früheren „+“-Knopfs. Alle Zahlen der Übersicht mit Testdaten vorher und nachher verglichen: unverändert.
+
 ## 2026-12-04 (Gerüst mit Sidebar)
 
 ### Changed
