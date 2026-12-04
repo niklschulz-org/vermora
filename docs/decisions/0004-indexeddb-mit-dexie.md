@@ -1,6 +1,6 @@
 # 0004 – Lokale Datenhaltung mit IndexedDB und Dexie
 
-**Status:** Gültig (umgesetzt; die App speichert seit Phase 3 Teil 2 im Browser)
+**Status:** Gültig (umgesetzt; die App speichert seit Phase 3 Teil 2 im Browser, der Server ist seit Teil 3 entfernt)
 
 ## Kontext
 

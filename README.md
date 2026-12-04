@@ -11,7 +11,7 @@ Persönliches Vermögensdashboard als Web-App für Mac und iPhone: Kontostände,
 
 ## Stand
 
-Im Umbau. Der Code ist derzeit noch die übernommene Fassung einer lokalen Mac-Anwendung (React, Express, SQLite). Ziel und Entscheidungen: [`docs/architecture.md`](docs/architecture.md) und [`docs/decisions/`](docs/decisions/).
+Im Umbau. Die App läuft bereits ganz im Browser (React, Daten in IndexedDB); Offline-Fähigkeit und Veröffentlichung folgen. Ziel und Entscheidungen: [`docs/architecture.md`](docs/architecture.md) und [`docs/decisions/`](docs/decisions/).
 
 ## Lizenz
 

@@ -27,7 +27,7 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 - Commits mit der GitHub-`noreply`-Adresse (in diesem Repo lokal eingestellt).
 - **Vor jedem Commit läuft `npm run check`** (`scripts/check-repo.js`) automatisch über `scripts/hooks/pre-commit`. Es blockiert Datenbanken, Datenordner, Backup-/Export-/Importdateien (nur am Namen erkannt, nie geöffnet), lokale Pfade, fremde E-Mail-Adressen, IBAN-ähnliche Nummern, Tailscale-Adressen, tote Verweise und fehlende Statuszeilen. Nie mit `--no-verify` umgehen. Nach einem neuen Klonen einmal `git config core.hooksPath scripts/hooks` ausführen.
 - **Tests** (`npm test`, Node-Testläufer, laufen ebenfalls vor jedem Commit) liegen in `tests/` und halten das heutige Rechenverhalten fest. Testdaten nur erfunden (`tests/testdaten.js`). Ein Test wird nur geändert, wenn sich das gewünschte Verhalten mit Freigabe der Nutzerperson ändert – nie, nur damit er wieder besteht.
-- **TypeScript im strengen Modus** ([ADR 0003](docs/decisions/0003-typescript-streng.md)): `npm run typecheck` läuft ebenfalls vor jedem Commit. Neue Dateien als `.ts`/`.tsx` schreiben. Die Rechenlogik (`src/lib/`, `shared/`) ist umgestellt, Datentypen in `src/lib/typen.ts`. Die übrigen `.js`/`.jsx` (Oberfläche, `api.js`, alter Server) werden noch nicht geprüft und erst umgestellt, wenn Tests sie absichern. „Kein Wert“ als `null` typisieren, nie als `0`. Typfehler nicht mit `any`, `@ts-ignore` oder `as` wegdrücken, sondern beheben.
+- **TypeScript im strengen Modus** ([ADR 0003](docs/decisions/0003-typescript-streng.md)): `npm run typecheck` läuft ebenfalls vor jedem Commit. Neue Dateien als `.ts`/`.tsx` schreiben. Die Rechenlogik (`src/lib/`, `shared/`) ist umgestellt, Datentypen in `src/lib/typen.ts`. Die übrigen `.js`/`.jsx` (Oberfläche) werden noch nicht geprüft und erst umgestellt, wenn Tests sie absichern. „Kein Wert“ als `null` typisieren, nie als `0`. Typfehler nicht mit `any`, `@ts-ignore` oder `as` wegdrücken, sondern beheben.
 
 ## Doku bei jeder Änderung mitpflegen
 
@@ -44,4 +44,4 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 
 ## Stand
 
-Phase 2 (Sicherheitsnetz) abgeschlossen. Der Code ist noch die übernommene App (React + Express + SQLite), die Rechenlogik aber ausgelagert, durch Tests abgesichert und in TypeScript. Phase 3 läuft: Die App speichert im Browser (`src/daten/`). Der alte Server liegt noch in `server/`, wird aber nicht mehr benutzt. Nächster Schritt: Phase 3 Teil 3 (Server entfernen).
+Phase 2 (Sicherheitsnetz) abgeschlossen. Die Rechenlogik ist ausgelagert, durch Tests abgesichert und in TypeScript. Phase 3 läuft: Die App speichert im Browser (`src/daten/`), der frühere Server (Express + SQLite) ist entfernt. Nächster Schritt: Phase 3 Teil 4 (Bildschirmteile auf TypeScript).

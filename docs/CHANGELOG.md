@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Server entfernt)
+
+### Removed
+- Der frühere Server (`server/db.js`, `server/index.js`, `server/routes.js`) und die Pakete `express`, `better-sqlite3` und `concurrently`; dazu die Weiterleitung `/api` in `vite.config.js`. `npm run dev` startet nur noch Vite, neu ist `npm run preview` für die fertig gebaute App. Ein lokaler Datenordner `server/data/` bleibt unberührt und kann von Hand gelöscht werden.
+
 ## 2026-12-04 (App speichert im Browser)
 
 ### Changed

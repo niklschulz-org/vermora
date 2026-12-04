@@ -4,19 +4,15 @@
   "version": "0.4.1",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch server/index.js",
-    "dev:client": "vite",
+    "dev": "vite",
     "build": "vite build",
-    "start": "node server/index.js",
+    "preview": "vite preview",
     "check": "node scripts/check-repo.js",
     "typecheck": "tsc -p .",
     "test": "TZ=Europe/Berlin node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
-    "better-sqlite3": "^11.3.0",
     "dexie": "^4.4.7",
-    "express": "^4.19.2",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -26,13 +22,11 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "concurrently": "^9.1.0",
     "fake-indexeddb": "^6.2.8",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   },
   "allowScripts": {
-    "better-sqlite3@11.10.0": true,
     "fsevents@2.3.3": true
   }
 }

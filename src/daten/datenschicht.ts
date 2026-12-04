@@ -15,8 +15,8 @@ import {
 } from "./datenbank.ts";
 import type { Table } from "dexie";
 
-// Datenschicht: bietet der Oberfläche dieselben Befehle wie bisher src/lib/api.js (Server), speichert
-// aber im Browser. Die Regeln stammen aus server/routes.js und bleiben gleich:
+// Datenschicht: bietet der Oberfläche dieselben Befehle wie früher die Server-Verbindung, speichert
+// aber im Browser. Die Regeln stammen aus dem früheren Server (in Phase 3 entfernt) und bleiben gleich:
 // - „kein Wert“ (null) ist etwas anderes als 0 und als „nicht erfasst“ (Schlüssel fehlt),
 // - Konto/Position löschen entfernt ihre Werte in allen Monaten, Deaktivieren behält sie,
 // - Bestand (Anteile/Kurs) und Investition sind getrennte Zeilen.
