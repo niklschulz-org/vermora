@@ -1,0 +1,17 @@
+# Schlägt einmal pro Woche Updates vor – als Änderungsvorschlag, der zuerst alle Prüfungen durchläuft.
+# Übernommen wird nichts automatisch, nur nach Prüfung und Freigabe.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

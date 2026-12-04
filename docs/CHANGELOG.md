@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Automatisch prüfen und veröffentlichen)
+
+### Added
+- GitHub-Ablauf `.github/workflows/veroeffentlichen.yml`: bei jeder Änderung an `main` Repo-Prüfung, Typprüfung, Tests und Bau, danach Veröffentlichung auf GitHub Pages; bei Änderungsvorschlägen nur Prüfung. Bausteine auf feste Commits festgelegt, nur nötige Rechte, ohne Paket-Installationsskripte.
+- Dependabot (`.github/dependabot.yml`): wöchentliche Update-Vorschläge für npm-Pakete und GitHub-Bausteine.
+
+### Changed
+- Gebaut wird für den Unterordner `/vermora/` (auch `npm run preview`); `npm run dev` bleibt unverändert.
+
 ## 2026-12-04 (Vorbereitung für GitHub)
 
 ### Added

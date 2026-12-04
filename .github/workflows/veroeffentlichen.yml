@@ -1,0 +1,80 @@
+# Prüft, baut und veröffentlicht Vermora auf GitHub Pages (https://niklschulz-org.github.io/vermora/).
+#
+# - Bei jeder Änderung an main: Repo-Prüfung, Typprüfung, Tests, Bau – und nur wenn alles besteht,
+#   wird veröffentlicht. Schlägt etwas fehl, bleibt die bisherige Version online.
+# - Bei Änderungsvorschlägen (z. B. von Dependabot): nur prüfen und bauen, nichts veröffentlichen.
+# - Alle fremden Bausteine sind auf einen festen Commit festgelegt (Version im Kommentar),
+#   damit sich nichts unbemerkt ändert. Updates schlägt Dependabot vor.
+name: Prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Grundsätzlich nur lesen; mehr Rechte bekommt allein der Veröffentlichungsschritt.
+permissions:
+  contents: read
+
+# Nie zwei Veröffentlichungen gleichzeitig; eine laufende wird nicht abgebrochen.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen-und-bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node einrichten
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # Genau die Versionen aus package-lock.json; Installationsskripte der Pakete laufen nicht.
+      - name: Abhängigkeiten installieren
+        run: npm ci --ignore-scripts
+
+      - name: Repo-Prüfung
+        run: npm run check
+
+      - name: Typprüfung
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: App bauen
+        run: npm run build
+
+      - name: Gebaute App bereitlegen
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  veroeffentlichen:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pruefen-und-bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.veroeffentlichung.outputs.page_url }}
+    steps:
+      - name: Pages einrichten
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Veröffentlichen
+        id: veroeffentlichung
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
