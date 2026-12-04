@@ -1,4 +1,5 @@
 import { VermoraDatenbank } from "./datenbank.ts";
+import { erstelleBackup, geraetAus, leseSicherung, type GeleseneSicherung } from "./backup.ts";
 import { erstelleDatenschicht, type EintragEingabe, type KontoAenderung, type PositionAenderung, type Zustand } from "./datenschicht.ts";
 
 // Anschluss der Oberfläche an die Datenschicht im Browser. Ersetzt das frühere src/lib/api.js
@@ -36,14 +37,16 @@ export const deleteEntry = (monat: string) => schicht.deleteEntry(monat);
 /** Dateiname wie beim früheren Server-Export (Datum in UTC). */
 export const backupDateiname = (jetzt: Date): string => `vermoegen-backup-${jetzt.toISOString().slice(0, 10)}.json`;
 
-// Speichert den Gesamtstand als Datei, im selben Format wie bisher der Server.
+// Speichert den Gesamtstand als Datei: Kopf nach ADR 0005, darunter die Daten im bisherigen Format.
 export async function exportBackup(): Promise<void> {
   const daten = await getState();
-  const datei = new Blob([JSON.stringify(daten)], { type: "application/json" });
+  const jetzt = new Date();
+  const backup = erstelleBackup(daten, jetzt.toISOString(), geraetAus(navigator.userAgent, navigator.maxTouchPoints));
+  const datei = new Blob([JSON.stringify(backup)], { type: "application/json" });
   const adresse = URL.createObjectURL(datei);
   const link = document.createElement("a");
   link.href = adresse;
-  link.download = backupDateiname(new Date());
+  link.download = backupDateiname(jetzt);
   document.body.append(link);
   link.click();
   link.remove();
@@ -51,10 +54,18 @@ export async function exportBackup(): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(adresse), 1000);
 }
 
-// Liest eine über den Datei-Dialog ausgewählte Sicherung ein und ersetzt damit alle Daten.
-export async function importBackup(datei: Blob): Promise<Zustand> {
+// Liest eine ausgewählte Datei und prüft sie, ohne etwas zu ändern (für die Vorschau).
+export async function pruefeSicherung(datei: Blob): Promise<GeleseneSicherung> {
+  return leseSicherung(await datei.text());
+}
+
+// Ersetzt alle Daten durch eine geprüfte Sicherung, ganz oder gar nicht (eine Transaktion).
+export async function importiereSicherung(sicherung: GeleseneSicherung): Promise<Zustand> {
   await eingerichtet();
-  const text = await datei.text();
-  const daten: unknown = JSON.parse(text);
-  return schicht.importState(daten);
+  return schicht.importState(sicherung.daten);
+}
+
+// Prüfen und Einlesen in einem Schritt (ohne Vorschau), z. B. für Testdaten im Browser.
+export async function importBackup(datei: Blob): Promise<Zustand> {
+  return importiereSicherung(await pruefeSicherung(datei));
 }

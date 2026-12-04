@@ -8,7 +8,9 @@ import BestandMaske from "./components/BestandMaske.tsx";
 import InvestitionMaske from "./components/InvestitionMaske.tsx";
 import VerwaltungModal from "./components/VerwaltungModal.tsx";
 import RebalancingModal from "./components/RebalancingModal.tsx";
-import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./daten/api.ts";
+import ImportVorschau from "./components/ImportVorschau.tsx";
+import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung } from "./daten/api.ts";
+import type { GeleseneSicherung } from "./daten/backup.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
@@ -38,7 +40,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [verwaltungOpen, setVerwaltungOpen] = useState(false);
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
-  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
+  // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
+  const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -146,24 +149,36 @@ export default function App() {
     }
   };
 
-  const handleImportPick = (ev: ChangeEvent<HTMLInputElement>) => {
+  const dateiauswahlLeeren = () => {
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+  // Prüft die Datei sofort und zeigt die Vorschau; eine ungültige Datei wird gar nicht erst angeboten.
+  const handleImportPick = async (ev: ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
-    if (file) setPendingImportFile(file);
+    if (!file) return;
+    setActionError("");
+    setPendingImport(null);
+    try {
+      setPendingImport({ dateiname: file.name, sicherung: await pruefeSicherung(file) });
+    } catch (e) {
+      setActionError(`„${file.name}“ lässt sich nicht einlesen: ${meldung(e)}`);
+      dateiauswahlLeeren();
+    }
   };
   const confirmImport = async () => {
-    if (!pendingImportFile) return;
+    if (!pendingImport) return;
     try {
-      await importBackup(pendingImportFile);
-      setPendingImportFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      await importiereSicherung(pendingImport.sicherung);
+      setPendingImport(null);
+      dateiauswahlLeeren();
       refresh();
     } catch (e) {
       setActionError(meldung(e));
     }
   };
   const cancelImport = () => {
-    setPendingImportFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setPendingImport(null);
+    dateiauswahlLeeren();
   };
 
   return (
@@ -277,12 +292,13 @@ export default function App() {
             onChange={handleImportPick}
           />
         </div>
-        {pendingImportFile && (
-          <div className="confirm-inline" style={{ justifyContent: "flex-start", marginTop: 8 }}>
-            <span>Import ersetzt alle aktuellen Daten mit „{pendingImportFile.name}“. Fortfahren?</span>
-            <button className="confirm-yes" onClick={confirmImport}>Ja</button>
-            <button onClick={cancelImport}>Abbrechen</button>
-          </div>
+        {pendingImport && (
+          <ImportVorschau
+            dateiname={pendingImport.dateiname}
+            sicherung={pendingImport.sicherung}
+            onBestaetigen={confirmImport}
+            onAbbrechen={cancelImport}
+          />
         )}
       </div>
 

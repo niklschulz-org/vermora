@@ -2,6 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Backup-Format mit Vorschau)
+
+### Added
+- Export mit Kopf nach ADR 0005 (`app`, `formatVersion`, `exportedAt`, `geraet`), darunter die Daten wie bisher (`src/daten/backup.ts`).
+- Vorschau vor jedem Import: Herkunft (Zeitpunkt und Gerät oder „älteres Format“), Anzahl und Zeitraum der Monate, Konten und Positionen. Erst „Ja“ ersetzt die Daten, in einer Transaktion.
+- Prüfung schon beim Auswählen der Datei: unlesbare Dateien, Dateien anderer Apps, neuere Formatversionen, kaputte Listen sowie unlesbare oder doppelte Monate werden mit verständlicher Meldung abgelehnt.
+- 10 Tests mit erfundenen Dateien (`tests/backup.test.js`), darunter Export → Import ergibt denselben Stand; Gegenprobe mit zwei absichtlichen Fehlern.
+
+### Changed
+- Dateien im bisherigen Format ohne Kopf (bisherige Mac-App) werden weiter gelesen.
+
 ## 2026-12-04 (`shared/` eingeordnet)
 
 ### Changed

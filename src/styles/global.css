@@ -592,6 +592,19 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .confirm-inline button:hover { background: var(--btn-secondary-hover); }
 .confirm-inline button.confirm-yes { border-color: var(--rose); color: var(--rose); background: var(--rose-soft); }
 
+.import-vorschau {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: 10px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.import-vorschau-titel { font-weight: 600; color: var(--ink); }
+.import-vorschau .confirm-inline { justify-content: flex-start; margin-top: 8px; }
+
 .footnote {
   margin-top: 22px;
   font-size: 11.5px;
