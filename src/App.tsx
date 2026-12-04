@@ -9,8 +9,10 @@ import InvestitionMaske from "./components/InvestitionMaske.tsx";
 import VerwaltungModal from "./components/VerwaltungModal.tsx";
 import RebalancingModal from "./components/RebalancingModal.tsx";
 import ImportVorschau from "./components/ImportVorschau.tsx";
+import UpdateHinweis from "./components/UpdateHinweis.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
+import { sichereDauerhaftenSpeicher, istInstalliert, type SpeicherStatus } from "./daten/speicher.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
@@ -44,6 +46,8 @@ export default function App() {
   // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
   const [backupHinweis, setBackupHinweis] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung; warnung: ImportWarnung | null } | null>(null);
+  // Dauerhafter Speicher (Plan 6.3): beim Start erbeten, Anzeige in den Einstellungen.
+  const [speicher, setSpeicher] = useState<SpeicherStatus>("unbekannt");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -72,6 +76,7 @@ export default function App() {
 
   useEffect(() => {
     refresh();
+    sichereDauerhaftenSpeicher("storage" in navigator ? navigator.storage : undefined).then(setSpeicher);
   }, []);
 
   // Verhindert, dass der Hauptbildschirm im Hintergrund mitscrollt, während ein Modal offen ist.
@@ -259,6 +264,8 @@ export default function App() {
         </div>
       </div>
 
+      <UpdateHinweis eingabeOffen={entryModal.open || verwaltungOpen || rebalancingOpen || pendingImport !== null} />
+
       {backupHinweis && (
         <div className="backup-hinweis" role="status">
           <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
@@ -346,6 +353,14 @@ export default function App() {
           konten={konten}
           positionen={positionen}
           depotLink={depotLink}
+          appInfo={{
+            version: __APP_VERSION__,
+            speicher,
+            installiert: istInstalliert(
+              window.matchMedia("(display-mode: standalone)").matches,
+              "standalone" in navigator ? navigator.standalone : undefined,
+            ),
+          }}
           onClose={() => setVerwaltungOpen(false)}
           onChanged={refresh}
         />

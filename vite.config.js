@@ -1,5 +1,8 @@
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 
 // Reine Browser-App: kein eigener Server mehr, die Daten liegen in IndexedDB (src/daten/).
 // Veröffentlicht wird unter https://niklschulz-org.github.io/vermora/ – die fertige App liegt also im
@@ -34,9 +37,56 @@ const schutzregel = {
   },
 };
 
+// Versionsanzeige in den Einstellungen: Version aus package.json und kurzer Git-Stand
+// (auf GitHub aus dem Ablauf, lokal aus dem Repo).
+function appVersion() {
+  const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  let stand = process.env.GITHUB_SHA?.slice(0, 7) ?? "";
+  if (!stand) {
+    try {
+      stand = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+    } catch {
+      stand = "";
+    }
+  }
+  return stand ? `${version} (${stand})` : version;
+}
+
+// Installierbare App mit Offline-Betrieb (Plan Phase 6): Manifest und Service Worker.
+// - Der Service Worker legt beim ersten Laden alle Dateien der App auf dem Gerät ab.
+// - Neue Versionen werden nur angekündigt ("prompt"); neu geladen wird erst auf Tippen
+//   (src/components/UpdateHinweis.tsx), nie mitten in einer Eingabe.
+// - Nur beim Bauen; `npm run dev` bleibt ohne Service Worker.
+const installierbar = VitePWA({
+  registerType: "prompt",
+  injectRegister: false,
+  manifest: {
+    name: "Vermora",
+    short_name: "Vermora",
+    description: "Persönliches Vermögensdashboard: Kontostände, Depot und Investitionen Monat für Monat.",
+    lang: "de",
+    start_url: "/vermora/",
+    scope: "/vermora/",
+    display: "standalone",
+    background_color: "#F8FAFC",
+    theme_color: "#F8FAFC",
+    icons: [
+      { src: "favicon/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "favicon/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+  },
+  workbox: {
+    globPatterns: ["**/*.{js,css,html,woff2,png,txt}"],
+    cleanupOutdatedCaches: true,
+  },
+});
+
 export default defineConfig(({ command, isPreview }) => ({
   base: command === "build" || isPreview ? "/vermora/" : "/",
-  plugins: [react(), schutzregel],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion()),
+  },
+  plugins: [react(), schutzregel, installierbar],
   server: {
     port: 5173,
   },

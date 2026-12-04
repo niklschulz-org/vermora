@@ -2,6 +2,18 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Installierbare App, Version 0.5.0)
+
+### Added
+- Installierbar auf iPhone und Mac: Manifest mit Name „Vermora“ und den vorhandenen Symbolen, iPhone-Angaben für Vollbild und Statusleiste ([ADR 0008](decisions/0008-installierbar-offline.md)).
+- Offline-Betrieb: Ein Service Worker hält alle Dateien der App auf dem Gerät vor.
+- Hinweis „Neue Version – Neu laden“; neu geladen wird nur auf Tippen und nie, während ein Dialog offen ist. Beim Zurückholen der App wird nach Updates gefragt.
+- Dauerhafter Speicher wird beim Start erbeten (`src/daten/speicher.ts`); neuer Bereich „App“ in den Einstellungen mit Version, Fensterart und Speicherstatus. 4 Tests (insgesamt 110).
+- Baustein `vite-plugin-pwa` 2.0.0; `glob` und `minimatch` darin per `overrides` auf Versionen ohne bekannte Lücken (`npm audit`: 0).
+
+### Changed
+- Seitentitel „Vermora“ statt „Vermögensübersicht“. Version 0.5.0.
+
 ## 2026-12-04 (Schutzregel)
 
 ### Added

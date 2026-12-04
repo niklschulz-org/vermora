@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import {
   Wallet, TrendingUp, X, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
-  ChevronDown, ChevronUp, GripVertical,
+  ChevronDown, ChevronUp, GripVertical, Smartphone,
 } from "lucide-react";
 import {
   createKonto, updateKonto, deleteKonto,
@@ -14,6 +14,7 @@ import { FARB_OPTIONEN } from "../lib/farben.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
 import type { LucideIcon } from "lucide-react";
 import type { Konto, Position } from "../lib/typen.ts";
+import type { SpeicherStatus } from "../daten/speicher.ts";
 
 interface LinkFeldProps {
   value: string | null | undefined;
@@ -218,16 +219,60 @@ function VerwaltungZeile({
   );
 }
 
+/** Angaben für den Bereich „App“ (Plan 6.2/6.3). */
+export interface AppInfo {
+  version: string;
+  speicher: SpeicherStatus;
+  installiert: boolean;
+}
+
+const SPEICHER_TEXT: Record<SpeicherStatus, { titel: string; text: string }> = {
+  dauerhaft: {
+    titel: "Dauerhaft",
+    text: "Der Browser löscht die Daten nicht von sich aus.",
+  },
+  nichtDauerhaft: {
+    titel: "Nicht dauerhaft",
+    text: "Bei Platzmangel oder längerer Nichtnutzung darf der Browser die Daten löschen. Als installierte App wird der Speicher meist dauerhaft.",
+  },
+  unbekannt: {
+    titel: "Unbekannt",
+    text: "Dieser Browser gibt keine Auskunft darüber, ob die Daten dauerhaft gespeichert sind.",
+  },
+};
+
+function AppBereich({ info }: { info: AppInfo }) {
+  const speicher = SPEICHER_TEXT[info.speicher];
+  return (
+    <div className="vw-panel app-info">
+      <dl>
+        <dt>Version</dt>
+        <dd>{info.version}</dd>
+        <dt>Geöffnet als</dt>
+        <dd>{info.installiert ? "Installierte App" : "Seite im Browser"}</dd>
+        <dt>Speicher</dt>
+        <dd>
+          <strong>{speicher.titel}.</strong> {speicher.text}
+        </dd>
+      </dl>
+      <p className="app-info-hinweis">
+        Deine Daten liegen nur auf diesem Gerät. Dauerhafter Speicher ersetzt kein Backup – sichere regelmäßig über „Exportieren“.
+      </p>
+    </div>
+  );
+}
+
 interface Props {
   konten: Konto[];
   positionen: Position[];
   depotLink: string;
+  appInfo: AppInfo;
   onClose: () => void;
   onChanged: () => void;
 }
 
-export default function VerwaltungModal({ konten, positionen, depotLink, onClose, onChanged }: Props) {
-  const [subTab, setSubTab] = useState<"konten" | "depot">("konten");
+export default function VerwaltungModal({ konten, positionen, depotLink, appInfo, onClose, onChanged }: Props) {
+  const [subTab, setSubTab] = useState<"konten" | "depot" | "app">("konten");
   const [neuerKonto, setNeuerKonto] = useState("");
   const [neuerKontoIcon, setNeuerKontoIcon] = useState<string>(DEFAULT_KONTO_ICON);
   const [neuePosition, setNeuePosition] = useState("");
@@ -442,7 +487,12 @@ export default function VerwaltungModal({ konten, positionen, depotLink, onClose
           <button type="button" className={`vw-subtab${subTab === "depot" ? " active" : ""}`} onClick={() => setSubTab("depot")}>
             <TrendingUp size={13} /> Depot
           </button>
+          <button type="button" className={`vw-subtab${subTab === "app" ? " active" : ""}`} onClick={() => setSubTab("app")}>
+            <Smartphone size={13} /> App
+          </button>
         </div>
+
+        {subTab === "app" && <AppBereich info={appInfo} />}
 
         {subTab === "konten" && (
           <div className="vw-panel">

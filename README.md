@@ -11,7 +11,7 @@ Persönliches Vermögensdashboard als Web-App für Mac und iPhone: Kontostände,
 
 ## Stand
 
-Im Umbau. Die App läuft bereits ganz im Browser (React, Daten in IndexedDB); Offline-Fähigkeit und Veröffentlichung folgen. Ziel und Entscheidungen: [`docs/architecture.md`](docs/architecture.md) und [`docs/decisions/`](docs/decisions/).
+Im Umbau. Die App läuft ganz im Browser (React, Daten in IndexedDB), ist unter https://niklschulz-org.github.io/vermora/ veröffentlicht, lässt sich installieren und startet offline. Echte Daten zieht erst später um; die mobile Bedienung folgt. Ziel und Entscheidungen: [`docs/architecture.md`](docs/architecture.md) und [`docs/decisions/`](docs/decisions/).
 
 ## Lizenz
 
