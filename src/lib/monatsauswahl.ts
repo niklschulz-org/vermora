@@ -5,7 +5,7 @@ import type { Eintrag } from "./typen.ts";
 
 type Werte = Partial<Pick<Eintrag, "konten" | "positionen">>;
 
-// Welche Monate wo zählen (aus App.jsx und den Tabs ausgelagert, Verhalten unverändert).
+// Welche Monate wo zählen (aus App.tsx und den Tabs ausgelagert, Verhalten unverändert).
 //
 // Die Monatsübersicht in Konten- und Depot-Tab zeigt jeden Monat, der irgendwo Werte hat (auch nur
 // auf der jeweils anderen Seite) — so lässt sich z. B. ein Monat, der bisher nur Konto-Werte hatte,

@@ -4,14 +4,22 @@ import {
   ResponsiveContainer, CartesianGrid,
 } from "recharts";
 import { TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
-import CustomTooltip from "./CustomTooltip.jsx";
+import CustomTooltip from "./CustomTooltip.tsx";
 import { fmtEURFull, fmtPct } from "../lib/format.ts";
 import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
 import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.ts";
 import { vergleichMitVormonat } from "../lib/vergleich.ts";
 import { getKontoIcon } from "../lib/kontoIcons.ts";
-import Geldbetrag from "./Geldbetrag.jsx";
-import MonatsTabelle from "./MonatsTabelle.jsx";
+import Geldbetrag from "./Geldbetrag.tsx";
+import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
+import type { ChartZeile } from "../lib/uebersicht.ts";
+import type { Eintrag, Konto } from "../lib/typen.ts";
+
+// Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
+const kontoWert = (zeile: ChartZeile, id: string): number => {
+  const wert = zeile[id];
+  return typeof wert === "number" ? wert : 0;
+};
 
 const ZEITRAUM_OPTIONEN = [
   { key: "1J", label: "1J" },
@@ -23,8 +31,16 @@ const ZEITRAUM_OPTIONEN = [
 // leider auch die Positionierung der Datenpunkte selbst ab (nicht nur die Beschriftung), was bei
 // reduzierten Ticks mehrere Monate auf dieselbe X-Position quetschen würde. Der eigene Renderer
 // blendet einzelne Labels rein optisch aus, ohne die zugrunde liegende Skala zu beeinflussen.
-function AchsenTick({ x, y, payload, sichtbareTicks }) {
-  const text = sichtbareTicks.has(payload.value) ? payload.value : "";
+// x, y und payload reicht Recharts beim Zeichnen herein.
+interface AchsenTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+  sichtbareTicks: Set<string>;
+}
+
+function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
+  const text = payload && sichtbareTicks.has(payload.value) ? payload.value : "";
   return (
     <text x={x} y={y + 4} dy={8} textAnchor="middle" fontSize={11} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
       {text}
@@ -32,13 +48,13 @@ function AchsenTick({ x, y, payload, sichtbareTicks }) {
   );
 }
 
-export default function UebersichtTab({ entries, konten }) {
+export default function UebersichtTab({ entries, konten }: { entries: Eintrag[]; konten: Konto[] }) {
   const [zeitraum, setZeitraum] = useState("MAX");
 
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
   const kontoById = Object.fromEntries(konten.map((k) => [k.id, k]));
-  const farbeFuerId = (id) => farbeFuerKonto(kontoById[id]);
+  const farbeFuerId = (id: string) => farbeFuerKonto(kontoById[id]);
 
   if (entries.length === 0) {
     return (
@@ -68,20 +84,20 @@ export default function UebersichtTab({ entries, konten }) {
   const sichtbareAchsenTicks = new Set(berechneAchsenTicks(chartData.map((d) => d.monat)));
 
   const accounts = [
-    { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot, prevVal: prev.Depot },
+    { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
     ...konten.filter((k) => k.aktiv).map((k) => ({
       key: k.id,
       label: k.name,
       icon: getKontoIcon(k.icon),
       color: farbeFuerId(k.id),
-      val: last[k.id] ?? 0,
-      prevVal: prev[k.id] ?? 0,
+      val: kontoWert(last, k.id),
+      prevVal: kontoWert(prev, k.id),
     })),
   ];
 
-  const tabellenSpalten = [
+  const tabellenSpalten: Spalte[] = [
     { id: "Depot", label: "Depot", wert: (e) => depotWert(e) },
-    ...kontoIdsUsed.map((id) => ({ id, label: kontoNameById[id], wert: (e) => e.konten[id] })),
+    ...kontoIdsUsed.map((id) => ({ id, label: kontoNameById[id], wert: (e: Eintrag) => e.konten[id] })),
   ];
 
   return (
@@ -147,11 +163,11 @@ export default function UebersichtTab({ entries, konten }) {
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: 11, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
-            axisLine={false} tickLine={false} tickFormatter={(v) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
+            axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
           <Tooltip content={<CustomTooltip mitSumme />} />
           <Area type="linear" dataKey="Depot" stackId="1" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
           {kontoIdsUsed.map((id, i) => (
-            <Area key={id} type="linear" dataKey={id} name={kontoNameById[id]} stackId="1"
+            <Area key={id} type="linear" dataKey={id} name={kontoNameById[id] ?? id} stackId="1"
               stroke={farbeFuerId(id)} strokeWidth={1.5} fill={`url(#g-${id})`} connectNulls={false} isAnimationActive={false} />
           ))}
         </AreaChart>
@@ -166,11 +182,11 @@ export default function UebersichtTab({ entries, konten }) {
       <div className="section-title">Liquidität</div>
       <div className="liquiditaet-row">
         <div className="liquiditaet-block">
-          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Konten, last.Gesamt))}</div>
+          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Konten ?? 0, last.Gesamt))}</div>
           <div className="liquiditaet-label">Liquiditätsquote</div>
         </div>
         <div className="liquiditaet-block">
-          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Depot, last.Gesamt))}</div>
+          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Depot ?? 0, last.Gesamt))}</div>
           <div className="liquiditaet-label">Investitionsquote</div>
         </div>
       </div>
@@ -190,7 +206,7 @@ export default function UebersichtTab({ entries, konten }) {
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={sichtbareAchsenTicks} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: 11, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
-            axisLine={false} tickLine={false} tickFormatter={(v) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
+            axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="linear" dataKey="Konten" stroke="var(--blau)" strokeWidth={1.5} fill="url(#g-vgl-konten)" connectNulls={false} isAnimationActive={false} />
           <Area type="linear" dataKey="Depot" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />

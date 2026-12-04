@@ -6,7 +6,7 @@ import { normalizeFarbe } from '../shared/farbKeys.ts';
 import { normalizeKontoIcon } from '../shared/kontoIconKeys.ts';
 import { normalizePositionIcon } from '../shared/positionIconKeys.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
-import { parseNum, positionenOhneKurs, jahreOptionen } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 
@@ -113,4 +113,20 @@ test('Jahresauswahl: drei Jahre zurück bis ein Jahr voraus', () => {
   } finally {
     mock.timers.reset();
   }
+});
+
+test('Startmonat der Masken: gesperrter Monat oder aktueller Monat', () => {
+  assert.deepEqual(startMonat('Mär 25'), { name: 'Mär', jahr: '25' });
+  mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 4) });
+  try {
+    assert.deepEqual(startMonat(null), { name: 'Dez', jahr: '26' });
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('Fehlermeldung beim Speichern', () => {
+  assert.equal(fehlertext(new Error('Name ist erforderlich.')), 'Name ist erforderlich.');
+  assert.equal(fehlertext(new Error('')), 'Speichern fehlgeschlagen.');
+  assert.equal(fehlertext('kaputt'), 'Speichern fehlgeschlagen.');
 });

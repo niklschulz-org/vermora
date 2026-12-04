@@ -11,7 +11,7 @@ export interface KontenKennzahlen extends Vergleich {
   prevGesamt: number;
 }
 
-// Kennzahlen des Konten-Tabs (aus KontenTab.jsx ausgelagert, Verhalten unverändert).
+// Kennzahlen des Konten-Tabs (aus KontenTab.tsx ausgelagert, Verhalten unverändert).
 // Headline/Kennzahlen beziehen sich nur auf Monate mit tatsächlichen Konto-Werten.
 // Liefert null, wenn es noch keinen solchen Monat gibt.
 export function kontenKennzahlen(entries: readonly Eintrag[]): KontenKennzahlen | null {
@@ -24,7 +24,7 @@ export function kontenKennzahlen(entries: readonly Eintrag[]): KontenKennzahlen 
   return { last, prevEntry, gesamt, prevGesamt, ...vergleichMitVormonat(gesamt, prevGesamt) };
 }
 
-// Letzter bekannter Kontostand vor dem Zielmonat (aus CsvImportKonto.jsx ausgelagert). Grundlage
+// Letzter bekannter Kontostand vor dem Zielmonat (aus CsvImportKonto.tsx ausgelagert). Grundlage
 // für den CSV-Abgleich: alter Stand + Umsätze des Monats. Ohne früheren Eintrag: 0. War der letzte
 // frühere Wert ausdrücklich leer gelassen, kommt null zurück – der Abgleich rechnet dann nicht.
 export function bisherigerKontostand(entries: readonly Eintrag[], kontoId: string, zielMonat: string): Kontostand {

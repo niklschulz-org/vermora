@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Bildschirmteile in TypeScript)
+
+### Changed
+- Alle Bildschirmteile (`src/App.tsx`, `src/main.tsx`, `src/components/*.tsx`) sind TypeScript und werden streng geprüft; die Übergangseinstellung für JavaScript-Dateien in `tsconfig.json` ist entfernt. Verhalten unverändert: 13 Ansichten und alle Diagramm-Tooltips gleich wie vorher; Bestand, Investition, Kurs-Warnung, CSV-Abgleich, Löschen, Verwaltung (anlegen, umbenennen, Farbe, Link, aktiv, Zielanteil, sortieren, löschen) und Import über die Bedienelemente mit erfundenen Daten geprüft.
+- `startMonat` und `fehlertext` aus den Masken nach `src/lib/eingabeHelpers.ts` ausgelagert (mit Tests).
+
+### Fixed
+- Rebalancing-Rechner: Eine Position mit Zielanteil, aber ohne hinterlegten Kurs, brach den Rechner ab; das Kursfeld bleibt jetzt leer.
+
 ## 2026-12-04 (Server entfernt)
 
 ### Removed

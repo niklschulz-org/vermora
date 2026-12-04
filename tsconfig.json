@@ -19,11 +19,7 @@
     // .ts-Endungen in Verweisen (Vite und Node führen .ts direkt aus); nur Typ-Angaben,
     // die sich einfach entfernen lassen (Node streicht sie beim Ausführen).
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    // Während der Umstellung: alte .js/.jsx-Dateien dürfen importiert werden,
-    // werden aber noch nicht geprüft. Umgestellte Dateien (.ts/.tsx) schon.
-    "allowJs": true,
-    "checkJs": false
+    "erasableSyntaxOnly": true
   },
   "include": ["src", "shared"]
 }

@@ -11,7 +11,7 @@ export interface ChartZeile {
   [kontoId: string]: string | number | null;
 }
 
-// Rechnungen der Übersicht (aus UebersichtTab.jsx ausgelagert, Verhalten unverändert).
+// Rechnungen der Übersicht (aus UebersichtTab.tsx ausgelagert, Verhalten unverändert).
 
 // Wählt aus den vorhandenen Monaten eine gleichmäßig verteilte Teilmenge für die X-Achsen-Beschriftung
 // aus (fester Schritt statt Recharts' Breiten-Heuristik, die ungleiche Lücken erzeugen kann). Die Position

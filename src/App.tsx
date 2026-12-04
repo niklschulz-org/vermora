@@ -1,38 +1,53 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Plus, Menu, Settings, Scale, Wallet, TrendingUp } from "lucide-react";
 import "./styles/global.css";
-import UebersichtTab from "./components/UebersichtTab.jsx";
-import KontenTab from "./components/KontenTab.jsx";
-import DepotTab from "./components/DepotTab.jsx";
-import BestandMaske from "./components/BestandMaske.jsx";
-import InvestitionMaske from "./components/InvestitionMaske.jsx";
-import VerwaltungModal from "./components/VerwaltungModal.jsx";
-import RebalancingModal from "./components/RebalancingModal.jsx";
+import UebersichtTab from "./components/UebersichtTab.tsx";
+import KontenTab from "./components/KontenTab.tsx";
+import DepotTab from "./components/DepotTab.tsx";
+import BestandMaske from "./components/BestandMaske.tsx";
+import InvestitionMaske from "./components/InvestitionMaske.tsx";
+import VerwaltungModal from "./components/VerwaltungModal.tsx";
+import RebalancingModal from "./components/RebalancingModal.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./daten/api.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
+import type { Zustand } from "./daten/datenschicht.ts";
+import type { Eintrag } from "./lib/typen.ts";
+
+interface EintragsMaske {
+  open: boolean;
+  art: "bestand" | "investition" | null;
+  /** Fest zu bearbeitender Monat; `null` = frei wählbar. */
+  monat: string | null;
+}
+
+const meldung = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+// Schließt ein Dropdown bei Klick außerhalb seines Bereichs.
+const klickAusserhalb = (bereich: HTMLElement | null, ev: MouseEvent): boolean =>
+  bereich !== null && ev.target instanceof Node && !bereich.contains(ev.target);
 
 export default function App() {
   const [tab, setTab] = useState("uebersicht");
-  const [state, setState] = useState(null);
+  const [state, setState] = useState<Zustand | null>(null);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
-  const [entryModal, setEntryModal] = useState({ open: false, art: null, monat: null });
+  const [entryModal, setEntryModal] = useState<EintragsMaske>({ open: false, art: null, monat: null });
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [verwaltungOpen, setVerwaltungOpen] = useState(false);
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
-  const [pendingImportFile, setPendingImportFile] = useState(null);
-  const fileInputRef = useRef(null);
-  const addMenuRef = useRef(null);
-  const menuRef = useRef(null);
+  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const addMenuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Schließt das "+"-Dropdown bei Klick außerhalb.
   useEffect(() => {
     if (!addMenuOpen) return;
-    const handleClick = (ev) => {
-      if (addMenuRef.current && !addMenuRef.current.contains(ev.target)) setAddMenuOpen(false);
+    const handleClick = (ev: MouseEvent) => {
+      if (klickAusserhalb(addMenuRef.current, ev)) setAddMenuOpen(false);
     };
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
@@ -41,14 +56,14 @@ export default function App() {
   // Schließt das Menü-Dropdown bei Klick außerhalb.
   useEffect(() => {
     if (!menuOpen) return;
-    const handleClick = (ev) => {
-      if (menuRef.current && !menuRef.current.contains(ev.target)) setMenuOpen(false);
+    const handleClick = (ev: MouseEvent) => {
+      if (klickAusserhalb(menuRef.current, ev)) setMenuOpen(false);
     };
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [menuOpen]);
 
-  const refresh = () => getState().then(setState).catch((e) => setLoadError(e.message));
+  const refresh = () => getState().then(setState).catch((e: unknown) => setLoadError(meldung(e)));
 
   useEffect(() => {
     refresh();
@@ -96,7 +111,7 @@ export default function App() {
   // Der Bearbeiten-Stift in Konten-/Depot-Tab bearbeitet immer den Bestand (Konten + Depot-
   // Anteile/Kurs) für den jeweiligen Monat — für die Investition gibt es keinen eigenen Stift,
   // die läuft ausschließlich über den "+"-Button (dort mit freier Monatswahl inkl. Vorbefüllung).
-  const openEditEntry = (entry) => setEntryModal({ open: true, art: "bestand", monat: entry.monat });
+  const openEditEntry = (entry: Eintrag) => setEntryModal({ open: true, art: "bestand", monat: entry.monat });
 
   const openRebalancing = () => {
     setRebalancingOpen(true);
@@ -113,7 +128,7 @@ export default function App() {
   // die andere Seite bereits leer (z. B. weil sie zuvor unabhängig davon schon gelöscht wurde), bleibt
   // vom Monat nichts mehr übrig; der leere Eintrag wird dann komplett entfernt, statt als 0 €-Geisterzeile
   // liegen zu bleiben.
-  const handleScopedDelete = async (monat, scope) => {
+  const handleScopedDelete = async (monat: string, scope: "konten" | "positionen") => {
     try {
       const entry = entries.find((e) => e.monat === monat);
       if (!entry) return;
@@ -127,22 +142,23 @@ export default function App() {
       }
       refresh();
     } catch (e) {
-      setActionError(e.message);
+      setActionError(meldung(e));
     }
   };
 
-  const handleImportPick = (ev) => {
-    const file = ev.target.files[0];
+  const handleImportPick = (ev: ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
     if (file) setPendingImportFile(file);
   };
   const confirmImport = async () => {
+    if (!pendingImportFile) return;
     try {
       await importBackup(pendingImportFile);
       setPendingImportFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       refresh();
     } catch (e) {
-      setActionError(e.message);
+      setActionError(meldung(e));
     }
   };
   const cancelImport = () => {

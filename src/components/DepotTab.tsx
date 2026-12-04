@@ -2,10 +2,18 @@ import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import { ArrowUpRight, ArrowDownRight, AlertTriangle } from "lucide-react";
 import { depotWert } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
-import Geldbetrag from "./Geldbetrag.jsx";
-import MonatsTabelle from "./MonatsTabelle.jsx";
+import Geldbetrag from "./Geldbetrag.tsx";
+import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
+import type { Eintrag, Position } from "../lib/typen.ts";
 
-export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEntry }) {
+interface Props {
+  entries: Eintrag[];
+  positionen: Position[];
+  onEditEntry: (e: Eintrag) => void;
+  onDeleteEntry: (monat: string) => void;
+}
+
+export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
       <div className="headline-label" style={{ marginTop: 20 }}>
@@ -37,7 +45,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
 
   const positionIdsUsed = positionen.filter((p) => entries.some((e) => e.positionen[p.id] !== undefined)).map((p) => p.id);
   const positionNameById = Object.fromEntries(positionen.map((p) => [p.id, p.name]));
-  const tabellenSpalten = positionIdsUsed.map((id) => ({
+  const tabellenSpalten: Spalte[] = positionIdsUsed.map((id) => ({
     id,
     label: positionNameById[id],
     wert: (e) => positionsWertImMonat(e, id),
@@ -65,9 +73,10 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                 {p.name}
               </div>
               <div className="account-value num"><Geldbetrag value={p.wert} /></div>
+              {/* Fehlende Anteile oder Kurse erscheinen wie bisher als 0. */}
               <div className="pos-details num">
-                <span>{fmtAnteileGanz(p.anteile)} Anteile</span>
-                <span>Kurs {fmtEURFull(p.kurs)}</span>
+                <span>{fmtAnteileGanz(p.anteile ?? 0)} Anteile</span>
+                <span>Kurs {fmtEURFull(p.kurs ?? 0)}</span>
               </div>
               <div className="alloc-track">
                 <div className="alloc-fill" style={{ width: `${anteilAmDepot}%`, background: p.color }} />
@@ -145,8 +154,8 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                   {p.name}
                   {p.kuerzel && <div style={{ fontSize: 10.5, color: "var(--ink-soft)" }}>{p.kuerzel}</div>}
                 </td>
-                <td>{fmtAnteileGanz(p.anteile)}</td>
-                <td>{fmtEURFull(p.kurs)}</td>
+                <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>
+                <td>{fmtEURFull(p.kurs ?? 0)}</td>
                 <td>{fmtEURFull(p.kumInvestition)}</td>
                 <td style={{ color: p.kumKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" }}>
                   {p.kumKursgewinn >= 0 ? "+" : ""}{fmtEURFull(p.kumKursgewinn)}

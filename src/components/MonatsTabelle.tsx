@@ -2,15 +2,33 @@ import { useState, useLayoutEffect } from "react";
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { fmtEURFull, fmtOrDash } from "../lib/format.ts";
 import { jahrVon } from "../lib/berechnungen.ts";
+import type { Eintrag } from "../lib/typen.ts";
+
+export interface Spalte {
+  id: string;
+  label: string | undefined;
+  wert: (e: Eintrag) => number | null | undefined;
+}
+
+interface Props {
+  entries: Eintrag[];
+  spalten: Spalte[];
+  gesamtLabel?: string;
+  gesamtFn: (e: Eintrag) => number;
+  editable?: boolean;
+  onEdit?: (e: Eintrag) => void;
+  onDelete?: (monat: string) => void;
+}
 
 // Wiederverwendbare Monatstabelle mit Jahres-Navigation, genutzt in Übersicht (nur lesend),
 // Depot und Konten (jeweils bearbeitbar, aber nur für ihren eigenen Datenbereich).
-export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt", gesamtFn, editable, onEdit, onDelete }) {
+export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt", gesamtFn, editable, onEdit, onDelete }: Props) {
   const [jahrIndex, setJahrIndex] = useState(0);
-  const [confirmDeleteMonat, setConfirmDeleteMonat] = useState(null);
+  const [confirmDeleteMonat, setConfirmDeleteMonat] = useState<string | null>(null);
 
   const jahre = [...new Set(entries.map((e) => jahrVon(e.monat)))];
-  const letztesJahr = entries.length ? jahrVon(entries[entries.length - 1].monat) : null;
+  const letzterEintrag = entries.at(-1);
+  const letztesJahr = letzterEintrag ? jahrVon(letzterEintrag.monat) : null;
 
   // Springt automatisch zum neuesten Jahr, wenn sich der letzte Eintrag ändert.
   useLayoutEffect(() => {
@@ -18,9 +36,9 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [letztesJahr]);
 
-  if (entries.length === 0) return null;
+  if (!letzterEintrag) return null;
 
-  const letzterMonat = entries[entries.length - 1].monat;
+  const letzterMonat = letzterEintrag.monat;
   const aktuellesJahr = jahre[Math.min(jahrIndex, jahre.length - 1)];
   const tableData = entries.filter((e) => jahrVon(e.monat) === aktuellesJahr);
 
@@ -58,12 +76,12 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
                     {confirmDeleteMonat === entry.monat ? (
                       <div className="confirm-inline">
                         <span>Löschen?</span>
-                        <button className="confirm-yes" onClick={() => { onDelete(entry.monat); setConfirmDeleteMonat(null); }}>Ja</button>
+                        <button className="confirm-yes" onClick={() => { onDelete?.(entry.monat); setConfirmDeleteMonat(null); }}>Ja</button>
                         <button onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
                       </div>
                     ) : (
                       <div className="row-actions">
-                        <button className="icon-btn" aria-label="Bearbeiten" onClick={() => onEdit(entry)}>
+                        <button className="icon-btn" aria-label="Bearbeiten" onClick={() => onEdit?.(entry)}>
                           <Pencil size={14} />
                         </button>
                         <button className="icon-btn danger" aria-label="Löschen" onClick={() => setConfirmDeleteMonat(entry.monat)}>

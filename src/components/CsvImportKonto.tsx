@@ -4,15 +4,30 @@ import { parseCsvUmsatz } from "../lib/csvUmsatz.ts";
 import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull } from "../lib/format.ts";
 import { MONAT_NAMEN } from "../../shared/monat.ts";
+import type { Eintrag, Konto } from "../lib/typen.ts";
+
+type Ergebnis =
+  | { art: "fehler"; fehler: string }
+  | { art: "leer" }
+  | { art: "ok"; anzahl: number; saldo: number; neuerKontostand: number };
+
+interface Props {
+  konten: Konto[];
+  entries: Eintrag[];
+  monatName: string;
+  jahrKurz: string;
+  /** Neuer Kontostand als Eingabetext, z. B. "1234,50". */
+  onErgebnis: (kontoId: string, wert: string) => void;
+}
 
 // Lädt die CSV nur clientseitig (File API) und wertet sie direkt im Speicher aus — kein
 // Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-
 // inhalt noch das File-Objekt weiter referenziert; der <input>-Wert wird zurückgesetzt.
-export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, onErgebnis }) {
+export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, onErgebnis }: Props) {
   const [kontoId, setKontoId] = useState(konten[0]?.id ?? "");
   const [dragActive, setDragActive] = useState(false);
-  const [ergebnis, setErgebnis] = useState(null);
-  const inputRef = useRef(null);
+  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setErgebnis(null);
@@ -21,16 +36,16 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
   if (konten.length === 0) return null;
 
   const zielMonat = `${monatName} ${jahrKurz}`;
-  const monatIndex = MONAT_NAMEN.indexOf(monatName);
+  const monatIndex = MONAT_NAMEN.findIndex((n) => n === monatName);
   const jahrVoll = 2000 + Number(jahrKurz);
 
-  const verarbeiteDatei = async (file) => {
+  const verarbeiteDatei = async (file: File | undefined) => {
     if (!file) return;
-    let inhalt;
+    let inhalt: string | null;
     try {
       inhalt = await file.text();
     } catch {
-      setErgebnis({ fehler: "Datei konnte nicht gelesen werden." });
+      setErgebnis({ art: "fehler", fehler: "Datei konnte nicht gelesen werden." });
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
@@ -39,19 +54,20 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
     inhalt = null; // Dateiinhalt diente nur der Berechnung, wird nicht weiter gehalten.
 
     if (res.fehler) {
-      setErgebnis({ fehler: res.fehler });
+      setErgebnis({ art: "fehler", fehler: res.fehler });
     } else if (res.anzahl === 0) {
-      setErgebnis({ fehler: null, anzahl: 0 });
+      setErgebnis({ art: "leer" });
     } else {
       const basis = bisherigerKontostand(entries, kontoId, zielMonat);
       if (basis === null) {
         // Ohne bekannten Vormonatsstand wäre „alt + Umsätze“ geraten – lieber nicht rechnen.
         setErgebnis({
+          art: "fehler",
           fehler: `${res.anzahl} Buchung${res.anzahl === 1 ? "" : "en"} gefunden (${res.saldo >= 0 ? "+ " : ""}${fmtEURFull(res.saldo)}), aber im letzten früheren Monat ist für dieses Konto kein Kontostand eingetragen. Bitte trage den neuen Kontostand selbst ein.`,
         });
       } else {
         const neu = basis + res.saldo;
-        setErgebnis({ fehler: null, anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
+        setErgebnis({ art: "ok", anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
         onErgebnis(kontoId, neu.toFixed(2).replace(".", ","));
       }
     }
@@ -97,13 +113,13 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
       </div>
 
       {ergebnis && (
-        <div className={`csv-ergebnis${ergebnis.fehler ? " fehler" : ergebnis.anzahl === 0 ? " hinweis" : ""}`}>
-          {ergebnis.fehler ? (
+        <div className={`csv-ergebnis${ergebnis.art === "fehler" ? " fehler" : ergebnis.art === "leer" ? " hinweis" : ""}`}>
+          {ergebnis.art === "fehler" ? (
             <>
               <AlertTriangle size={13} />
               <span>{ergebnis.fehler}</span>
             </>
-          ) : ergebnis.anzahl === 0 ? (
+          ) : ergebnis.art === "leer" ? (
             <>
               <AlertTriangle size={13} />
               <span>Keine Umsätze für {zielMonat} gefunden.</span>

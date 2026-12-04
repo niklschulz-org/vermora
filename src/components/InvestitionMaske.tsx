@@ -1,31 +1,40 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { TrendingUp, X, AlertTriangle } from "lucide-react";
 import { MONAT_NAMEN } from "../../shared/monat.ts";
 import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, jahreOptionen } from "../lib/eingabeHelpers.ts";
+import { parseNum, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
+
+interface Props {
+  positionen: Position[];
+  entries: Eintrag[];
+  /** Monat, der fest bearbeitet wird; `null` = Monat frei wählbar. */
+  lockedMonat: string | null;
+  onClose: () => void;
+  onSaved: () => void;
+}
 
 // Erfasst nur die Investition (z. B. ein ETF-Kauf direkt bei Ausführung) — unabhängig vom Depot-
-// Bestand (Anteile+Kurs), der oft erst später beim Monatsabschluss feststeht (siehe BestandMaske.jsx).
+// Bestand (Anteile+Kurs), der oft erst später beim Monatsabschluss feststeht (siehe BestandMaske.tsx).
 // Konten sind hier bewusst nicht Teil der Maske: Investitionen betreffen ausschließlich Depot-
 // Positionen, nicht Kontostände.
-export default function InvestitionMaske({ positionen, entries, lockedMonat, onClose, onSaved }) {
-  const now = new Date();
-  const istGesperrt = lockedMonat != null;
-  const [monatName, setMonatName] = useState(istGesperrt ? lockedMonat.split(" ")[0] : MONAT_NAMEN[now.getMonth()]);
-  const [jahr, setJahr] = useState(istGesperrt ? lockedMonat.split(" ")[1] : String(now.getFullYear()).slice(2));
+export default function InvestitionMaske({ positionen, entries, lockedMonat, onClose, onSaved }: Props) {
+  const istGesperrt = lockedMonat !== null;
+  const [monatName, setMonatName] = useState(() => startMonat(lockedMonat).name);
+  const [jahr, setJahr] = useState(() => startMonat(lockedMonat).jahr);
   const monat = `${monatName} ${jahr}`;
 
   const bestehenderEintrag = entries.find((e) => e.monat === monat) || null;
   const fieldPositionen = positionen.filter((p) => p.aktiv || (bestehenderEintrag && bestehenderEintrag.positionen[p.id] !== undefined));
 
-  const [investitionWerte, setInvestitionWerte] = useState({});
+  const [investitionWerte, setInvestitionWerte] = useState<Record<string, string>>({});
 
   // Lädt die Felder neu, sobald sich der ausgewählte Monat ändert — so zeigt die Maske für jeden
   // Monat automatisch die dafür schon erfasste Investition an.
   useEffect(() => {
     setInvestitionWerte(
       Object.fromEntries(
-        fieldPositionen.map((p) => {
+        fieldPositionen.map((p): [string, string] => {
           const vorhanden = bestehenderEintrag && bestehenderEintrag.positionen[p.id];
           return [p.id, vorhanden && vorhanden.investition != null ? String(vorhanden.investition) : ""];
         })
@@ -39,14 +48,14 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const setInvestition = (id) => (ev) => setInvestitionWerte((w) => ({ ...w, [id]: ev.target.value }));
+  const setInvestition = (id: string) => (ev: ChangeEvent<HTMLInputElement>) => setInvestitionWerte((w) => ({ ...w, [id]: ev.target.value }));
 
   const hatVorhandeneInvestition =
     !istGesperrt &&
     !!bestehenderEintrag &&
     Object.values(bestehenderEintrag.positionen || {}).some((p) => p.investition);
 
-  const handleSubmit = async (ev) => {
+  const handleSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
     setError("");
 
@@ -57,9 +66,9 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
 
     // Startet von den bestehenden Positionsdaten (bewahrt so insbesondere dort schon erfassten
     // Bestand — Anteile/Kurs) und überschreibt nur die Investition mit den Werten aus diesem Formular.
-    const positionZahlen = { ...(bestehenderEintrag ? bestehenderEintrag.positionen : {}) };
+    const positionZahlen: Record<string, PositionsWert> = { ...(bestehenderEintrag ? bestehenderEintrag.positionen : {}) };
     for (const p of fieldPositionen) {
-      const raw = investitionWerte[p.id].trim();
+      const raw = (investitionWerte[p.id] ?? "").trim();
       const bestehende = positionZahlen[p.id];
       const anteile = bestehende && bestehende.anteile != null ? bestehende.anteile : null;
       const kurs = bestehende && bestehende.kurs != null ? bestehende.kurs : null;
@@ -86,7 +95,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
       }
       onSaved();
     } catch (e) {
-      setError(e.message || "Speichern fehlgeschlagen.");
+      setError(fehlertext(e));
     } finally {
       setSaving(false);
     }

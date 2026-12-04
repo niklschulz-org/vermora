@@ -26,7 +26,7 @@ export interface DepotKennzahlen extends Vergleich {
   investitionAnteilProzent: number;
 }
 
-// Kennzahlen des Depot-Tabs (aus DepotTab.jsx ausgelagert, Verhalten unverändert).
+// Kennzahlen des Depot-Tabs (aus DepotTab.tsx ausgelagert, Verhalten unverändert).
 
 // Ab dieser Abweichung (Prozentpunkte) vom Zielanteil zeigt der Depot-Tab einen Hinweis.
 export const ZIEL_ABWEICHUNG_GRENZE = 5;

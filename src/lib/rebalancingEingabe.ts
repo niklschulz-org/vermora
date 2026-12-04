@@ -1,6 +1,6 @@
 import type { AktuellePosition } from "./aktuellePositionen.ts";
 
-// Eingaben des Rebalancing-Rechners (aus RebalancingModal.jsx ausgelagert, Verhalten unverändert).
+// Eingaben des Rebalancing-Rechners (aus RebalancingModal.tsx ausgelagert, Verhalten unverändert).
 
 // Versteht wie parseNum (eingabeHelpers.ts) Tausenderpunkte vor dem Komma ("2.500,50"). Anders als
 // dort gilt ein Punkt hier immer als Tausenderpunkt ("2.500" -> 2500), und ungültige Eingaben ergeben

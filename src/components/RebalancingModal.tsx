@@ -3,37 +3,51 @@ import { X, Wallet } from "lucide-react";
 import { berechneRebalancing } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
+import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
 
-function AllokationsZeile({ label, prozent, ziel, color }) {
-  const leer = prozent === null;
+interface AllokationsZeileProps {
+  label: string;
+  /** `null` = noch nichts zu zeigen (Strich). */
+  prozent: number | null;
+  ziel?: number;
+  color: string;
+}
+
+function AllokationsZeile({ label, prozent, ziel, color }: AllokationsZeileProps) {
   return (
     <div className="rebalancing-bar-row">
       <span className="rebalancing-bar-label">{label}</span>
       <div className="alloc-track rebalancing-track">
-        {!leer && (
+        {prozent !== null && (
           <div className="alloc-fill" style={{ width: `${Math.min(100, Math.max(0, prozent))}%`, background: color }} />
         )}
         {ziel !== undefined && (
           <div className="alloc-ziel" style={{ left: `${Math.min(100, Math.max(0, ziel))}%` }} title={`Ziel: ${fmtPct(ziel)}`} />
         )}
       </div>
-      <span className="rebalancing-bar-value num">{leer ? "–" : fmtPct(prozent)}</span>
+      <span className="rebalancing-bar-value num">{prozent === null ? "–" : fmtPct(prozent)}</span>
     </div>
   );
 }
 
-export default function RebalancingModal({ positionen, onClose }) {
+interface Props {
+  positionen: AktuellePosition[];
+  onClose: () => void;
+}
+
+export default function RebalancingModal({ positionen, onClose }: Props) {
   const [einzahlungStr, setEinzahlungStr] = useState("");
   const einzahlung = parseBetrag(einzahlungStr);
   const hatKandidaten = positionen.some(hatZielAnteil);
 
   // Kurs-Eingaben je Position, vorausgefüllt mit dem zuletzt hinterlegten DB-Kurs — rein lokal für
   // diese Berechnung, wird nicht gespeichert.
-  const [kursStr, setKursStr] = useState(() =>
+  const [kursStr, setKursStr] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       positionen
         .filter(hatZielAnteil)
-        .map((p) => [p.id, formatKursInput(p.kurs)])
+        // Ohne hinterlegten Kurs bleibt das Feld leer (vorher brach der Rechner hier ab).
+        .map((p) => [p.id, p.kurs === null ? "" : formatKursInput(p.kurs)])
     )
   );
 

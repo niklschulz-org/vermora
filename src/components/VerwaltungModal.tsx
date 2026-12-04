@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type DragEvent, type ReactNode } from "react";
 import {
   Wallet, TrendingUp, X, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
   ChevronDown, ChevronUp, GripVertical,
@@ -11,8 +11,18 @@ import {
 import { KONTO_ICON_OPTIONEN, getKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIcons.ts";
 import { POSITION_ICON_OPTIONEN, getPositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIcons.ts";
 import { FARB_OPTIONEN } from "../lib/farben.ts";
+import { fehlertext } from "../lib/eingabeHelpers.ts";
+import type { LucideIcon } from "lucide-react";
+import type { Konto, Position } from "../lib/typen.ts";
 
-function LinkFeld({ value, placeholder, onSave, indent = true }) {
+interface LinkFeldProps {
+  value: string | null | undefined;
+  placeholder: string;
+  onSave: (link: string) => void;
+  indent?: boolean;
+}
+
+function LinkFeld({ value, placeholder, onSave, indent = true }: LinkFeldProps) {
   return (
     <div className={`verwaltung-detail-row${indent ? "" : " flach"}`}>
       <span className="icon-preview"><LinkIcon size={13} /></span>
@@ -20,7 +30,7 @@ function LinkFeld({ value, placeholder, onSave, indent = true }) {
         type="url"
         className="link-input"
         placeholder={placeholder}
-        defaultValue={value}
+        defaultValue={value ?? ""}
         onBlur={(e) => onSave(e.target.value)}
       />
       {value && (
@@ -32,7 +42,7 @@ function LinkFeld({ value, placeholder, onSave, indent = true }) {
   );
 }
 
-function ZielAnteilFeld({ value, onSave }) {
+function ZielAnteilFeld({ value, onSave }: { value: number | null; onSave: (zielAnteil: string) => void }) {
   return (
     <div className="verwaltung-detail-row">
       <span className="icon-preview"><Target size={13} /></span>
@@ -52,7 +62,7 @@ function ZielAnteilFeld({ value, onSave }) {
   );
 }
 
-function FarbAuswahl({ value, onSelect }) {
+function FarbAuswahl({ value, onSelect }: { value: string; onSelect: (farbe: string) => void }) {
   return (
     <div className="farb-row">
       {FARB_OPTIONEN.map((f) => (
@@ -70,7 +80,14 @@ function FarbAuswahl({ value, onSelect }) {
   );
 }
 
-function LoeschWarnung({ name, onDelete, onDeactivate, onCancel }) {
+interface LoeschWarnungProps {
+  name: string;
+  onDelete: () => void;
+  onDeactivate: () => void;
+  onCancel: () => void;
+}
+
+function LoeschWarnung({ name, onDelete, onDeactivate, onCancel }: LoeschWarnungProps) {
   return (
     <div className="loesch-warnung" onClick={(e) => e.stopPropagation()}>
       <div className="loesch-warnung-text">
@@ -86,13 +103,51 @@ function LoeschWarnung({ name, onDelete, onDeactivate, onCancel }) {
   );
 }
 
+// Gemeinsame Felder von Konto und Position, die eine Zeile der Verwaltung zeigt.
+interface VerwaltungEintrag {
+  id: string;
+  name: string;
+  icon: string;
+  farbe: string;
+  aktiv?: boolean;
+  link?: string | null;
+}
+
+interface ZiehenProps {
+  isDragOver: boolean;
+  onDragStart: () => void;
+  onDragOver: (e: DragEvent<HTMLDivElement>) => void;
+  onDragLeave: () => void;
+  onDrop: (e: DragEvent<HTMLDivElement>) => void;
+  onDragEnd: () => void;
+}
+
+interface VerwaltungZeileProps {
+  item: VerwaltungEintrag;
+  iconOptionen: readonly { key: string; label: string }[];
+  getIcon: (key: unknown) => LucideIcon;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  onRename: (name: string) => void;
+  onIconChange: (icon: string) => void;
+  onFarbeChange: (farbe: string) => void;
+  onToggleAktiv: () => void;
+  confirmDelete: boolean;
+  onDeleteClick: () => void;
+  onDelete: () => void;
+  onDeactivate: () => void;
+  onCancelDelete: () => void;
+  dragProps: ZiehenProps;
+  detailFeld: ReactNode;
+}
+
 function VerwaltungZeile({
   item, iconOptionen, getIcon, expanded, onToggleExpand,
   onRename, onIconChange, onFarbeChange, onToggleAktiv,
   confirmDelete, onDeleteClick, onDelete, onDeactivate, onCancelDelete,
   dragProps,
   detailFeld,
-}) {
+}: VerwaltungZeileProps) {
   const Icon = getIcon(item.icon);
   return (
     <div
@@ -163,80 +218,88 @@ function VerwaltungZeile({
   );
 }
 
-export default function VerwaltungModal({ konten, positionen, depotLink, onClose, onChanged }) {
-  const [subTab, setSubTab] = useState("konten");
-  const [neuerKonto, setNeuerKonto] = useState("");
-  const [neuerKontoIcon, setNeuerKontoIcon] = useState(DEFAULT_KONTO_ICON);
-  const [neuePosition, setNeuePosition] = useState("");
-  const [neuePositionIcon, setNeuePositionIcon] = useState(DEFAULT_POSITION_ICON);
-  const [error, setError] = useState("");
-  const [confirmDeleteKonto, setConfirmDeleteKonto] = useState(null);
-  const [confirmDeletePosition, setConfirmDeletePosition] = useState(null);
-  const [expandedKonto, setExpandedKonto] = useState(null);
-  const [expandedPosition, setExpandedPosition] = useState(null);
-  const [dragKontoId, setDragKontoId] = useState(null);
-  const [dragOverKontoId, setDragOverKontoId] = useState(null);
-  const [dragPositionId, setDragPositionId] = useState(null);
-  const [dragOverPositionId, setDragOverPositionId] = useState(null);
+interface Props {
+  konten: Konto[];
+  positionen: Position[];
+  depotLink: string;
+  onClose: () => void;
+  onChanged: () => void;
+}
 
-  const toggleKontoAktiv = async (k) => {
+export default function VerwaltungModal({ konten, positionen, depotLink, onClose, onChanged }: Props) {
+  const [subTab, setSubTab] = useState<"konten" | "depot">("konten");
+  const [neuerKonto, setNeuerKonto] = useState("");
+  const [neuerKontoIcon, setNeuerKontoIcon] = useState<string>(DEFAULT_KONTO_ICON);
+  const [neuePosition, setNeuePosition] = useState("");
+  const [neuePositionIcon, setNeuePositionIcon] = useState<string>(DEFAULT_POSITION_ICON);
+  const [error, setError] = useState("");
+  const [confirmDeleteKonto, setConfirmDeleteKonto] = useState<string | null>(null);
+  const [confirmDeletePosition, setConfirmDeletePosition] = useState<string | null>(null);
+  const [expandedKonto, setExpandedKonto] = useState<string | null>(null);
+  const [expandedPosition, setExpandedPosition] = useState<string | null>(null);
+  const [dragKontoId, setDragKontoId] = useState<string | null>(null);
+  const [dragOverKontoId, setDragOverKontoId] = useState<string | null>(null);
+  const [dragPositionId, setDragPositionId] = useState<string | null>(null);
+  const [dragOverPositionId, setDragOverPositionId] = useState<string | null>(null);
+
+  const toggleKontoAktiv = async (k: Konto) => {
     try {
       await updateKonto(k.id, { aktiv: !k.aktiv });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const renameKonto = async (k, name) => {
+  const renameKonto = async (k: Konto, name: string) => {
     if (!name.trim() || name === k.name) return;
     try {
       await updateKonto(k.id, { name: name.trim() });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changeKontoIcon = async (k, icon) => {
+  const changeKontoIcon = async (k: Konto, icon: string) => {
     try {
       await updateKonto(k.id, { icon });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changeKontoLink = async (k, link) => {
+  const changeKontoLink = async (k: Konto, link: string) => {
     if (link === k.link) return;
     try {
       await updateKonto(k.id, { link });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changeKontoFarbe = async (k, farbe) => {
+  const changeKontoFarbe = async (k: Konto, farbe: string) => {
     try {
       await updateKonto(k.id, { farbe });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const handleDeleteKonto = async (k) => {
+  const handleDeleteKonto = async (k: Konto) => {
     try {
       await deleteKonto(k.id);
       setConfirmDeleteKonto(null);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const handleDeaktivierenStattLoeschenKonto = async (k) => {
+  const handleDeaktivierenStattLoeschenKonto = async (k: Konto) => {
     try {
       await updateKonto(k.id, { aktiv: false });
       setConfirmDeleteKonto(null);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
   const addKonto = async () => {
@@ -247,91 +310,92 @@ export default function VerwaltungModal({ konten, positionen, depotLink, onClose
       setNeuerKontoIcon(DEFAULT_KONTO_ICON);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const reorderKonten = async (fromId, toId) => {
+  const reorderKonten = async (fromId: string, toId: string) => {
     const fromIdx = konten.findIndex((k) => k.id === fromId);
     const toIdx = konten.findIndex((k) => k.id === toId);
     if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
     const reordered = [...konten];
     const [moved] = reordered.splice(fromIdx, 1);
+    if (!moved) return;
     reordered.splice(toIdx, 0, moved);
     try {
       await Promise.all(reordered.map((k, i) => updateKonto(k.id, { reihenfolge: i })));
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
 
-  const changeDepotLink = async (link) => {
+  const changeDepotLink = async (link: string) => {
     if (link === depotLink) return;
     try {
       await updateDepotLink(link);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
 
-  const togglePositionAktiv = async (p) => {
+  const togglePositionAktiv = async (p: Position) => {
     try {
       await updatePosition(p.id, { aktiv: !p.aktiv });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const renamePosition = async (p, name) => {
+  const renamePosition = async (p: Position, name: string) => {
     if (!name.trim() || name === p.name) return;
     try {
       await updatePosition(p.id, { name: name.trim() });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changePositionIcon = async (p, icon) => {
+  const changePositionIcon = async (p: Position, icon: string) => {
     try {
       await updatePosition(p.id, { icon });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changePositionZielAnteil = async (p, zielAnteil) => {
+  const changePositionZielAnteil = async (p: Position, zielAnteil: string) => {
     try {
       await updatePosition(p.id, { zielAnteil: zielAnteil === "" ? null : zielAnteil });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const changePositionFarbe = async (p, farbe) => {
+  const changePositionFarbe = async (p: Position, farbe: string) => {
     try {
       await updatePosition(p.id, { farbe });
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const handleDeletePosition = async (p) => {
+  const handleDeletePosition = async (p: Position) => {
     try {
       await deletePosition(p.id);
       setConfirmDeletePosition(null);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const handleDeaktivierenStattLoeschenPosition = async (p) => {
+  const handleDeaktivierenStattLoeschenPosition = async (p: Position) => {
     try {
       await updatePosition(p.id, { aktiv: false });
       setConfirmDeletePosition(null);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
   const addPosition = async () => {
@@ -342,21 +406,22 @@ export default function VerwaltungModal({ konten, positionen, depotLink, onClose
       setNeuePositionIcon(DEFAULT_POSITION_ICON);
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
-  const reorderPositionen = async (fromId, toId) => {
+  const reorderPositionen = async (fromId: string, toId: string) => {
     const fromIdx = positionen.findIndex((p) => p.id === fromId);
     const toIdx = positionen.findIndex((p) => p.id === toId);
     if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
     const reordered = [...positionen];
     const [moved] = reordered.splice(fromIdx, 1);
+    if (!moved) return;
     reordered.splice(toIdx, 0, moved);
     try {
       await Promise.all(reordered.map((p, i) => updatePosition(p.id, { reihenfolge: i })));
       onChanged();
     } catch (e) {
-      setError(e.message);
+      setError(fehlertext(e));
     }
   };
 

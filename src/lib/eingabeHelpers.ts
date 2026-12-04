@@ -1,3 +1,5 @@
+import { MONAT_NAMEN } from "../../shared/monat.ts";
+
 // Gültige Tausendergruppen vor dem Komma, z. B. "1.234" oder "-12.345.678".
 const MIT_TAUSENDERPUNKTEN = /^\s*[+-]?\d{1,3}(\.\d{3})+$/;
 
@@ -30,3 +32,16 @@ export function jahreOptionen(): string[] {
   for (let j = jetzt - 3; j <= jetzt + 1; j += 1) jahre.push(String(j).slice(2));
   return jahre;
 }
+
+// Gesperrter Monat (über den Stift geöffnet) oder sonst der aktuelle Monat, z. B. { name: "Jun", jahr: "26" }.
+export function startMonat(lockedMonat: string | null): { name: string; jahr: string } {
+  if (lockedMonat !== null) {
+    const [name = "", jahr = ""] = lockedMonat.split(" ");
+    return { name, jahr };
+  }
+  const jetzt = new Date();
+  return { name: MONAT_NAMEN[jetzt.getMonth()] ?? "Jan", jahr: String(jetzt.getFullYear()).slice(2) };
+}
+
+// Meldung für die Masken, wenn Speichern scheitert.
+export const fehlertext = (e: unknown): string => (e instanceof Error && e.message ? e.message : "Speichern fehlgeschlagen.");

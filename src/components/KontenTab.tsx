@@ -4,10 +4,18 @@ import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.ts";
 import { kontenKennzahlen } from "../lib/kontenKennzahlen.ts";
 import { genutzteKontoIds } from "../lib/uebersicht.ts";
 import { getKontoIcon } from "../lib/kontoIcons.ts";
-import Geldbetrag from "./Geldbetrag.jsx";
-import MonatsTabelle from "./MonatsTabelle.jsx";
+import Geldbetrag from "./Geldbetrag.tsx";
+import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
+import type { Eintrag, Konto } from "../lib/typen.ts";
 
-export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }) {
+interface Props {
+  entries: Eintrag[];
+  konten: Konto[];
+  onEditEntry: (e: Eintrag) => void;
+  onDeleteEntry: (monat: string) => void;
+}
+
+export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
       <div className="headline-label" style={{ marginTop: 20 }}>
@@ -34,7 +42,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
 
   const kontoIdsUsed = genutzteKontoIds(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
-  const tabellenSpalten = kontoIdsUsed.map((id) => ({
+  const tabellenSpalten: Spalte[] = kontoIdsUsed.map((id) => ({
     id,
     label: kontoNameById[id],
     wert: (e) => e.konten[id],
