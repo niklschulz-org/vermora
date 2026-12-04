@@ -273,7 +273,7 @@ html, body {
 }
 .seiten-stand .zeitpunkt { display: block; opacity: 0.75; margin-top: var(--abstand-05); }
 /* Hinweise oberhalb des Inhalts: Abstand kommt vom Gerüst (gap). */
-.app-inhalt > .backup-hinweis, .app-inhalt > .import-vorschau, .app-inhalt > .save-error { margin: 0; }
+.app-inhalt > .backup-hinweis, .app-inhalt > .save-error { margin: 0; }
 
 /* --- Seiten aus einzelnen Karten (Plan 7.3, zuerst die Übersicht) --- */
 .seiten-raster { display: flex; flex-direction: column; gap: var(--abstand-3); min-width: 0; }
@@ -724,17 +724,15 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .confirm-inline button.confirm-yes { border-color: var(--rose); color: var(--rose); background: var(--rose-soft); }
 
 .import-vorschau {
-  margin-top: var(--abstand-25);
-  padding: var(--abstand-25) var(--abstand-3);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-m);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
   line-height: 1.6;
   color: var(--ink-soft);
 }
+.import-ersetzt { margin-top: var(--abstand-3); color: var(--rose); font-weight: 500; }
+.btn-primary.btn-gefahr { background: var(--rose); border-color: var(--rose); }
+.btn-primary.btn-gefahr:hover { background: #96322a; border-color: #96322a; }
 .import-vorschau-titel { font-weight: 600; color: var(--ink); }
-.import-vorschau .confirm-inline { justify-content: flex-start; margin-top: var(--abstand-2); }
 .import-warnung { margin: var(--abstand-2) 0 0; }
 .import-warnung-aktion { margin-top: var(--abstand-15); }
 .backup-hinweis {
@@ -795,11 +793,25 @@ table.ledger td.actions-cell { white-space: nowrap; }
   width: 100%;
   max-width: 420px;
   max-height: 88vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: var(--abstand-6) var(--abstand-6) var(--abstand-5);
   font-family: 'IBM Plex Sans', sans-serif;
 }
+.modal-card:focus { outline: none; }
+/* Nur der Inhalt scrollt; Kopf und Knopfleiste bleiben stehen (Plan 7.6). Der kleine Innenrand
+   verhindert, dass Fokusrahmen der Felder abgeschnitten werden. */
+.dialog-inhalt {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--abstand-1));
+  padding: var(--abstand-1);
+}
+.modal-card .modal-actions { flex: none; padding-top: var(--abstand-3); border-top: 1px solid var(--paper-line); margin-top: var(--abstand-2); }
+.modal-card .modal-head { flex: none; }
 .modal-card.wide { max-width: 620px; }
 .modal-head {
   display: flex;

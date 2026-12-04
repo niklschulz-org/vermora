@@ -1,6 +1,6 @@
 # 0009 – Layout-Grundsätze: Design-Tokens, eine Breiten-Grenze, nichts nur per Maus
 
-**Status:** Gültig (Fundament umgesetzt in Plan 7.1, Gerüst in 7.2)
+**Status:** Gültig (Fundament umgesetzt in Plan 7.1, Gerüst in 7.2, Dialoge in 7.6)
 
 ## Kontext
 
@@ -15,6 +15,7 @@ Phase 7 baut das Layout um: zuerst der Mac (Sidebar links, Inhalt über die voll
 - **Eine Breiten-Grenze:** unter 768 px gilt „iPhone“, darüber „Mac“. CSS-Variablen wirken in `@media` nicht, deshalb steht dort `(max-width: 767px)`. Kein iPad.
 - **Schmales Mac-Fenster:** unter 1100 px zeigt die Sidebar nur Symbole, automatisch und ohne eigenen Knopf (Entscheidung 04.12.2026). Der Name erscheint beim Darüberfahren und beim Ansteuern per Tastatur und bleibt für Vorleseprogramme im Text. In `@media` steht `(max-width: 1099px)`.
 - **Eine Menüliste:** Die Hauptseiten stehen in `src/lib/seiten.ts`; daraus entstehen die Sidebar (`src/components/Sidebar.tsx`) und später die Tab-Leiste am iPhone. Die gewählte Seite steht in der Adresse (`#konten`, `#depot`).
+- **Dialoge:** ein Baustein für alle (`src/components/Dialog.tsx`) mit festem Kopf und fester Knopfleiste, Escape, Fokus im Dialog; Klick daneben schließt nur Dialoge ohne Eingabe (Entscheidung 04.12.2026). Am iPhone erhält er die Darstellung „Blatt von unten“.
 - **Nichts nur per Maus:** Informationen, die heute nur beim Darüberfahren erscheinen, bekommen beim Umbau des jeweiligen Bildschirms auch einen sichtbaren Text; Sortieren durch Ziehen bekommt eine Alternative ohne Ziehen.
 - Die Diagrammbeschriftung von Recharts ist ein SVG-Attribut, in dem CSS-Variablen nicht wirken; sie steht als Konstante (12 px = `--schrift-klein`) in `src/components/UebersichtTab.tsx`.
 

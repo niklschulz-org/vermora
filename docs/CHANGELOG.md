@@ -2,6 +2,16 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Dialoge als gemeinsamer Baustein)
+
+### Changed
+- Alle Dialoge nutzen einen Baustein (`src/components/Dialog.tsx`, Plan 7.6): Neuer Bestand, Neue Investition, Einstellungen, Rebalancing-Rechner und Import-Vorschau.
+- Kopf und Knöpfe bleiben stehen, nur der Inhalt scrollt – „Speichern“ ist immer sichtbar.
+- Escape schließt; die Tab-Taste bleibt im Dialog; beim Öffnen springt der Fokus ins erste Feld, beim Schließen zurück zum auslösenden Knopf. Vorleseprogramme erkennen Dialog und Titel.
+- Klick neben den Dialog schließt nur Einstellungen und Rechner; Eingabemasken und Import-Vorschau bleiben offen, damit nichts versehentlich verloren geht.
+- Die Import-Vorschau ist jetzt ein Dialog mit „Abbrechen“ und „Importieren“ statt eines Kastens über der Seite.
+- Die Seiten-Sperre beim offenen Dialog liegt im Baustein statt in App und Rechner.
+
 ## 2026-12-04 (Depot als Karten-Raster)
 
 ### Changed

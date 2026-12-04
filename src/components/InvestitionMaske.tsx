@@ -1,9 +1,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { TrendingUp, X, AlertTriangle } from "lucide-react";
+import { TrendingUp, AlertTriangle } from "lucide-react";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
+import Dialog from "./Dialog.tsx";
 
 interface Props {
   positionen: Position[];
@@ -104,14 +105,12 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
   const titel = istGesperrt ? `${lockedMonat} bearbeiten` : "Neue Investition";
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <form className="modal-card" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
-        <div className="modal-head">
-          <span>{titel}</span>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog titel={titel} onClose={onClose} onSubmit={handleSubmit} aktionen={<>
+        <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {confirmUeberschreiben ? "Trotzdem speichern" : "Speichern"}
+        </button>
+        </>}>
 
         {istGesperrt ? (
           <div className="field" style={{ marginBottom: "var(--abstand-4)" }}>
@@ -165,13 +164,6 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
 
         {error && <div className="form-error">{error}</div>}
 
-        <div className="modal-actions">
-          <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
-          <button type="submit" className="btn-primary" disabled={saving}>
-            {confirmUeberschreiben ? "Trotzdem speichern" : "Speichern"}
-          </button>
-        </div>
-      </form>
-    </div>
+    </Dialog>
   );
 }

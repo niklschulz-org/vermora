@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import type { GeleseneSicherung, ImportWarnung } from "../daten/backup.ts";
 import { fmtZeitpunkt } from "../lib/format.ts";
+import Dialog from "./Dialog.tsx";
 
 interface Props {
   dateiname: string;
@@ -21,7 +22,8 @@ function warntext(warnung: ImportWarnung): string {
     : `Die Datei enthält keinen Zeitpunkt. Auf diesem Gerät wurde zuletzt am ${geraet} etwas geändert; diese Änderungen könnten beim Import verloren gehen.`;
 }
 
-// Zeigt vor dem Import, was in der Datei steckt. Erst „Ja“ ersetzt die Daten.
+// Zeigt vor dem Import als Dialog, was in der Datei steckt (Plan 7.6). Erst „Importieren“ ersetzt die
+// Daten. Klick daneben schließt nicht, damit nichts versehentlich übergangen wird.
 export default function ImportVorschau({ dateiname, sicherung, warnung, onSichern, onBestaetigen, onAbbrechen }: Props) {
   const { format, exportedAt, geraet, vorschau } = sicherung;
   const [gesichert, setGesichert] = useState(false);
@@ -42,6 +44,16 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
   };
 
   return (
+    <Dialog
+      titel="Sicherung importieren"
+      onClose={onAbbrechen}
+      aktionen={
+        <>
+          <button type="button" className="btn-secondary" onClick={onAbbrechen}>Abbrechen</button>
+          <button type="button" className="btn-primary btn-gefahr" onClick={onBestaetigen}>Importieren</button>
+        </>
+      }
+    >
     <div className="import-vorschau">
       <div className="import-vorschau-titel">Sicherung „{dateiname}“</div>
       <div>{herkunft}</div>
@@ -63,11 +75,8 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
           </div>
         </div>
       )}
-      <div className="confirm-inline">
-        <span>Import ersetzt alle aktuellen Daten. Fortfahren?</span>
-        <button className="confirm-yes" onClick={onBestaetigen}>Ja</button>
-        <button onClick={onAbbrechen}>Abbrechen</button>
-      </div>
+      <div className="import-ersetzt">Der Import ersetzt alle aktuellen Daten auf diesem Gerät.</div>
     </div>
+    </Dialog>
   );
 }

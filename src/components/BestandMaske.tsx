@@ -1,11 +1,12 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Wallet, TrendingUp, X, AlertTriangle } from "lucide-react";
+import { Wallet, TrendingUp, AlertTriangle } from "lucide-react";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand } from "../lib/berechnungen.ts";
 import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
+import Dialog from "./Dialog.tsx";
 
 interface Props {
   konten: Konto[];
@@ -160,14 +161,12 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
   const titel = istGesperrt ? `${lockedMonat} bearbeiten` : "Neuer Bestand";
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <form className="modal-card" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
-        <div className="modal-head">
-          <span>{titel}</span>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog titel={titel} onClose={onClose} onSubmit={handleSubmit} aktionen={<>
+        <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {confirmUeberschreiben || kursWarnung ? "Trotzdem speichern" : "Speichern"}
+        </button>
+        </>}>
 
         {istGesperrt ? (
           <div className="field" style={{ marginBottom: "var(--abstand-4)" }}>
@@ -263,13 +262,6 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
 
         {error && <div className="form-error">{error}</div>}
 
-        <div className="modal-actions">
-          <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
-          <button type="submit" className="btn-primary" disabled={saving}>
-            {confirmUeberschreiben || kursWarnung ? "Trotzdem speichern" : "Speichern"}
-          </button>
-        </div>
-      </form>
-    </div>
+    </Dialog>
   );
 }

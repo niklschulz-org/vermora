@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { X, Wallet } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Wallet } from "lucide-react";
 import { berechneRebalancing } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
+import Dialog from "./Dialog.tsx";
 
 interface AllokationsZeileProps {
   label: string;
@@ -55,22 +56,10 @@ export default function RebalancingModal({ positionen, onClose }: Props) {
 
   const ergebnis = useMemo(() => berechneRebalancing(positionenMitKurs, einzahlung), [positionenMitKurs, einzahlung]);
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <span>Rebalancing-Rechner</span>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog titel="Rebalancing-Rechner" onClose={onClose} breit schliessenBeiKlickDaneben aktionen={<>
+        <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
+        </>}>
 
         {!hatKandidaten ? (
           <div className="form-error">
@@ -148,10 +137,6 @@ export default function RebalancingModal({ positionen, onClose }: Props) {
           </>
         )}
 
-        <div className="modal-actions">
-          <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

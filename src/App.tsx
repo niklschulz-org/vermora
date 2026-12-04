@@ -61,15 +61,6 @@ export default function App() {
     sichereDauerhaftenSpeicher("storage" in navigator ? navigator.storage : undefined).then(setSpeicher);
   }, []);
 
-  // Verhindert, dass der Hauptbildschirm im Hintergrund mitscrollt, während ein Modal offen ist.
-  useEffect(() => {
-    const modalOffen = entryModal.open || verwaltungOpen || rebalancingOpen;
-    document.body.style.overflow = modalOffen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [entryModal.open, verwaltungOpen, rebalancingOpen]);
-
   if (loadError) {
     return <div className="ledger-root error-screen">Daten konnten nicht geladen werden: {loadError}</div>;
   }

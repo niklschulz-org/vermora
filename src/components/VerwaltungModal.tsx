@@ -1,6 +1,6 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import {
-  Wallet, TrendingUp, X, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
+  Wallet, TrendingUp, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
   ChevronDown, ChevronUp, GripVertical, Smartphone,
 } from "lucide-react";
 import {
@@ -15,6 +15,7 @@ import { fehlertext } from "../lib/eingabeHelpers.ts";
 import type { LucideIcon } from "lucide-react";
 import type { Konto, Position } from "../lib/typen.ts";
 import type { SpeicherStatus } from "../daten/speicher.ts";
+import Dialog from "./Dialog.tsx";
 
 interface LinkFeldProps {
   value: string | null | undefined;
@@ -471,14 +472,9 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <span>Einstellungen</span>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog titel="Einstellungen" onClose={onClose} breit schliessenBeiKlickDaneben aktionen={<>
+        <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
+        </>}>
 
         <div className="vw-subtabs">
           <button type="button" className={`vw-subtab${subTab === "konten" ? " active" : ""}`} onClick={() => setSubTab("konten")}>
@@ -614,10 +610,6 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
 
         {error && <div className="form-error">{error}</div>}
 
-        <div className="modal-actions">
-          <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

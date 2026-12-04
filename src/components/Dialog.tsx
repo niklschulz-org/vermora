@@ -1,0 +1,120 @@
+import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { X } from "lucide-react";
+
+// Gemeinsamer Baustein für alle Dialoge (Plan 7.6, ADR 0009):
+// - Kopf fest oben, Knöpfe fest unten, nur der Inhalt scrollt („Speichern“ bleibt sichtbar).
+// - Escape schließt; Tab bleibt im Dialog; beim Öffnen Fokus ins erste Feld, danach zurück zum
+//   Knopf, der den Dialog geöffnet hat.
+// - Die Seite dahinter scrollt nicht mit; Vorleseprogramme erkennen Dialog und Titel.
+// - Klick neben den Dialog schließt nur, wenn `schliessenBeiKlickDaneben` gesetzt ist – bei
+//   Eingabemasken nicht, damit Eingaben nicht versehentlich verloren gehen.
+// Am iPhone (Plan Teil B) bekommt derselbe Baustein die Darstellung „Blatt von unten“.
+
+interface Props {
+  titel: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  /** Knöpfe in der festen Fußleiste. */
+  aktionen?: ReactNode;
+  /** Breiteres Fenster (Einstellungen, Rechner). */
+  breit?: boolean;
+  schliessenBeiKlickDaneben?: boolean;
+  /** Gesetzt: Der Dialog ist ein Formular, Enter bzw. der Submit-Knopf ruft dies auf. */
+  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+}
+
+const FOKUSSIERBAR =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const sichtbar = (el: HTMLElement) => el.offsetParent !== null || el === document.activeElement;
+
+export default function Dialog({ titel, onClose, children, aktionen, breit = false, schliessenBeiKlickDaneben = false, onSubmit }: Props) {
+  const titelId = useId();
+  const karteRef = useRef<HTMLElement | null>(null);
+  const inhaltRef = useRef<HTMLDivElement>(null);
+  // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.
+  const schliessen = useRef(onClose);
+  schliessen.current = onClose;
+
+  useEffect(() => {
+    const vorher = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const karte = karteRef.current;
+
+    // Fokus ins erste Feld des Inhalts, sofern nicht schon ein Feld (autoFocus) gewählt ist.
+    if (karte && !karte.contains(document.activeElement)) {
+      const ziele = inhaltRef.current ? [...inhaltRef.current.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar) : [];
+      (ziele[0] ?? karte).focus();
+    }
+
+    const beiTaste = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        schliessen.current();
+        return;
+      }
+      if (ev.key !== "Tab" || !karte) return;
+      const ziele = [...karte.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar);
+      const erstes = ziele[0];
+      const letztes = ziele[ziele.length - 1];
+      if (!erstes || !letztes) return;
+      const aktiv = document.activeElement;
+      if (ev.shiftKey && (aktiv === erstes || !karte.contains(aktiv))) {
+        ev.preventDefault();
+        letztes.focus();
+      } else if (!ev.shiftKey && (aktiv === letztes || !karte.contains(aktiv))) {
+        ev.preventDefault();
+        erstes.focus();
+      }
+    };
+    document.addEventListener("keydown", beiTaste);
+
+    // Seite dahinter nicht mitscrollen lassen.
+    const overflowVorher = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", beiTaste);
+      document.body.style.overflow = overflowVorher;
+      if (vorher && vorher.isConnected) vorher.focus();
+    };
+  }, []);
+
+  const inhalt = (
+    <>
+      <div className="modal-head">
+        <span id={titelId}>{titel}</span>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
+          <X size={16} />
+        </button>
+      </div>
+      <div className="dialog-inhalt" ref={inhaltRef}>{children}</div>
+      {aktionen && <div className="modal-actions">{aktionen}</div>}
+    </>
+  );
+
+  const merke = (el: HTMLElement | null) => {
+    karteRef.current = el;
+  };
+  const gemeinsam = {
+    className: `modal-card${breit ? " wide" : ""}`,
+    role: "dialog",
+    "aria-modal": true,
+    "aria-labelledby": titelId,
+    tabIndex: -1,
+  };
+
+  return (
+    <div
+      className="modal-overlay"
+      onMouseDown={(ev) => {
+        if (schliessenBeiKlickDaneben && ev.target === ev.currentTarget) onClose();
+      }}
+    >
+      {onSubmit ? (
+        <form ref={merke} {...gemeinsam} onSubmit={onSubmit}>{inhalt}</form>
+      ) : (
+        <div ref={merke} {...gemeinsam}>{inhalt}</div>
+      )}
+    </div>
+  );
+}
