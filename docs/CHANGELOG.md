@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Version 0.5.1)
+
+### Changed
+- Das Fenster hinter Menü → Einstellungen heißt jetzt auch „Einstellungen“ (vorher „Konten & Depot verwalten“). Zugleich der erste Update-Test auf iPhone und Mac (Plan 6.4).
+
 ## 2026-12-04 (Installierbare App, Version 0.5.0)
 
 ### Added

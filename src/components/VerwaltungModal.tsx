@@ -474,7 +474,7 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card wide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <span>Konten &amp; Depot verwalten</span>
+          <span>Einstellungen</span>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
             <X size={16} />
           </button>
