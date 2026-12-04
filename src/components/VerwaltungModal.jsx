@@ -7,7 +7,7 @@ import {
   createKonto, updateKonto, deleteKonto,
   createPosition, updatePosition, deletePosition,
   updateDepotLink,
-} from "../lib/api.js";
+} from "../daten/api.ts";
 import { KONTO_ICON_OPTIONEN, getKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIcons.ts";
 import { POSITION_ICON_OPTIONEN, getPositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIcons.ts";
 import { FARB_OPTIONEN } from "../lib/farben.ts";

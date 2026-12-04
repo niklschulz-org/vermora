@@ -8,7 +8,7 @@ import BestandMaske from "./components/BestandMaske.jsx";
 import InvestitionMaske from "./components/InvestitionMaske.jsx";
 import VerwaltungModal from "./components/VerwaltungModal.jsx";
 import RebalancingModal from "./components/RebalancingModal.jsx";
-import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./lib/api.js";
+import { getState, updateEntry, deleteEntry, exportBackup, importBackup } from "./daten/api.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";

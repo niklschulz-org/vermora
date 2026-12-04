@@ -1,6 +1,6 @@
 # 0006 – Datenmodell: eine Zeile je Wert, UUIDs, Zeitstempel
 
-**Status:** Gültig (in der Datenschicht umgesetzt; die App nutzt sie ab Phase 3 Teil 2)
+**Status:** Gültig (umgesetzt; die App speichert seit Phase 3 Teil 2 im Browser)
 
 ## Kontext
 

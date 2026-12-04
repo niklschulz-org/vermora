@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (App speichert im Browser)
+
+### Changed
+- Die Oberfläche nutzt die Datenschicht im Browser (`src/daten/api.ts`) statt des Servers; `src/lib/api.js` entfernt. Export erzeugt die Datei jetzt im Browser, im bisherigen Format und mit dem bisherigen Dateinamen.
+- Getrennte Datenbanken für Entwicklung (`vermora-dev`) und fertige App (`vermora`).
+- Geprüft mit erfundenen Daten: 13 Ansichten gleich wie mit dem Server; Bestand, Investition, Löschen je Tab, Verwaltung (anlegen, umbenennen, Link, aktiv, Farbe, löschen), Export, Import und Ablehnen einer kaputten Datei über die Bedienelemente.
+
 ## 2026-12-04 (Datenschicht im Browser)
 
 ### Added

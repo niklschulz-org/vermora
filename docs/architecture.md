@@ -5,17 +5,17 @@
 Der Code ist die übernommene Fassung der bisherigen lokalen Mac-Anwendung:
 
 - **Oberfläche:** React 19 mit Vite 8, Diagramme mit Recharts 3, Symbole mit lucide-react 1, eine CSS-Datei (`src/styles/global.css`).
-- **Server:** Express mit SQLite (`better-sqlite3`) in `server/`, nur auf dem eigenen Rechner erreichbar. Die Oberfläche spricht ihn ausschließlich über `src/lib/api.js` an.
-- **Rechenlogik:** frei von Oberfläche und Server in `src/lib/` und `shared/` (Berechnungen, Investitionen, Rebalancing, CSV-Umsätze, Formatierung, Monatsformat, dazu Monatsauswahl, Vormonatsvergleich und die Kennzahlen von Übersicht, Konten- und Depot-Tab). Die Bildschirmteile rechnen selbst nichts mehr Wesentliches. Abgesichert durch Tests in `tests/` und in TypeScript geschrieben; die gemeinsamen Datentypen stehen in `src/lib/typen.ts`. Oberfläche und `src/lib/api.js` sind noch JavaScript.
-- **Datenformat:** ein Datensatz je Monat mit verschachtelten Werten; IDs aus Namen abgeleitet.
+- **Daten:** im Browser (IndexedDB über Dexie), angesprochen ausschließlich über `src/daten/api.ts` (siehe unten). Der alte Server (Express mit SQLite in `server/`) startet mit `npm run dev` noch mit, wird aber nicht mehr benutzt und in Phase 3 Teil 3 entfernt.
+- **Rechenlogik:** frei von Oberfläche und Server in `src/lib/` und `shared/` (Berechnungen, Investitionen, Rebalancing, CSV-Umsätze, Formatierung, Monatsformat, dazu Monatsauswahl, Vormonatsvergleich und die Kennzahlen von Übersicht, Konten- und Depot-Tab). Die Bildschirmteile rechnen selbst nichts mehr Wesentliches. Abgesichert durch Tests in `tests/` und in TypeScript geschrieben; die gemeinsamen Datentypen stehen in `src/lib/typen.ts`. Die Oberfläche ist noch JavaScript.
+- **Datenformat:** gespeichert nach dem neuen Datenmodell (eine Zeile je Wert); die Oberfläche bekommt es weiter im bisherigen Format (ein Eintrag je Monat).
 
-Server und SQLite werden in Phase 3 durch eine lokale Datenbank im Browser ersetzt.
-
-## Datenschicht im Browser (Phase 3, gebaut, noch nicht angeschlossen)
+## Datenschicht im Browser
 
 - `src/daten/datenbank.ts`: Aufbau der IndexedDB-Datenbank mit Dexie nach [ADR 0006](decisions/0006-datenmodell.md) – Tabellen `konten`, `positionen`, `kontostaende`, `depotstaende`, `investitionen`, `einstellungen`, `meta`. Monate als `JJJJ-MM`, Wert-Zeilen mit der ID „Monat|Konto“ bzw. „Monat|Position“.
 - `src/daten/datenschicht.ts`: dieselben Befehle wie `src/lib/api.js` (`getState`, `createKonto`, `updateEntry`, …) mit den Regeln aus `server/routes.js`; dazu `richteEin` (Beispieldaten beim allerersten Start), `importState` (Sicherung im bisherigen Format) und `letzteAenderung`. Nach außen bleibt das bisherige Format (ein Eintrag je Monat, „Jun 26“).
 - Löschen setzt eine Löschmarke (`deletedAt`), statt Zeilen zu entfernen; ein Import ersetzt dagegen alles vollständig.
+- `src/daten/api.ts`: Anschluss für die Oberfläche mit denselben Befehlen wie früher `src/lib/api.js`. Richtet beim ersten Aufruf die Beispieldaten ein, speichert den Export als Datei (`vermoegen-backup-JJJJ-MM-TT.json`, bisheriges Format) und liest Sicherungen ein.
+- Getrennte Datenbanken: `vermora-dev` für `npm run dev`, `vermora` für die fertig gebaute App. Testdaten landen so nie im Speicher der echten App.
 - Tests: `tests/datenschicht.test.js` mit `fake-indexeddb` (nachgebauter Browser-Speicher) und erfundenen Daten.
 
 Bewusste Abweichungen vom alten Server:

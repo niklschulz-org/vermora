@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TrendingUp, X, AlertTriangle } from "lucide-react";
 import { MONAT_NAMEN } from "../../shared/monat.ts";
-import { createEntry, updateEntry } from "../lib/api.js";
+import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, jahreOptionen } from "../lib/eingabeHelpers.ts";
 
 // Erfasst nur die Investition (z. B. ein ETF-Kauf direkt bei Ausführung) — unabhängig vom Depot-

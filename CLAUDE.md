@@ -44,4 +44,4 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 
 ## Stand
 
-Phase 2 (Sicherheitsnetz) abgeschlossen. Der Code ist noch die übernommene App (React + Express + SQLite), die Rechenlogik aber ausgelagert, durch Tests abgesichert und in TypeScript. Phase 3 läuft: Die Datenschicht im Browser (`src/daten/`) ist gebaut und getestet, die App nutzt aber noch den alten Server. Nächster Schritt: Phase 3 Teil 2 (App umschalten).
+Phase 2 (Sicherheitsnetz) abgeschlossen. Der Code ist noch die übernommene App (React + Express + SQLite), die Rechenlogik aber ausgelagert, durch Tests abgesichert und in TypeScript. Phase 3 läuft: Die App speichert im Browser (`src/daten/`). Der alte Server liegt noch in `server/`, wird aber nicht mehr benutzt. Nächster Schritt: Phase 3 Teil 3 (Server entfernen).
