@@ -725,7 +725,8 @@ table.ledger tr.last td { border-bottom: 1px solid var(--ink); }
 table.ledger td.actions-cell { white-space: nowrap; }
 
 .row-actions { display: flex; gap: var(--abstand-1); justify-content: flex-end; }
-.row-actions .icon-btn { padding: var(--abstand-1); }
+/* Bearbeiten/Löschen: Klickfläche mindestens 32 px (später auch mit dem Finger gut treffbar). */
+.row-actions .icon-btn { min-width: 32px; min-height: 32px; align-items: center; justify-content: center; }
 .row-actions .icon-btn.danger:hover { color: var(--rose); background: var(--rose-soft); }
 
 .confirm-inline {

@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Konten als Karten-Raster)
+
+### Changed
+- Die Seite „Konten“ besteht aus Kopfkarte, Kontokarten und Monatsübersicht als eigene Karten, wie die Übersicht (Plan 7.4). Inhalt unverändert; alle Zahlen mit Testdaten vorher und nachher verglichen.
+- Kopfkarte und Kontokarte sind gemeinsame Bausteine (`src/components/KopfKarte.tsx`, `src/components/KontoKarte.tsx`) für Übersicht und Konten.
+- Bearbeiten und Löschen in den Monatstabellen mit größerer Klickfläche (32 px).
+- Leer-Hinweise nennen „Neuer Eintrag“.
+
 ## 2026-12-04 (Übersicht als Karten-Raster)
 
 ### Changed

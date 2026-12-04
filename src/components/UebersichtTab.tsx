@@ -3,14 +3,15 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid,
 } from "recharts";
-import { TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import CustomTooltip from "./CustomTooltip.tsx";
-import { fmtEURFull, fmtPct } from "../lib/format.ts";
+import { fmtPct } from "../lib/format.ts";
 import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
 import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.ts";
 import { vergleichMitVormonat } from "../lib/vergleich.ts";
 import { getKontoIcon } from "../lib/kontoIcons.ts";
-import Geldbetrag from "./Geldbetrag.tsx";
+import KopfKarte from "./KopfKarte.tsx";
+import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { ChartZeile } from "../lib/uebersicht.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
@@ -128,40 +129,19 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
   // (nebeneinander, sobald der Platz reicht), Monatsübersicht. Am iPhone später untereinander.
   return (
     <div className="seiten-raster">
-      <section className="panel-card karte">
-      <div className="headline">
-        <div className="headline-value num"><Geldbetrag value={last.Gesamt} /></div>
-        <div className={`delta-pill ${isUp ? "delta-up" : "delta-down"}`}>
-          {isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
-          {fmtEURFull(Math.abs(delta))} ({deltaPct.toFixed(1).replace(".", ",")}%) ggü. Vormonat
-        </div>
-      </div>
-      <div className="headline-label">Gesamtvermögen über Depot und Konten</div>
+      <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen über Depot und Konten">
       {unfertigerMonatVorhanden && (
         <div className="headline-hinweis">
           {neuesterMonat} ist schon teilweise erfasst, aber noch in Bearbeitung (Konten-Werte fehlen
           noch) — Gesamtvermögen zeigt weiterhin den Stand {last.monat}.
         </div>
       )}
-      </section>
+      </KopfKarte>
 
       <div className="accounts-row">
-        {accounts.map((a) => {
-          const Icon = a.icon;
-          const d = a.val - a.prevVal;
-          return (
-            <div key={a.key} className="account-card">
-              <div className="account-head">
-                <Icon size={14} color={a.color} />
-                {a.label}
-              </div>
-              <div className="account-value num"><Geldbetrag value={a.val} /></div>
-              <div className="num" style={{ fontSize: "var(--schrift-klein)", color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
-                {d >= 0 ? "+" : ""}{fmtEURFull(d)} ggü. Vormonat
-              </div>
-            </div>
-          );
-        })}
+        {accounts.map((a) => (
+          <KontoKarte key={a.key} label={a.label} Symbol={a.icon} farbe={a.color} wert={a.val} vormonat={a.prevVal} />
+        ))}
       </div>
 
       <div className="diagramm-raster">

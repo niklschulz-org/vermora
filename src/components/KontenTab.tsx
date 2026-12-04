@@ -1,12 +1,13 @@
-import { ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { fmtEURFull } from "../lib/format.ts";
 import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.ts";
 import { kontenKennzahlen } from "../lib/kontenKennzahlen.ts";
 import { genutzteKontoIds } from "../lib/uebersicht.ts";
 import { getKontoIcon } from "../lib/kontoIcons.ts";
-import Geldbetrag from "./Geldbetrag.tsx";
+import KopfKarte from "./KopfKarte.tsx";
+import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Konto } from "../lib/typen.ts";
+
+// Seite „Konten“ als Karten-Raster (Plan 7.4): Kopfkarte, Kontokarten, Monatsübersicht.
 
 interface Props {
   entries: Eintrag[];
@@ -18,8 +19,8 @@ interface Props {
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
-        Noch keine Einträge vorhanden. Trage deinen ersten Monat über den „+“-Button ein.
+      <div className="panel-card karte headline-label">
+        Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
       </div>
     );
   }
@@ -28,13 +29,15 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
 
   if (kennzahlen === null) {
     return (
-      <>
-        <div className="headline-label" style={{ marginTop: "var(--abstand-5)" }}>
+      <div className="seiten-raster">
+        <div className="panel-card karte headline-label">
           Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </div>
-        <div className="section-title">Monatsübersicht</div>
-        <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamt} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
-      </>
+        <section className="panel-card karte">
+          <h2 className="karten-titel">Monatsübersicht</h2>
+          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamt} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
+        </section>
+      </div>
     );
   }
 
@@ -48,56 +51,36 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     wert: (e) => e.konten[id],
   }));
 
-  const accounts = konten
-    .filter((k) => k.aktiv)
-    .map((k) => ({
-      key: k.id,
-      label: k.name,
-      icon: getKontoIcon(k.icon),
-      color: farbeFuerKonto(k),
-      val: last.konten[k.id] ?? 0,
-      prevVal: prevEntry.konten[k.id] ?? 0,
-    }));
-
   return (
-    <>
-      <div className="headline">
-        <div className="headline-value num"><Geldbetrag value={gesamt} /></div>
-        <div className={`delta-pill ${isUp ? "delta-up" : "delta-down"}`}>
-          {isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
-          {fmtEURFull(Math.abs(delta))} ({deltaPct.toFixed(1).replace(".", ",")}%) ggü. Vormonat
-        </div>
-      </div>
-      <div className="headline-label">Kontostand über alle Konten</div>
+    <div className="seiten-raster">
+      <KopfKarte betrag={gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Kontostand über alle Konten" />
 
       <div className="accounts-row">
-        {accounts.map((a) => {
-          const Icon = a.icon;
-          const d = a.val - a.prevVal;
-          return (
-            <div key={a.key} className="account-card">
-              <div className="account-head">
-                <Icon size={14} color={a.color} />
-                {a.label}
-              </div>
-              <div className="account-value num"><Geldbetrag value={a.val} /></div>
-              <div className="num" style={{ fontSize: "var(--schrift-klein)", color: d >= 0 ? "var(--tanne)" : "var(--rose)" }}>
-                {d >= 0 ? "+" : ""}{fmtEURFull(d)} ggü. Vormonat
-              </div>
-            </div>
-          );
-        })}
+        {konten
+          .filter((k) => k.aktiv)
+          .map((k) => (
+            <KontoKarte
+              key={k.id}
+              label={k.name}
+              Symbol={getKontoIcon(k.icon)}
+              farbe={farbeFuerKonto(k)}
+              wert={last.konten[k.id] ?? 0}
+              vormonat={prevEntry.konten[k.id] ?? 0}
+            />
+          ))}
       </div>
 
-      <div className="section-title">Monatsübersicht</div>
-      <MonatsTabelle
-        entries={entries}
-        spalten={tabellenSpalten}
-        gesamtFn={kontenGesamt}
-        editable={true}
-        onEdit={onEditEntry}
-        onDelete={onDeleteEntry}
-      />
-    </>
+      <section className="panel-card karte">
+        <h2 className="karten-titel">Monatsübersicht</h2>
+        <MonatsTabelle
+          entries={entries}
+          spalten={tabellenSpalten}
+          gesamtFn={kontenGesamt}
+          editable={true}
+          onEdit={onEditEntry}
+          onDelete={onDeleteEntry}
+        />
+      </section>
+    </div>
   );
 }

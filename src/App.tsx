@@ -220,18 +220,18 @@ export default function App() {
         )}
         {actionError && <div className="save-error">{actionError}</div>}
 
-        {/* Die Übersicht besteht aus eigenen Karten (Plan 7.3); Konten und Depot folgen in 7.4/7.5. */}
+        {/* Übersicht und Konten bestehen aus eigenen Karten (Plan 7.3/7.4); Depot folgt in 7.5. */}
         {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
-        {seite !== "uebersicht" && <div className="panel-card content-panel">
-          {seite === "konten" && (
-            <KontenTab
-              entries={sichtbareEntries}
-              konten={konten}
-              onEditEntry={openEditEntry}
-              onDeleteEntry={(monat) => handleScopedDelete(monat, "konten")}
-            />
-          )}
-          {seite === "depot" && (
+        {seite === "konten" && (
+          <KontenTab
+            entries={sichtbareEntries}
+            konten={konten}
+            onEditEntry={openEditEntry}
+            onDeleteEntry={(monat) => handleScopedDelete(monat, "konten")}
+          />
+        )}
+        {seite === "depot" && <div className="panel-card content-panel">
+          {(
             <DepotTab
               entries={sichtbareEntries}
               positionen={positionen}
