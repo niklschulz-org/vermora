@@ -4,7 +4,7 @@
 
 Der Code ist die übernommene Fassung der bisherigen lokalen Mac-Anwendung:
 
-- **Oberfläche:** React 18 mit Vite, Diagramme mit Recharts, Symbole mit lucide-react, eine CSS-Datei (`src/styles/global.css`).
+- **Oberfläche:** React 19 mit Vite 8, Diagramme mit Recharts 3, Symbole mit lucide-react 1, eine CSS-Datei (`src/styles/global.css`).
 - **Server:** Express mit SQLite (`better-sqlite3`) in `server/`, nur auf dem eigenen Rechner erreichbar. Die Oberfläche spricht ihn ausschließlich über `src/lib/api.js` an.
 - **Rechenlogik:** frei von Oberfläche und Server in `src/lib/` und `shared/` (Berechnungen, Investitionen, Rebalancing, CSV-Umsätze, Formatierung, Monatsformat, dazu Monatsauswahl, Vormonatsvergleich und die Kennzahlen von Übersicht, Konten- und Depot-Tab). Die Bildschirmteile rechnen selbst nichts mehr Wesentliches. Abgesichert durch Tests in `tests/` und in TypeScript geschrieben; die gemeinsamen Datentypen stehen in `src/lib/typen.ts`. Oberfläche und `src/lib/api.js` sind noch JavaScript.
 - **Datenformat:** ein Datensatz je Monat mit verschachtelten Werten; IDs aus Namen abgeleitet.

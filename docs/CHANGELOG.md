@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Große Versionssprünge)
+
+### Changed
+- `lucide-react` 1, React 19 (mit Typbeschreibungen 19), Vite 8 mit `@vitejs/plugin-react` 6, Recharts 3 – je einzeln aktualisiert und geprüft. `npm audit` meldet 0 Lücken.
+- Recharts 3: Die neue Tastatur-Bedienung der Diagramme ist vorerst ausgeschaltet (`accessibilityLayer={false}`), damit sich nichts ändert. Achsen werden jetzt über den Flächen gezeichnet; sonst sind die Diagramme und die Hinweise beim Darüberfahren gleich.
+- Die gebaute App läuft ab Safari 16.4 (iPhone ab iOS 16.4).
+- Express, SQLite und `concurrently` bewusst nicht aktualisiert, da sie in Phase 3 entfallen.
+
 ## 2026-12-02 (Eingaben und CSV-Abgleich robuster)
 
 ### Changed
