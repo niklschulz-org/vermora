@@ -10,8 +10,9 @@
    App stehen hier. Im übrigen CSS nur diese Werte verwenden, keine eigenen Pixelzahlen.
    Die Farben stehen weiter unten bei .ledger-root.
 
-   Breiten-Grenze: unter 768 px gilt die Darstellung „iPhone“, darüber „Mac“. CSS-Variablen
-   funktionieren in @media-Regeln nicht, darum steht die Zahl dort direkt: (max-width: 767px).
+   Breiten-Grenzen: unter 768 px gilt die Darstellung „iPhone“, darüber „Mac“. Im schmalen
+   Mac-Fenster (unter 1100 px) zeigt die Sidebar nur Symbole. CSS-Variablen funktionieren in
+   @media-Regeln nicht, darum stehen die Zahlen dort direkt: (max-width: 767px) und (max-width: 1099px).
    ------------------------------------------------------------------------------------------ */
 :root {
   /* Abstände: die Zahl im Namen mal 4 ergibt die Pixel (05 = 2 px, 15 = 6 px, 25 = 10 px). */
@@ -35,6 +36,7 @@
   --schrift-eingabe: 16px;  /* alle Eingabefelder und Auswahllisten */
   --schrift-titel: 18px;    /* Abschnitts- und Dialogtitel */
   --schrift-kennzahl: 22px; /* Werte in Karten */
+  --schrift-seite: 28px;    /* Seitentitel in der Kopfzeile */
   --schrift-gross: 36px;    /* Hauptzahl auf dem iPhone */
   --schrift-haupt: 50px;    /* Hauptzahl (Gesamtvermögen) */
 
@@ -48,6 +50,10 @@
   /* Schatten */
   --schatten-karte: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(15, 23, 42, 0.14);
   --schatten-menue: 0 4px 12px rgba(15, 23, 42, 0.1), 0 12px 24px -8px rgba(15, 23, 42, 0.16);
+
+  /* Gerüst */
+  --sidebar-breite: 232px;
+  --sidebar-breite-schmal: 68px;
 }
 
 html, body {
@@ -57,9 +63,6 @@ html, body {
 #root {
   min-height: 100vh;
   background: #F8FAFC;
-  display: flex;
-  justify-content: center;
-  padding: var(--abstand-10) var(--abstand-5);
 }
 
 .ledger-root, .ledger-root *, .ledger-root *::before, .ledger-root *::after {
@@ -109,51 +112,18 @@ html, body {
 
   font-family: 'IBM Plex Sans', sans-serif;
   color: var(--ink);
-  max-width: 880px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--abstand-5);
   position: relative;
 }
 .num { font-family: 'IBM Plex Sans', sans-serif; font-variant-numeric: tabular-nums; }
 
-/* Zwei getrennte Karten statt einer einzigen: eine kompakte Kopf-Karte (Titel/Datum,
-   Tabs, Aktionen) und eine Inhalts-Karte (Kennzahlen, Charts, Tabellen, Footer) — trennt
-   Navigation optisch vom eigentlichen Inhalt, statt beides in einem Block zu verschmelzen. */
 .panel-card {
   background: var(--paper);
   border: 1px solid var(--paper-line);
   border-radius: var(--rundung-xl);
   box-shadow: var(--schatten-karte);
 }
-.head-panel { padding: var(--abstand-5) var(--abstand-8); }
 .content-panel { padding: var(--abstand-8) var(--abstand-8) var(--abstand-10); }
-
-.eyebrow {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 1px solid var(--paper-line);
-  padding-bottom: var(--abstand-25);
-  margin-bottom: var(--abstand-5);
-}
-.eyebrow-right { text-align: right; }
-.eyebrow-right .zeitpunkt { display: block; font-size: var(--schrift-klein); opacity: 0.75; margin-top: var(--abstand-05); }
-
-.tabs-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.tabs { display: flex; gap: var(--abstand-1); }
-
-/* Tab/Segmented-Control: unselektiert neutral, selektiert im Secondary-Button-Stil */
+/* Segment-Knöpfe (z. B. Zeitraum 1J/YTD/MAX): unselektiert neutral, selektiert im Secondary-Stil */
 .tab-btn {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
@@ -174,24 +144,6 @@ html, body {
   border-color: var(--btn-secondary-border);
   font-weight: 600;
 }
-.header-actions { display: flex; gap: var(--abstand-2); }
-
-/* Primary Action Button: "+" Neuer Monat */
-.add-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--btn-primary-bg);
-  color: #fff;
-  border: none;
-  border-radius: var(--rundung-m);
-  cursor: pointer;
-}
-.add-btn:hover { background: var(--btn-primary-hover); }
-.add-btn:active { background: var(--btn-primary-active); }
-
 .add-menu-wrap { position: relative; }
 .add-menu {
   position: absolute;
@@ -224,14 +176,141 @@ html, body {
 .add-menu-item:hover { background: var(--btn-ghost-hover-bg); }
 .add-menu-item svg { color: var(--ink-soft); flex-shrink: 0; }
 
-/* Secondary Action Button: Zahnrad/Verwaltung */
-.add-btn.secondary {
-  background: var(--btn-secondary-bg);
-  color: var(--btn-secondary-text);
-  border: 1px solid var(--btn-secondary-border);
+/* --- Gerüst (Plan 7.2): Sidebar links, Inhalt über die volle Breite --- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-breite) minmax(0, 1fr);
+  min-height: 100vh;
 }
-.add-btn.secondary:hover { background: var(--btn-secondary-hover); }
-.add-btn.secondary:active { background: var(--btn-secondary-active); }
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-4);
+  padding: var(--abstand-5) var(--abstand-3);
+  background: var(--paper);
+  border-right: 1px solid var(--paper-line);
+  z-index: 30;
+}
+.sidebar-marke {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  padding: 0 var(--abstand-2);
+  font-weight: 650;
+  font-size: var(--schrift-titel);
+  letter-spacing: -0.01em;
+}
+.sidebar-marke img { border-radius: var(--rundung-s); flex: none; }
+.sidebar-gruppe { display: flex; flex-direction: column; gap: var(--abstand-05); }
+.sidebar-gruppe-titel {
+  font-size: var(--schrift-klein);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0 var(--abstand-3) var(--abstand-1);
+}
+.sidebar-fuss { margin-top: auto; }
+.sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  width: 100%;
+  padding: var(--abstand-25) var(--abstand-3);
+  border: 1px solid transparent;
+  border-radius: var(--rundung-m);
+  background: none;
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-text);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-item svg { flex: none; }
+.sidebar-item:hover { background: var(--btn-ghost-hover-bg); color: var(--ink); }
+.sidebar-item[aria-current="page"] {
+  background: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-border);
+  color: var(--btn-secondary-text);
+  font-weight: 600;
+}
+.sidebar-item:focus-visible { outline: 2px solid var(--btn-primary-focus); outline-offset: 2px; }
+.sidebar-item.sidebar-neu { background: var(--btn-primary-bg); color: #fff; font-weight: 600; }
+.sidebar-item.sidebar-neu:hover { background: var(--btn-primary-hover); }
+.sidebar-item.sidebar-neu:active { background: var(--btn-primary-active); }
+.add-menu.sidebar-menu { left: 0; right: auto; }
+
+.app-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-5);
+  padding: var(--abstand-8) var(--abstand-10) var(--abstand-12);
+  min-width: 0;
+}
+.seiten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--abstand-4);
+  flex-wrap: wrap;
+}
+.seiten-kopf h1 {
+  margin: 0;
+  font-size: var(--schrift-seite);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+.seiten-stand {
+  font-size: var(--schrift-klein);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.seiten-stand .zeitpunkt { display: block; opacity: 0.75; margin-top: var(--abstand-05); }
+/* Hinweise oberhalb des Inhalts: Abstand kommt vom Gerüst (gap). */
+.app-inhalt > .backup-hinweis, .app-inhalt > .import-vorschau, .app-inhalt > .save-error { margin: 0; }
+
+/* Schmales Mac-Fenster: Sidebar nur mit Symbolen. Der Name erscheint beim Darüberfahren oder
+   beim Ansteuern per Tastatur; für Vorleseprogramme bleibt er im Text erhalten. */
+@media (max-width: 1099px) {
+  .app-shell { grid-template-columns: var(--sidebar-breite-schmal) minmax(0, 1fr); }
+  .sidebar { padding: var(--abstand-5) var(--abstand-2); align-items: stretch; }
+  .sidebar-marke { justify-content: center; padding: 0; }
+  .sidebar-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sidebar-gruppe-titel { padding: 0; border-top: 1px solid var(--paper-line); margin: 0 var(--abstand-2) var(--abstand-1); }
+  .sidebar-item { justify-content: center; padding: var(--abstand-25) 0; }
+  .sidebar-item:hover::after, .sidebar-item:focus-visible::after {
+    content: attr(data-label);
+    position: absolute;
+    left: calc(100% + var(--abstand-2));
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--schrift-klein);
+    font-weight: 500;
+    padding: var(--abstand-1) var(--abstand-2);
+    border-radius: var(--rundung-s);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .sidebar-item[aria-expanded="true"]::after { content: none; }
+  .app-inhalt { padding: var(--abstand-6) var(--abstand-6) var(--abstand-10); }
+}
 
 .headline {
   display: flex;
@@ -683,17 +762,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   line-height: 1.5;
 }
 
-.footnote {
-  margin-top: var(--abstand-6);
-  font-size: var(--schrift-klein);
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
-.footer-actions {
-  display: flex;
-  gap: var(--abstand-2);
-  margin-top: var(--abstand-4);
-}
 .save-error {
   margin-top: var(--abstand-4);
   font-size: var(--schrift-text);
@@ -1202,6 +1270,8 @@ table.ledger td.actions-cell { white-space: nowrap; }
 
 /* Breiten-Grenze iPhone: unter 768 px (siehe Tokens oben). */
 @media (max-width: 767px) {
+  .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
+  .content-panel { padding: var(--abstand-5) var(--abstand-4) var(--abstand-6); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }

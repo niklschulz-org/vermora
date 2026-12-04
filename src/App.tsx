@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Plus, Menu, Settings, Scale, Wallet, TrendingUp, X } from "lucide-react";
+import { X } from "lucide-react";
 import "./styles/global.css";
 import UebersichtTab from "./components/UebersichtTab.tsx";
 import KontenTab from "./components/KontenTab.tsx";
@@ -10,12 +10,14 @@ import VerwaltungModal from "./components/VerwaltungModal.tsx";
 import RebalancingModal from "./components/RebalancingModal.tsx";
 import ImportVorschau from "./components/ImportVorschau.tsx";
 import UpdateHinweis from "./components/UpdateHinweis.tsx";
+import Sidebar from "./components/Sidebar.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
 import { sichereDauerhaftenSpeicher, istInstalliert, type SpeicherStatus } from "./daten/speicher.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
+import { SEITEN_TITEL, seiteAusAdresse, adresseFuerSeite, type Seite } from "./lib/seiten.ts";
 import type { Zustand } from "./daten/datenschicht.ts";
 import type { Eintrag } from "./lib/typen.ts";
 
@@ -28,18 +30,13 @@ interface EintragsMaske {
 
 const meldung = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-// Schließt ein Dropdown bei Klick außerhalb seines Bereichs.
-const klickAusserhalb = (bereich: HTMLElement | null, ev: MouseEvent): boolean =>
-  bereich !== null && ev.target instanceof Node && !bereich.contains(ev.target);
-
 export default function App() {
-  const [tab, setTab] = useState("uebersicht");
+  // Gewählte Seite; steht auch in der Adresse (#konten, #depot), damit sie beim Neuladen bleibt.
+  const [seite, setSeite] = useState<Seite>(() => seiteAusAdresse(window.location.hash));
   const [state, setState] = useState<Zustand | null>(null);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [entryModal, setEntryModal] = useState<EintragsMaske>({ open: false, art: null, monat: null });
-  const [addMenuOpen, setAddMenuOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [verwaltungOpen, setVerwaltungOpen] = useState(false);
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
   // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
@@ -49,28 +46,13 @@ export default function App() {
   // Dauerhafter Speicher (Plan 6.3): beim Start erbeten, Anzeige in den Einstellungen.
   const [speicher, setSpeicher] = useState<SpeicherStatus>("unbekannt");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const addMenuRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Schließt das "+"-Dropdown bei Klick außerhalb.
+  // Seite folgt der Adresse, falls diese von außen geändert wird (z. B. Lesezeichen, Zurück).
   useEffect(() => {
-    if (!addMenuOpen) return;
-    const handleClick = (ev: MouseEvent) => {
-      if (klickAusserhalb(addMenuRef.current, ev)) setAddMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [addMenuOpen]);
-
-  // Schließt das Menü-Dropdown bei Klick außerhalb.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleClick = (ev: MouseEvent) => {
-      if (klickAusserhalb(menuRef.current, ev)) setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [menuOpen]);
+    const beiAdresse = () => setSeite(seiteAusAdresse(window.location.hash));
+    window.addEventListener("hashchange", beiAdresse);
+    return () => window.removeEventListener("hashchange", beiAdresse);
+  }, []);
 
   const refresh = () => getState().then(setState).catch((e: unknown) => setLoadError(meldung(e)));
 
@@ -103,7 +85,7 @@ export default function App() {
   const positionenFuerRebalancing = aktuellePositionenMitBestand(entries, positionen);
 
   const sichtbareEntries = sichtbareMonate(entries);
-  const standDatum = standDatumFuerTab(entries, tab);
+  const standDatum = standDatumFuerTab(entries, seite);
 
   const closeEntryModal = () => setEntryModal({ open: false, art: null, monat: null });
   const handleEntrySaved = () => {
@@ -115,27 +97,18 @@ export default function App() {
     await exportBackup();
     setBackupHinweis(false);
   };
-  const openCreateBestand = () => {
-    setEntryModal({ open: true, art: "bestand", monat: null });
-    setAddMenuOpen(false);
+  const waehleSeite = (neu: Seite) => {
+    setSeite(neu);
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", `${pathname}${search}${adresseFuerSeite(neu)}`);
   };
-  const openCreateInvestition = () => {
-    setEntryModal({ open: true, art: "investition", monat: null });
-    setAddMenuOpen(false);
-  };
+  const openCreateBestand = () => setEntryModal({ open: true, art: "bestand", monat: null });
+  const openCreateInvestition = () => setEntryModal({ open: true, art: "investition", monat: null });
   // Der Bearbeiten-Stift in Konten-/Depot-Tab bearbeitet immer den Bestand (Konten + Depot-
   // Anteile/Kurs) für den jeweiligen Monat — für die Investition gibt es keinen eigenen Stift,
   // die läuft ausschließlich über den "+"-Button (dort mit freier Monatswahl inkl. Vorbefüllung).
   const openEditEntry = (entry: Eintrag) => setEntryModal({ open: true, art: "bestand", monat: entry.monat });
 
-  const openRebalancing = () => {
-    setRebalancingOpen(true);
-    setMenuOpen(false);
-  };
-  const openVerwaltung = () => {
-    setVerwaltungOpen(true);
-    setMenuOpen(false);
-  };
 
   // Löschen ist strikt auf den jeweiligen Tab und Monat beschränkt: aus dem Konten-Tab wird nur der
   // Konten-Teil des Monats geleert (Depot-Werte desselben Monats sowie alle anderen Monate bleiben
@@ -195,128 +168,46 @@ export default function App() {
   };
 
   return (
-    <div className="ledger-root">
-      <div className="panel-card head-panel">
-        <div className="eyebrow">
-          <span>Vermögensübersicht</span>
-          <span className="eyebrow-right">
+    <div className="ledger-root app-shell">
+      <Sidebar
+        seite={seite}
+        onSeite={waehleSeite}
+        onNeuerBestand={openCreateBestand}
+        onNeueInvestition={openCreateInvestition}
+        onRebalancing={() => setRebalancingOpen(true)}
+        onEinstellungen={() => setVerwaltungOpen(true)}
+        onExport={sichern}
+        onImport={() => fileInputRef.current?.click()}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json"
+        style={{ display: "none" }}
+        onChange={handleImportPick}
+      />
+
+      <main className="app-inhalt">
+        <header className="seiten-kopf">
+          <h1>{SEITEN_TITEL[seite]}</h1>
+          <div className="seiten-stand">
             Stand {standDatum}
             {zeitpunkt && <span className="zeitpunkt">Zuletzt geändert {zeitpunkt}</span>}
-          </span>
-        </div>
+          </div>
+        </header>
 
-        <div className="tabs-row">
-          <div className="tabs">
-            <button className={`tab-btn ${tab === "uebersicht" ? "active" : ""}`} onClick={() => setTab("uebersicht")}>
-              Übersicht
-            </button>
-            <button className={`tab-btn ${tab === "konten" ? "active" : ""}`} onClick={() => setTab("konten")}>
-              Konten
-            </button>
-            <button className={`tab-btn ${tab === "depot" ? "active" : ""}`} onClick={() => setTab("depot")}>
-              Depot
+        <UpdateHinweis eingabeOffen={entryModal.open || verwaltungOpen || rebalancingOpen || pendingImport !== null} />
+
+        {backupHinweis && (
+          <div className="backup-hinweis" role="status">
+            <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
+            <button type="button" className="btn-secondary" onClick={sichern}>Jetzt sichern</button>
+            <button type="button" className="icon-btn" onClick={() => setBackupHinweis(false)} aria-label="Hinweis schließen">
+              <X size={14} />
             </button>
           </div>
-          <div className="header-actions">
-            <div className="add-menu-wrap" ref={menuRef}>
-              <button
-                className="add-btn secondary"
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-label="Menü"
-                aria-haspopup="true"
-                aria-expanded={menuOpen}
-              >
-                <Menu size={15} />
-              </button>
-              {menuOpen && (
-                <div className="add-menu">
-                  <button type="button" className="add-menu-item" onClick={openRebalancing}>
-                    <Scale size={14} /> Rebalancing-Rechner
-                  </button>
-                  <button type="button" className="add-menu-item" onClick={openVerwaltung}>
-                    <Settings size={14} /> Einstellungen
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="add-menu-wrap" ref={addMenuRef}>
-              <button
-                className="add-btn"
-                onClick={() => setAddMenuOpen((o) => !o)}
-                aria-label="Neuen Eintrag hinzufügen"
-                aria-haspopup="true"
-                aria-expanded={addMenuOpen}
-              >
-                <Plus size={15} />
-              </button>
-              {addMenuOpen && (
-                <div className="add-menu">
-                  <button type="button" className="add-menu-item" onClick={openCreateBestand}>
-                    <Wallet size={14} /> Neuer Bestand
-                  </button>
-                  <button type="button" className="add-menu-item" onClick={openCreateInvestition}>
-                    <TrendingUp size={14} /> Neue Investition
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <UpdateHinweis eingabeOffen={entryModal.open || verwaltungOpen || rebalancingOpen || pendingImport !== null} />
-
-      {backupHinweis && (
-        <div className="backup-hinweis" role="status">
-          <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
-          <button type="button" className="btn-secondary" onClick={sichern}>Jetzt sichern</button>
-          <button type="button" className="icon-btn" onClick={() => setBackupHinweis(false)} aria-label="Hinweis schließen">
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
-      <div className="panel-card content-panel">
-        {tab === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
-        {tab === "konten" && (
-          <KontenTab
-            entries={sichtbareEntries}
-            konten={konten}
-            onEditEntry={openEditEntry}
-            onDeleteEntry={(monat) => handleScopedDelete(monat, "konten")}
-          />
-        )}
-        {tab === "depot" && (
-          <DepotTab
-            entries={sichtbareEntries}
-            positionen={positionen}
-            onEditEntry={openEditEntry}
-            onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
-          />
         )}
 
-        {actionError && <div className="save-error">{actionError}</div>}
-
-        <div className="footnote">
-          Über den „+“-Button trägst du „Neuer Bestand“ (Konten + Depot-Anteile/Kurs) und „Neue Investition“
-          (Depot-Käufe) getrennt ein — wähl dort einen bestehenden Monat, um ihn zu bearbeiten. Bestehende
-          Bestandswerte bearbeitest oder löschst du auch direkt in der Monatsübersicht im Tab Konten bzw. Depot
-          — die Übersicht selbst ist nur lesend. Konten und Depot-Positionen (Namen, Icons, Links) verwaltest du
-          über Menü → Einstellungen — deaktivierte Konten bleiben in der Historie sichtbar, werden aber bei neuen
-          Monaten nicht mehr abgefragt. Den Rebalancing-Rechner findest du ebenfalls im Menü.
-        </div>
-
-        <div className="footer-actions">
-          <button type="button" className="btn-secondary" onClick={sichern}>Exportieren</button>
-          <button type="button" className="btn-secondary" onClick={() => fileInputRef.current?.click()}>Importieren</button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            style={{ display: "none" }}
-            onChange={handleImportPick}
-          />
-        </div>
         {pendingImport && (
           <ImportVorschau
             dateiname={pendingImport.dateiname}
@@ -327,7 +218,28 @@ export default function App() {
             onAbbrechen={cancelImport}
           />
         )}
-      </div>
+        {actionError && <div className="save-error">{actionError}</div>}
+
+        <div className="panel-card content-panel">
+          {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
+          {seite === "konten" && (
+            <KontenTab
+              entries={sichtbareEntries}
+              konten={konten}
+              onEditEntry={openEditEntry}
+              onDeleteEntry={(monat) => handleScopedDelete(monat, "konten")}
+            />
+          )}
+          {seite === "depot" && (
+            <DepotTab
+              entries={sichtbareEntries}
+              positionen={positionen}
+              onEditEntry={openEditEntry}
+              onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
+            />
+          )}
+        </div>
+      </main>
 
       {entryModal.open && entryModal.art === "bestand" && (
         <BestandMaske

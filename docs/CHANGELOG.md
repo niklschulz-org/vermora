@@ -2,6 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Gerüst mit Sidebar)
+
+### Changed
+- Sidebar links statt Reitern und Menüs oben: „Neuer Eintrag“, Übersicht, Konten, Depot, Werkzeuge (Rebalancing, Einstellungen), unten Exportieren und Importieren (Plan 7.2, [ADR 0009](decisions/0009-layout-grundsaetze.md)).
+- Inhalt über die volle Fensterbreite statt höchstens 880 px; Kopfzeile je Seite mit Titel, „Stand“ und „Zuletzt geändert“.
+- Im schmalen Mac-Fenster (unter 1100 px) zeigt die Sidebar nur Symbole; der Name erscheint beim Darüberfahren oder per Tastatur.
+- Die gewählte Seite steht in der Adresse (`#konten`, `#depot`) und bleibt beim Neuladen erhalten (`src/lib/seiten.ts`, 3 Tests, insgesamt 113).
+
+### Removed
+- Der lange Hilfetext unter dem Inhalt.
+
 ## 2026-12-04 (Layout-Fundament)
 
 ### Changed
