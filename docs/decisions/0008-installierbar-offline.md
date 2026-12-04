@@ -1,6 +1,6 @@
 # 0008 – Installierbar und offline mit vite-plugin-pwa, Updates nur auf Tippen
 
-**Status:** Gültig (umgesetzt; Test auf iPhone und Mac folgt)
+**Status:** Gültig (umgesetzt; auf iPhone und Mac installiert, offline und mit Update getestet)
 
 ## Kontext
 

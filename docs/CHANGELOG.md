@@ -6,6 +6,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 
 ### Changed
 - Das Fenster hinter Menü → Einstellungen heißt jetzt auch „Einstellungen“ (vorher „Konten & Depot verwalten“). Zugleich der erste Update-Test auf iPhone und Mac (Plan 6.4).
+- Update-Test bestanden: 0.5.1 kam auf iPhone und Mac mit dem Hinweis „Neu laden“ an, Testdaten blieben erhalten. Phase 6 abgeschlossen; ADR 0008 entsprechend ergänzt.
 
 ## 2026-12-04 (Installierbare App, Version 0.5.0)
 
