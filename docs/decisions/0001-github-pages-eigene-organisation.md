@@ -1,6 +1,6 @@
 # 0001 – GitHub Pages in eigener Organisation, Repo öffentlich
 
-**Status:** Gültig (noch nicht umgesetzt)
+**Status:** Gültig (umgesetzt: https://niklschulz-org.github.io/vermora/)
 
 ## Kontext
 

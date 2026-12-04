@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Schutzregel)
+
+### Added
+- Content-Security-Policy in der gebauten App ([ADR 0007](decisions/0007-schutzregel-csp.md)): nur eigene Dateien und Verbindungen zur eigenen Adresse, kein eingebetteter Code; dazu `no-referrer`. 2 Tests (insgesamt 106).
+- Im Browser geprüft: alle Bereiche, Diagramm-Tooltips, Menü, Rebalancing, Eingabe, Export und Import funktionieren ohne Verstoß; fremde Skripte, eingebetteter Code und Stile, fremde Bilder und das Senden an fremde Adressen werden blockiert.
+
+### Changed
+- ADR 0001 als umgesetzt markiert.
+
 ## 2026-12-04 (Automatisch prüfen und veröffentlichen)
 
 ### Added

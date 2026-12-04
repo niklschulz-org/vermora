@@ -10,6 +10,7 @@ Eine reine Browser-App ohne eigenen Server, hervorgegangen aus der bisherigen lo
 - **Sprache:** der gesamte Code in `src/` ist TypeScript (`.ts`, Bildschirmteile `.tsx`) und wird bei jedem Commit streng geprüft. Die Prüfung der Bildschirmteile sichern die Typprüfung und der Vergleich der 13 Ansichten im Browser ab; Rechentests gibt es für die ausgelagerte Logik.
 - **Datenformat:** gespeichert nach dem neuen Datenmodell (eine Zeile je Wert); die Oberfläche bekommt es weiter im bisherigen Format (ein Eintrag je Monat).
 - **Auslieferung:** GitHub Pages unter `https://niklschulz-org.github.io/vermora/` ([ADR 0001](decisions/0001-github-pages-eigene-organisation.md)). Der Ablauf `.github/workflows/veroeffentlichen.yml` läuft bei jeder Änderung an `main`: Repo-Prüfung, Typprüfung, Tests, Bau – nur wenn alles besteht, wird veröffentlicht; bei Änderungsvorschlägen wird nur geprüft. Fremde Bausteine sind auf feste Commits festgelegt, der Ablauf hat nur Leserechte (Veröffentlichen allein im letzten Schritt), Paket-Installationsskripte laufen nicht. Gebaut wird für den Unterordner `/vermora/` (`vite.config.js`, gilt für `build` und `preview`; `npm run dev` bleibt unter `/`). Dependabot schlägt wöchentlich Updates vor (`.github/dependabot.yml`), nichts wird automatisch übernommen.
+- **Schutzregel:** Content-Security-Policy als Meta-Tag in der gebauten Startseite ([ADR 0007](decisions/0007-schutzregel-csp.md)): nur eigene Dateien und Verbindungen zur eigenen Adresse, kein eingebetteter Code, keine Formulare an fremde Adressen; dazu `no-referrer`. Nicht in `npm run dev`.
 
 ## Datenschicht im Browser
 
@@ -58,6 +59,7 @@ Später: eigener Server liefert die App aus und synchronisiert
 | Datenhaltung | IndexedDB mit Dexie ([ADR 0004](decisions/0004-indexeddb-mit-dexie.md)) |
 | Sicherung | JSON-Backup per Datei ([ADR 0005](decisions/0005-json-backup.md)) |
 | Datenmodell | Eine Zeile je Wert, UUIDs, Zeitstempel ([ADR 0006](decisions/0006-datenmodell.md)) |
+| Schutzregel | Content-Security-Policy als Meta-Tag, nur eigene Adresse ([ADR 0007](decisions/0007-schutzregel-csp.md)) |
 | Offline und Installation | Web-App-Manifest und Service Worker (Phase 6) |
 
 ## Später: eigener Server
