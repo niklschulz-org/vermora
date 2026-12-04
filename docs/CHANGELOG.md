@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-04 (Depot als Karten-Raster)
+
+### Changed
+- Die Seite „Depot“ besteht aus Kopfkarte „Depotwert“, Positionskarten (Warnhinweis zur Zielabweichung direkt darunter), „Investition vs. Kursgewinn“, „Positionen“ und Monatsübersicht als eigene Karten (Plan 7.5). Damit sind alle drei Seiten umgestellt.
+- „Investition vs. Kursgewinn“: eingesetztes Kapital, Kursgewinn und Gesamtrendite als einzelne Boxen.
+- Im Fenster ab 1.280 px stehen „Investition vs. Kursgewinn“ (schmal) und „Positionen“ (breit) nebeneinander, sonst untereinander.
+- Positionskarte als eigener Baustein (`src/components/PositionsKarte.tsx`); die große Inhaltskarte und nicht mehr genutzte Gestaltungsregeln entfernt.
+- Alle 97 Zahlen der Seite mit Testdaten vorher und nachher verglichen: unverändert.
+
 ## 2026-12-04 (Konten als Karten-Raster)
 
 ### Changed

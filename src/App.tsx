@@ -220,7 +220,7 @@ export default function App() {
         )}
         {actionError && <div className="save-error">{actionError}</div>}
 
-        {/* Übersicht und Konten bestehen aus eigenen Karten (Plan 7.3/7.4); Depot folgt in 7.5. */}
+        {/* Alle Seiten bestehen aus eigenen Karten (Plan 7.3–7.5). */}
         {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
         {seite === "konten" && (
           <KontenTab
@@ -230,16 +230,14 @@ export default function App() {
             onDeleteEntry={(monat) => handleScopedDelete(monat, "konten")}
           />
         )}
-        {seite === "depot" && <div className="panel-card content-panel">
-          {(
-            <DepotTab
-              entries={sichtbareEntries}
-              positionen={positionen}
-              onEditEntry={openEditEntry}
-              onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
-            />
-          )}
-        </div>}
+        {seite === "depot" && (
+          <DepotTab
+            entries={sichtbareEntries}
+            positionen={positionen}
+            onEditEntry={openEditEntry}
+            onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
+          />
+        )}
       </main>
 
       {entryModal.open && entryModal.art === "bestand" && (

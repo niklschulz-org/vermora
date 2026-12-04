@@ -122,7 +122,6 @@ html, body {
   border-radius: var(--rundung-xl);
   box-shadow: var(--schatten-karte);
 }
-.content-panel { padding: var(--abstand-8) var(--abstand-8) var(--abstand-10); }
 /* Segment-Knöpfe (z. B. Zeitraum 1J/YTD/MAX): unselektiert neutral, selektiert im Secondary-Stil */
 .tab-btn {
   font-family: 'IBM Plex Sans', sans-serif;
@@ -303,6 +302,16 @@ html, body {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
   gap: var(--abstand-3);
 }
+.seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.seiten-raster > .ziel-warnung { align-self: flex-start; }
+/* Depot: „Investition vs. Kursgewinn“ schmal links, „Positionen“ breiter rechts (ca. 1 : 2),
+   im Fenster ab 1.280 px (Inhaltsbereich dann ca. 960 px); sonst untereinander. */
+.depot-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }
+@media (min-width: 1280px) {
+  .depot-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  /* In der schmalen Investitions-Karte die drei Boxen untereinander statt 2 + 1. */
+  .depot-raster .kennzahl-reihe { grid-template-columns: minmax(0, 1fr); }
+}
 .kennzahl-reihe {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -458,15 +467,6 @@ html, body {
   transform: translateX(-1px);
 }
 
-.invest-overview { margin: var(--abstand-4) 0 var(--abstand-6); }
-.invest-kachel-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--abstand-6);
-  margin-bottom: var(--abstand-3);
-}
-.invest-kachel { display: flex; flex-direction: column; gap: var(--abstand-05); }
 .invest-kachel-label {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-klein);
@@ -475,16 +475,6 @@ html, body {
 .invest-kachel-value { font-size: var(--schrift-kennzahl); font-weight: 650; }
 .invest-kachel-value.invest-positiv { color: var(--tanne); }
 .invest-kachel-value.invest-negativ { color: var(--rose); }
-.invest-rendite-badge {
-  margin-left: auto;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  font-weight: 600;
-  padding: var(--abstand-15) var(--abstand-3);
-  border-radius: var(--rundung-voll);
-}
-.invest-rendite-badge.invest-positiv-bg { background: var(--tanne-soft); color: var(--tanne); }
-.invest-rendite-badge.invest-negativ-bg { background: var(--rose-soft); color: var(--rose); }
 .invest-bar-track {
   display: flex;
   height: 8px;
@@ -606,24 +596,6 @@ html, body {
   margin-bottom: var(--abstand-1);
 }
 
-.section-title {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 650;
-  font-size: var(--schrift-titel);
-  letter-spacing: -0.005em;
-  color: var(--ink);
-  margin: var(--abstand-10) 0 var(--abstand-4);
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-25);
-}
-.section-title::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--paper-line);
-  order: 1;
-}
 .range-row {
   display: flex;
   gap: var(--abstand-15);
@@ -1306,8 +1278,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 /* Breiten-Grenze iPhone: unter 768 px (siehe Tokens oben). */
 @media (max-width: 767px) {
   .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
-  .content-panel { padding: var(--abstand-5) var(--abstand-4) var(--abstand-6); }
-  .karte { padding: var(--abstand-4); }
+    .karte { padding: var(--abstand-4); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }
