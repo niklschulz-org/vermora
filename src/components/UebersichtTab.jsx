@@ -130,7 +130,7 @@ export default function UebersichtTab({ entries, konten }) {
         ))}
       </div>
       <ResponsiveContainer width="100%" height={230}>
-        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
+        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-Depot" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.55} />
@@ -175,7 +175,7 @@ export default function UebersichtTab({ entries, konten }) {
         </div>
       </div>
       <ResponsiveContainer width="100%" height={230}>
-        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
+        <AreaChart data={chartData} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-vgl-konten" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--blau)" stopOpacity={0.35} />
