@@ -18,5 +18,6 @@ Vermora soll auf iPhone und Mac wie eine App laufen: Symbol auf dem Home-Bildsch
 
 - Nach einer Veröffentlichung sehen Geräte die neue Version erst nach „Neu laden“; bis dahin läuft der alte Stand weiter, auch offline.
 - Die installierte App hat ihren eigenen Speicher, getrennt von Safari. Der Umzug der echten Daten (Phase 8) geschieht daher in der installierten App.
+- Die Titelleiste der Dock-Web-App auf dem Mac zeichnet Safari selbst; Vermora kann nicht darunter zeichnen. Safari färbt sie mit `theme_color` (beim Hinzufügen zum Dock gespeichert, eine neue Farbe braucht eine Neuinstallation), ersetzt sehr helle Farben aber durch sein Standardgrau. Getestet am 2026-12-05: Grün wurde übernommen, Weiß und das Hintergrund-Hellgrau nicht. Die Leiste bleibt daher bewusst systemgrau.
 - Ein Datenbank-Umbau in einer neuen Version muss mit Daten aus der alten Version umgehen können (Schema-Stand in `meta`, Tests).
 - `vite-plugin-pwa` bringt Bau-Werkzeuge mit (`workbox-build`). Zwei ihrer Hilfspakete (`glob`, `minimatch`) sind per `overrides` in `package.json` auf Versionen ohne bekannte Lücken gehoben.
