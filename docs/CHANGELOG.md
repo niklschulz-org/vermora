@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-05 (Hintergrund bis ganz oben)
+
+### Fixed
+- Die äußerste Seitenschicht (`html`, `body`) hat jetzt denselben hellgrauen Hintergrund wie die App. Vorher war sie weiß: Beim Hochschieben blitzte Weiß auf, und die Titelleiste der installierten Safari-App passte farblich nicht.
+
 ## 2026-12-04 (Dialoge als gemeinsamer Baustein)
 
 ### Changed

@@ -56,9 +56,12 @@
   --sidebar-breite-schmal: 68px;
 }
 
+/* Auch die äußerste Schicht bekommt den App-Hintergrund: Sonst ist beim Hochschieben (Überscrollen)
+   Weiß zu sehen, und Safari färbt die Titelleiste der installierten App nicht passend. */
 html, body {
   margin: 0;
   padding: 0;
+  background: #F8FAFC;
 }
 #root {
   min-height: 100vh;
