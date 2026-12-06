@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Zielabweichungs-Hinweis entfernt)
+
+### Removed
+- Depot-Seite: Der Hinweis „Positionsanteile weichen um mehr als 5% vom Zielwert ab“ ist samt Berechnung (`zielAbweichung`) und zugehörigen Testzeilen entfernt. Die Zielmarke und der Zieltext in den Positionskarten bleiben.
+
 ## 2026-12-06 (Einheitliche Karten)
 
 ### Changed

@@ -131,22 +131,18 @@ test('Depot-Kennzahlen', () => {
   assert.ok(Math.abs(k.deltaPct - (-360 / 1860) * 100) < 1e-9);
   assert.equal(k.isUp, false);
   assert.deepEqual(k.positionenMitAnteil.map((p) => [p.id, p.anteilAmDepot]), [['welt', 100]]);
-  assert.equal(k.zielAbweichung, true); // 100 % statt Ziel 70 %
   assert.equal(k.gesamtInvestition, 1500);
   assert.equal(k.gesamtKursgewinn, 0);
   assert.equal(k.gesamtRendite, 0);
   assert.equal(k.investitionAnteilProzent, 100);
 });
 
-test('Depot-Kennzahlen: Zielabweichung erst über 5 Prozentpunkte', () => {
+test('Depot-Kennzahlen: ohne Investition keine Rendite', () => {
   const pos = [
     { id: 'a', name: 'A Test', zielAnteil: 55 },
     { id: 'b', name: 'B Test', zielAnteil: 45 },
   ];
   const daten = (wa, wb) => [{ monat: 'Jan 26', konten: {}, positionen: { a: { anteile: wa, kurs: 1, investition: 0 }, b: { anteile: wb, kurs: 1, investition: 0 } } }];
-  assert.equal(depotKennzahlen(daten(60, 40), pos).zielAbweichung, false); // genau 5
-  assert.equal(depotKennzahlen(daten(61, 39), pos).zielAbweichung, true);
-  // ohne Investition keine Rendite
   assert.equal(depotKennzahlen(daten(60, 40), pos).gesamtRendite, null);
 });
 

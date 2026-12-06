@@ -1,5 +1,4 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
-import { AlertTriangle } from "lucide-react";
 import { depotWert } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
@@ -8,7 +7,7 @@ import PositionsKarte from "./PositionsKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Position } from "../lib/typen.ts";
 
-// Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten mit Warnhinweis darunter,
+// Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten,
 // „Investition vs. Kursgewinn“ und „Positionen“ (nebeneinander, sobald der Platz reicht), Monatsübersicht.
 
 interface Props {
@@ -46,7 +45,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
   }
 
   const {
-    gesamt, delta, deltaPct, isUp, positionenMitAnteil, zielAbweichung, positionenMitInvestition,
+    gesamt, delta, deltaPct, isUp, positionenMitAnteil, positionenMitInvestition,
     gesamtInvestition, gesamtKursgewinn, gesamtRendite, investitionAnteilProzent,
   } = kennzahlen;
 
@@ -65,12 +64,6 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
       <div className="accounts-row positionen-row">
         {positionenMitAnteil.map((p) => <PositionsKarte key={p.id} p={p} />)}
       </div>
-      {zielAbweichung && (
-        <div className="delta-pill delta-down ziel-warnung">
-          <AlertTriangle size={13} />
-          Positionsanteile weichen um mehr als 5% vom Zielwert ab.
-        </div>
-      )}
 
       <div className="depot-raster">
         <section className="panel-card karte">

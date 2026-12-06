@@ -306,7 +306,6 @@ html, body {
   gap: var(--abstand-3);
 }
 .seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-.seiten-raster > .ziel-warnung { align-self: flex-start; }
 /* Depot: „Investition vs. Kursgewinn“ schmal links, „Positionen“ breiter rechts (ca. 1 : 2),
    im Fenster ab 1.280 px (Inhaltsbereich dann ca. 960 px); sonst untereinander. */
 .depot-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }

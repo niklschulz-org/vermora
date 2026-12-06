@@ -18,7 +18,6 @@ export interface DepotKennzahlen extends Vergleich {
   gesamt: number;
   prevGesamt: number;
   positionenMitAnteil: PositionMitAnteil[];
-  zielAbweichung: boolean;
   positionenMitInvestition: PositionMitInvestition[];
   gesamtInvestition: number;
   gesamtKursgewinn: number;
@@ -28,8 +27,6 @@ export interface DepotKennzahlen extends Vergleich {
 
 // Kennzahlen des Depot-Tabs (aus DepotTab.tsx ausgelagert, Verhalten unverändert).
 
-// Ab dieser Abweichung (Prozentpunkte) vom Zielanteil zeigt der Depot-Tab einen Hinweis.
-export const ZIEL_ABWEICHUNG_GRENZE = 5;
 
 // Wert einer Position in einem Monat für die Monatstabelle; ohne Anteile oder Kurs: kein Wert.
 export function positionsWertImMonat(entry: Eintrag, positionId: string): number | undefined {
@@ -55,9 +52,6 @@ export function depotKennzahlen(entries: readonly Eintrag[], positionen: readonl
     ...p,
     anteilAmDepot: gesamt ? (p.wert / gesamt) * 100 : 0,
   }));
-  const zielAbweichung = positionenMitAnteil.some(
-    (p) => p.zielAnteil !== null && Math.abs(p.anteilAmDepot - p.zielAnteil) > ZIEL_ABWEICHUNG_GRENZE
-  );
 
   // Gesamt wird bewusst aus den aktuell gelisteten Positionen aufsummiert (nicht aus der kompletten
   // Historie inkl. evtl. geschlossener Positionen) — konsistent mit der Headline und der Gesamt-Zeile
@@ -74,7 +68,7 @@ export function depotKennzahlen(entries: readonly Eintrag[], positionen: readonl
 
   return {
     gesamt, prevGesamt, delta, deltaPct, isUp,
-    positionenMitAnteil, zielAbweichung, positionenMitInvestition,
+    positionenMitAnteil, positionenMitInvestition,
     gesamtInvestition, gesamtKursgewinn, gesamtRendite, investitionAnteilProzent,
   };
 }
