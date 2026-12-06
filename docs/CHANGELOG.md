@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (X-Achse gleichmäßig beschriftet)
+
+### Changed
+- Übersicht: Die X-Achsen zeigen immer den ersten und den letzten Monat, dazwischen gleichmäßig verteilte; rechts entsteht keine Lücke mehr. Der letzte Monat steht rechtsbündig am Rand. Passen alle Monate hin, erscheinen alle. Die Auswahl in `berechneAchsenTicks` und der zugehörige Test sind entsprechend angepasst (vorher: letzter Monat nie beschriftet, feste Schrittweite).
+- Die Lücken zwischen den Beschriftungen sind gleich groß: erster Monat linksbündig, letzter rechtsbündig, dazwischen gleichmäßig; die Anzahl wird nach Möglichkeit so gewählt, dass alle Monatsschritte gleich lang sind.
+
 ## 2026-12-06 (X-Achsen-Beschriftung passt sich der Breite an)
 
 ### Fixed

@@ -42,12 +42,21 @@ interface AchsenTickProps {
   y?: number;
   payload?: { value: string };
   sichtbareTicks: Set<string>;
+  /** Alle Monate der Achse in Reihenfolge, um die Lage eines Monats (0 = links, 1 = rechts) zu kennen. */
+  monate: string[];
 }
 
-function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
+// Ungefähre Breite einer Beschriftung („Feb 26“ bei 12 px). Der erste Monat beginnt am linken, der
+// letzte endet am rechten Rand des Zeichenbereichs; dazwischen wandert der Textmittelpunkt
+// gleichmäßig. So sind die Lücken zwischen den Beschriftungen gleich groß.
+const BESCHRIFTUNG_BREITE = 38;
+
+function AchsenTick({ x = 0, y = 0, payload, sichtbareTicks, monate }: AchsenTickProps) {
   const text = payload && sichtbareTicks.has(payload.value) ? payload.value : "";
+  const lage = payload && monate.length > 1 ? monate.indexOf(payload.value) / (monate.length - 1) : 0;
+  const mitte = x + BESCHRIFTUNG_BREITE * (0.5 - lage);
   return (
-    <text x={x} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
+    <text x={mitte} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
       {text}
     </text>
   );
@@ -67,11 +76,14 @@ function useBreite(): [(el: HTMLElement | null) => void, number] {
   return [ref, breite];
 }
 
-// Platz je Beschriftung („Feb 26“ bei 12 px ≈ 45 px) samt Abstand; 34 px belegt die Y-Achse.
-const BESCHRIFTUNG_PLATZ = 80;
+// Abstand von Beschriftung zu Beschriftung („Feb 26“ bei 12 px ≈ 45 px breit, dazu Luft); links
+// belegt die Y-Achse 34 px, rechts bleiben 8 px Rand. Erste und letzte Beschriftung stehen an den
+// Rändern des Zeichenbereichs, dazwischen liegen so viele, wie mit diesem Abstand hineinpassen.
+const BESCHRIFTUNG_ABSTAND = 80;
 const Y_ACHSE_BREITE = 34;
+const RAND_RECHTS = 8;
 const maxBeschriftungen = (breite: number) =>
-  Math.max(2, Math.floor((breite - Y_ACHSE_BREITE) / BESCHRIFTUNG_PLATZ));
+  Math.max(2, Math.floor((breite - Y_ACHSE_BREITE - RAND_RECHTS) / BESCHRIFTUNG_ABSTAND) + 1);
 
 // Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 
@@ -187,7 +199,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
             ))}
           </defs>
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksEntwicklung} />}
+          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksEntwicklung} monate={datenEntwicklung.map((d) => d.monat)} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
@@ -237,7 +249,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksAufteilung} />}
+          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksAufteilung} monate={datenAufteilung.map((d) => d.monat)} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
             axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />

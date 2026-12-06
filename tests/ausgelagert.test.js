@@ -50,11 +50,16 @@ test('Vergleich mit dem Vormonat', () => {
 
 // ---- Übersicht
 
-test('Achsenbeschriftung: letzter Monat nie, höchstens 12 gleichmäßig verteilt', () => {
-  assert.deepEqual(berechneAchsenTicks(['a', 'b', 'c']), ['a', 'b']);
+test('Achsenbeschriftung: erster und letzter Monat, dazwischen gleichmäßig verteilt', () => {
+  assert.deepEqual(berechneAchsenTicks(['a', 'b', 'c']), ['a', 'b', 'c']);
   assert.deepEqual(berechneAchsenTicks([]), []);
   const viele = Array.from({ length: 26 }, (_, i) => `m${i}`);
-  assert.deepEqual(berechneAchsenTicks(viele), ['m0', 'm3', 'm6', 'm9', 'm12', 'm15', 'm18', 'm21', 'm24']);
+  assert.deepEqual(berechneAchsenTicks(viele, 6), ['m0', 'm5', 'm10', 'm15', 'm20', 'm25']);
+  assert.deepEqual(berechneAchsenTicks(viele, 1), ['m0', 'm25']); // mindestens Anfang und Ende
+  assert.equal(berechneAchsenTicks(viele).length, 12);
+  // Wenn möglich exakt gleiche Abstände: 36 Monate, höchstens 7 -> 6 Beschriftungen im Abstand 7
+  const sechsunddreissig = Array.from({ length: 36 }, (_, i) => i);
+  assert.deepEqual(berechneAchsenTicks(sechsunddreissig, 7), [0, 7, 14, 21, 28, 35]);
 });
 
 test('Nullphasen: nur Nullen ohne Nachbarwert werden zur Lücke', () => {

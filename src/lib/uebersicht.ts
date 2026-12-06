@@ -13,17 +13,22 @@ export interface ChartZeile {
 
 // Rechnungen der Übersicht (aus UebersichtTab.tsx ausgelagert, Verhalten unverändert).
 
-// Wählt aus den vorhandenen Monaten eine gleichmäßig verteilte Teilmenge für die X-Achsen-Beschriftung
-// aus (fester Schritt statt Recharts' Breiten-Heuristik, die ungleiche Lücken erzeugen kann). Die Position
-// des letzten gezeigten Monats ergibt sich frei aus dem Schrittabstand. Der chronologisch letzte Monat
-// bekommt nie eine eigene Beschriftung — dort ist am rechten Rand (schmaler Rand für ein breites Diagramm)
-// nicht genug Platz, um sie vollständig darzustellen, sie würde also abgeschnitten.
+// Wählt aus den vorhandenen Monaten die Beschriftungen der X-Achse aus: höchstens `maxTicks`, immer der
+// erste und der letzte Monat, dazwischen gleichmäßig nach Position verteilt – so bleibt rechts keine
+// Lücke. Wenn möglich wird eine Anzahl gewählt, bei der alle Abstände exakt gleich sind (ganze
+// Monatsschritte); geht das nicht ohne deutlich weniger Beschriftungen, sind die Abstände auf einen
+// Monat genau. Passen alle Monate hin, erscheinen alle.
 export function berechneAchsenTicks<T>(monate: readonly T[], maxTicks = 12): T[] {
-  const ohneLetzten = monate.slice(0, -1);
-  if (ohneLetzten.length <= maxTicks) return ohneLetzten;
-  const step = Math.ceil(ohneLetzten.length / maxTicks);
-  // Jeder step-te Monat, beginnend beim ersten.
-  return ohneLetzten.filter((_, i) => i % step === 0);
+  const n = monate.length;
+  const maxK = Math.max(2, maxTicks);
+  if (n <= maxK) return [...monate];
+  const kMin = Math.max(2, Math.ceil(maxK * 0.6));
+  let k = maxK;
+  for (let kandidat = maxK; kandidat >= kMin; kandidat--) {
+    if ((n - 1) % (kandidat - 1) === 0) { k = kandidat; break; }
+  }
+  const stellen = Array.from({ length: k }, (_, j) => Math.round((j * (n - 1)) / (k - 1)));
+  return monate.filter((_, i) => stellen.includes(i));
 }
 
 // IDs aller Konten, die in irgendeinem Monat einen Eintrag haben (auch null).
