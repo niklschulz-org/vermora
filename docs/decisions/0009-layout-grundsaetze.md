@@ -17,6 +17,7 @@ Phase 7 baut das Layout um: zuerst der Mac (Sidebar links, Inhalt über die voll
 - **Eine Menüliste:** Die Hauptseiten stehen in `src/lib/seiten.ts`; daraus entstehen die Sidebar (`src/components/Sidebar.tsx`) und später die Tab-Leiste am iPhone. Die gewählte Seite steht in der Adresse (`#konten`, `#depot`).
 - **Dialoge:** ein Baustein für alle (`src/components/Dialog.tsx`) mit festem Kopf und fester Knopfleiste, Escape, Fokus im Dialog; Klick daneben schließt nur Dialoge ohne Eingabe (Entscheidung 04.12.2026). Am iPhone erhält er die Darstellung „Blatt von unten“.
 - **Nichts nur per Maus:** Informationen, die heute nur beim Darüberfahren erscheinen, bekommen beim Umbau des jeweiligen Bildschirms auch einen sichtbaren Text; Sortieren durch Ziehen bekommt eine Alternative ohne Ziehen.
+- **Diagramme nebeneinander:** Stehen zwei Diagramme in einer Reihe, liegen ihre x-Achsen auf einer Höhe, und Achse bzw. Legende schließt unten an der Karte ab, ohne unnötigen Leerraum. Umgesetzt über ein gemeinsames Zeilenraster der Karten (`.diagramm-karte`, `.diagramm-flaeche` in `src/styles/global.css`); ein Diagramm ohne Kennzahlenzeile wächst in die freie Zeile. Gilt für jede künftige Seite mit zwei Diagrammen.
 - Die Diagrammbeschriftung von Recharts ist ein SVG-Attribut, in dem CSS-Variablen nicht wirken; sie steht als Konstante (12 px = `--schrift-klein`) in `src/components/UebersichtTab.tsx`.
 
 ## Konsequenzen

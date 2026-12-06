@@ -53,8 +53,7 @@ function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
   );
 }
 
-// Diagrammhöhe in den Karten (Plan 7.3).
-const DIAGRAMM_HOEHE = 260;
+// Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 
 // Zeitraum-Schalter 1J / YTD / MAX; jedes Diagramm hat seinen eigenen (Entscheidung 04.12.2026).
 function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: string) => void; name: string }) {
@@ -145,12 +144,13 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
       </div>
 
       <div className="diagramm-raster">
-      <section className="panel-card karte">
+      <section className="panel-card karte diagramm-karte">
       <div className="karten-kopf">
         <h2 className="karten-titel">Entwicklung</h2>
         <ZeitraumSchalter name="Entwicklung" wert={zeitraumEntwicklung} onWahl={setZeitraumEntwicklung} />
       </div>
-      <ResponsiveContainer width="100%" height={DIAGRAMM_HOEHE}>
+      <div className="diagramm-flaeche diagramm-flaeche-hoch"><div className="diagramm-innen">
+      <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={datenEntwicklung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-Depot" x1="0" y1="0" x2="0" y2="1">
@@ -177,6 +177,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           ))}
         </AreaChart>
       </ResponsiveContainer>
+      </div></div>
       <div className="legend-row">
         <span className="legend-item"><span className="legend-dot" style={{ background: depotFarbe() }} />Depot</span>
         {kontoIdsUsed.map((id, i) => (
@@ -185,10 +186,10 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
       </div>
       </section>
 
-      <section className="panel-card karte">
+      <section className="panel-card karte diagramm-karte">
       <div className="karten-kopf">
-        <h2 className="karten-titel">Konten und Depot</h2>
-        <ZeitraumSchalter name="Konten und Depot" wert={zeitraumAufteilung} onWahl={setZeitraumAufteilung} />
+        <h2 className="karten-titel">Kapitalbindung</h2>
+        <ZeitraumSchalter name="Kapitalbindung" wert={zeitraumAufteilung} onWahl={setZeitraumAufteilung} />
       </div>
       <div className="kennzahl-reihe">
         <div className="kennzahl-box">
@@ -200,7 +201,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <div className="liquiditaet-label">Investitionsquote</div>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={DIAGRAMM_HOEHE}>
+      <div className="diagramm-flaeche"><div className="diagramm-innen">
+      <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={datenAufteilung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-vgl-konten" x1="0" y1="0" x2="0" y2="1">
@@ -222,6 +224,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <Area type="linear" dataKey="Depot" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
+      </div></div>
       <div className="legend-row">
         <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Konten gesamt</span>
         <span className="legend-item"><span className="legend-dot" style={{ background: depotFarbe() }} />Depot</span>

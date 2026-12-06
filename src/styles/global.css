@@ -305,6 +305,22 @@ html, body {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
   gap: var(--abstand-3);
 }
+/* Regel (ADR 0009): Stehen zwei Diagramme nebeneinander, liegen ihre x-Achsen auf einer Höhe und
+   die Achse bzw. Legende schließt unten an der Karte ab. Dafür teilen sich beide Karten dieselben
+   vier Zeilen (Kopf, Kennzahlen, Diagramm, Legende); ohne Kennzahlen wächst das Diagramm in die
+   freie Zeile. */
+.diagramm-karte {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.diagramm-karte > .karten-kopf { grid-row: 1; }
+.diagramm-karte > .kennzahl-reihe { grid-row: 2; }
+.diagramm-flaeche { grid-row: 3; position: relative; min-height: 260px; min-width: 0; }
+.diagramm-flaeche-hoch { grid-row: 2 / 4; }
+.diagramm-innen { position: absolute; inset: 0; }
+.diagramm-karte > .legend-row { grid-row: 4; align-self: start; }
 .seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 /* Depot: „Investition vs. Kursgewinn“ schmal links, „Positionen“ breiter rechts (ca. 1 : 2),
    im Fenster ab 1.280 px (Inhaltsbereich dann ca. 960 px); sonst untereinander. */
@@ -320,11 +336,8 @@ html, body {
   gap: var(--abstand-2);
   margin-bottom: var(--abstand-4);
 }
-.kennzahl-box {
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-l);
-  padding: var(--abstand-3) var(--abstand-4);
-}
+/* Kennzahlen stehen ohne eigenen Rahmen direkt in der Karte. */
+.kennzahl-box { min-width: 0; }
 .kennzahl-box .liquiditaet-value { margin-bottom: var(--abstand-1); }
 
 /* Schmales Mac-Fenster: Sidebar nur mit Symbolen. Der Name erscheint beim Darüberfahren oder

@@ -2,6 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Diagramme auf einer Höhe)
+
+### Changed
+- Neue Regel ([ADR 0009](decisions/0009-layout-grundsaetze.md)): Stehen zwei Diagramme nebeneinander, liegen die x-Achsen beider auf einer Höhe, und Achse bzw. Legende sitzt unten an der Karte. Umgesetzt auf der Übersicht („Entwicklung“ und „Kapitalbindung“).
+
+## 2026-12-06 (Karte „Kapitalbindung“)
+
+### Changed
+- Die inneren Kästchen um die Kennzahlen (Liquiditäts- und Investitionsquote in „Kapitalbindung“, Eingesetztes Kapital, Kursgewinn und Gesamtrendite im Depot) sind überall entfernt; die Werte stehen ohne Rahmen direkt in der Karte.
+- Übersicht: Die Karte „Konten und Depot“ heißt jetzt „Kapitalbindung“ (zeigt, welcher Teil des Vermögens liquide und welcher gebunden ist). Der Zeitraumschalter trägt denselben Namen.
+
 ## 2026-12-06 (Zielabweichungs-Hinweis entfernt)
 
 ### Removed
