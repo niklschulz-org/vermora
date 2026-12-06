@@ -322,14 +322,8 @@ html, body {
 .diagramm-innen { position: absolute; inset: 0; }
 .diagramm-karte > .legend-row { grid-row: 4; align-self: start; }
 .seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-/* Depot: „Investition vs. Kursgewinn“ schmal links, „Positionen“ breiter rechts (ca. 1 : 2),
-   im Fenster ab 1.280 px (Inhaltsbereich dann ca. 960 px); sonst untereinander. */
+/* Depot: „Rendite“ und „Positionen“ stehen untereinander, jeweils über die volle Breite. */
 .depot-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }
-@media (min-width: 1280px) {
-  .depot-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  /* In der schmalen Investitions-Karte die drei Boxen untereinander statt 2 + 1. */
-  .depot-raster .kennzahl-reihe { grid-template-columns: minmax(0, 1fr); }
-}
 .kennzahl-reihe {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

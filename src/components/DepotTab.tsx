@@ -8,7 +8,7 @@ import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Position } from "../lib/typen.ts";
 
 // Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten,
-// „Investition vs. Kursgewinn“ und „Positionen“ (nebeneinander, sobald der Platz reicht), Monatsübersicht.
+// „Rendite“ und „Positionen“ (je über die volle Breite), Monatsübersicht.
 
 interface Props {
   entries: Eintrag[];
@@ -67,11 +67,11 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
 
       <div className="depot-raster">
         <section className="panel-card karte">
-          <h2 className="karten-titel">Investition vs. Kursgewinn</h2>
+          <h2 className="karten-titel">Rendite</h2>
           <div className="kennzahl-reihe">
             <div className="kennzahl-box">
               <div className="invest-kachel-value num"><Geldbetrag value={gesamtInvestition} /></div>
-              <div className="invest-kachel-label">Eingesetztes Kapital</div>
+              <div className="invest-kachel-label">Kapitaleinsatz</div>
             </div>
             <div className="kennzahl-box">
               <div className={`invest-kachel-value num ${gesamtKursgewinn >= 0 ? "invest-positiv" : "invest-negativ"}`}>
@@ -96,7 +96,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
             />
           </div>
           <div className="legend-row">
-            <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Eingesetztes Kapital</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Kapitaleinsatz</span>
             <span className="legend-item">
               <span className="legend-dot" style={{ background: gesamtKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" }} />
               Kursgewinn

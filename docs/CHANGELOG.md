@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Depot: Rendite)
+
+### Changed
+- Depot: Die Karte „Investition vs. Kursgewinn“ heißt jetzt „Rendite“, „Eingesetztes Kapital“ heißt „Kapitaleinsatz“.
+- Die Rendite-Karte mit dem Balken geht über die volle Breite; „Positionen“ steht darunter, ebenfalls in voller Breite (vorher nebeneinander ab 1.280 px).
+
 ## 2026-12-06 (X-Achse gleichmäßig beschriftet)
 
 ### Changed
