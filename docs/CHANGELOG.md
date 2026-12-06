@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Einheitliche Karten)
+
+### Changed
+- Die Kästen für Konten und Depot-Positionen (`.account-card`) sehen auf allen Seiten genauso aus wie die übrigen Karten: gleicher Hintergrund, gleiche Rundung, gleicher Schatten und gleicher Innenabstand.
+
 ## 2026-12-05 (Hintergrund bis ganz oben)
 
 ### Fixed

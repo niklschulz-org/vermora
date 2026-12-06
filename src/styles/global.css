@@ -428,10 +428,13 @@ html, body {
   margin: var(--abstand-6) 0 var(--abstand-8);
 }
 .account-card {
+  /* Gleiches Aussehen wie .panel-card und .karte, damit alle Karten einheitlich wirken. */
+  background: var(--paper);
   border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-l);
-  padding: var(--abstand-4) var(--abstand-4) var(--abstand-4);
-  background: #fff;
+  border-radius: var(--rundung-xl);
+  box-shadow: var(--schatten-karte);
+  padding: var(--abstand-5) var(--abstand-6);
+  min-width: 0;
 }
 .account-head {
   display: flex;
@@ -1293,7 +1296,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 /* Breiten-Grenze iPhone: unter 768 px (siehe Tokens oben). */
 @media (max-width: 767px) {
   .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
-    .karte { padding: var(--abstand-4); }
+    .karte, .account-card { padding: var(--abstand-4); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }
