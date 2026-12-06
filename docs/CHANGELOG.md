@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Kennzahlen rücken zusammen)
+
+### Changed
+- Stehen mehrere Kennzahlen in einer Karte nebeneinander (Kapitalbindung, Rendite), haben sie jetzt einen festen, kleineren Abstand (40 px) statt sich gleichmäßig über die ganze Kartenbreite zu verteilen.
+
 ## 2026-12-06 (Depot: Rendite)
 
 ### Changed

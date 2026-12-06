@@ -324,10 +324,11 @@ html, body {
 .seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 /* Depot: „Rendite“ und „Positionen“ stehen untereinander, jeweils über die volle Breite. */
 .depot-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }
+/* Kennzahlen rücken nach ihrer Breite zusammen, statt sich über die ganze Karte zu verteilen. */
 .kennzahl-reihe {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--abstand-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-3) var(--abstand-10);
   margin-bottom: var(--abstand-4);
 }
 /* Kennzahlen stehen ohne eigenen Rahmen direkt in der Karte. */
