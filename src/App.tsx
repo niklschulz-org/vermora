@@ -13,7 +13,7 @@ import UpdateHinweis from "./components/UpdateHinweis.tsx";
 import Sidebar from "./components/Sidebar.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
-import { sichereDauerhaftenSpeicher, istInstalliert, type SpeicherStatus } from "./daten/speicher.ts";
+import { sichereDauerhaftenSpeicher } from "./daten/speicher.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
 import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
@@ -42,13 +42,14 @@ export default function App() {
   // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
   const [backupHinweis, setBackupHinweis] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung; warnung: ImportWarnung | null } | null>(null);
-  // Dauerhafter Speicher (Plan 6.3): beim Start erbeten, Anzeige in den Einstellungen.
-  const [speicher, setSpeicher] = useState<SpeicherStatus>("unbekannt");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Seite folgt der Adresse, falls diese von außen geändert wird (z. B. Lesezeichen, Zurück).
   useEffect(() => {
-    const beiAdresse = () => setSeite(seiteAusAdresse(window.location.hash));
+    const beiAdresse = () => {
+      setSeite(seiteAusAdresse(window.location.hash));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", beiAdresse);
     return () => window.removeEventListener("hashchange", beiAdresse);
   }, []);
@@ -57,7 +58,8 @@ export default function App() {
 
   useEffect(() => {
     refresh();
-    sichereDauerhaftenSpeicher("storage" in navigator ? navigator.storage : undefined).then(setSpeicher);
+    // Dauerhafter Speicher (Plan 6.3): beim Start erbeten; das Ergebnis wird nicht angezeigt.
+    void sichereDauerhaftenSpeicher("storage" in navigator ? navigator.storage : undefined);
   }, []);
 
   if (loadError) {
@@ -89,6 +91,8 @@ export default function App() {
   };
   const waehleSeite = (neu: Seite) => {
     setSeite(neu);
+    // Eine neu geöffnete Seite beginnt immer ganz oben, nicht an der Scroll-Position der vorigen.
+    window.scrollTo(0, 0);
     const { pathname, search } = window.location;
     window.history.replaceState(null, "", `${pathname}${search}${adresseFuerSeite(neu)}`);
   };
@@ -234,14 +238,7 @@ export default function App() {
             konten={konten}
             positionen={positionen}
             depotLink={depotLink}
-            appInfo={{
-              version: __APP_VERSION__,
-              speicher,
-              installiert: istInstalliert(
-                window.matchMedia("(display-mode: standalone)").matches,
-                "standalone" in navigator ? navigator.standalone : undefined,
-              ),
-            }}
+            appInfo={{ version: __APP_VERSION__ }}
             onChanged={refresh}
           />
         )}

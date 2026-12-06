@@ -2,6 +2,21 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Neue Seite beginnt oben)
+
+### Fixed
+- Ein Klick auf einen Sidebar-Eintrag öffnet die Seite jetzt immer ganz oben, statt an der Scroll-Position der vorherigen Seite (`waehleSeite` in `src/App.tsx`). Das gilt auch bei Wechsel über die Adresse (Zurück, Lesezeichen).
+
+## 2026-12-06 (Neu-Zeile statt Eingabefelder)
+
+### Changed
+- Einstellungen, Konten und Depot: Die Eingabefelder zum Hinzufügen (Symbol, Name, „Hinzufügen“) sind entfernt. Stattdessen steht unter den Einträgen eine Zeile „Neu“. Ein Klick legt sofort einen neuen Eintrag („Neues Konto“ bzw. „Neue Position“) an, klappt ihn auf und markiert den Namen, damit man gleich tippen kann; Symbol, Farbe, Link und Zielanteil trägt man in derselben Zeile ein.
+
+## 2026-12-06 (Karte „App“ nur mit Version)
+
+### Changed
+- Einstellungen: Die Karte „App“ zeigt nur noch die Version. „Geöffnet als“, die Speicher-Auskunft und der Backup-Hinweis sind entfernt. Der dauerhafte Speicher wird beim Start weiterhin angefordert, nur nicht mehr angezeigt.
+
 ## 2026-12-06 (Einstellungen als eigene Seite)
 
 ### Changed
