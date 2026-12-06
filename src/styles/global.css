@@ -1010,34 +1010,14 @@ table.ledger td.actions-cell { white-space: nowrap; }
   outline-offset: 2px;
 }
 
-/* --- Verwaltung: Unter-Tabs (Konten / Depot) + spaltenausgerichtete Zeilen --- */
+/* --- Einstellungen: spaltenausgerichtete Zeilen für Konten und Positionen --- */
 .vw-panel { margin-bottom: var(--abstand-1); }
-.vw-subtabs {
-  display: flex;
-  gap: var(--abstand-15);
-  margin-bottom: var(--abstand-5);
-}
-.vw-subtab {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  padding: var(--abstand-25) var(--abstand-5);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-m);
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-2);
-}
-.vw-subtab:hover:not(.active) { background: var(--btn-ghost-hover-bg); }
-.vw-subtab.active {
-  background: var(--btn-secondary-bg);
-  color: var(--btn-secondary-text);
-  border-color: var(--btn-secondary-border);
-  font-weight: 600;
+/* Einstellungen: Konten und Depot nebeneinander, sobald jede Karte mindestens 460 px Platz hat. */
+.einstellungen-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: var(--abstand-3);
+  align-items: start;
 }
 
 .verwaltung-list { display: flex; flex-direction: column; gap: 0; margin-bottom: var(--abstand-25); border: 1px solid var(--paper-line); border-radius: var(--rundung-l); overflow: hidden; }

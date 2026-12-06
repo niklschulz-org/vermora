@@ -6,7 +6,7 @@ import KontenTab from "./components/KontenTab.tsx";
 import DepotTab from "./components/DepotTab.tsx";
 import BestandMaske from "./components/BestandMaske.tsx";
 import InvestitionMaske from "./components/InvestitionMaske.tsx";
-import VerwaltungModal from "./components/VerwaltungModal.tsx";
+import EinstellungenTab from "./components/EinstellungenTab.tsx";
 import RebalancingModal from "./components/RebalancingModal.tsx";
 import ImportVorschau from "./components/ImportVorschau.tsx";
 import UpdateHinweis from "./components/UpdateHinweis.tsx";
@@ -37,7 +37,6 @@ export default function App() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [entryModal, setEntryModal] = useState<EintragsMaske>({ open: false, art: null, monat: null });
-  const [verwaltungOpen, setVerwaltungOpen] = useState(false);
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
   // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
   // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
@@ -166,7 +165,6 @@ export default function App() {
         onNeuerBestand={openCreateBestand}
         onNeueInvestition={openCreateInvestition}
         onRebalancing={() => setRebalancingOpen(true)}
-        onEinstellungen={() => setVerwaltungOpen(true)}
         onExport={sichern}
         onImport={() => fileInputRef.current?.click()}
       />
@@ -181,13 +179,15 @@ export default function App() {
       <main className="app-inhalt">
         <header className="seiten-kopf">
           <h1>{SEITEN_TITEL[seite]}</h1>
-          <div className="seiten-stand">
-            Stand {standDatum}
-            {zeitpunkt && <span className="zeitpunkt">Zuletzt geändert {zeitpunkt}</span>}
-          </div>
+          {seite !== "einstellungen" && (
+            <div className="seiten-stand">
+              Stand {standDatum}
+              {zeitpunkt && <span className="zeitpunkt">Zuletzt geändert {zeitpunkt}</span>}
+            </div>
+          )}
         </header>
 
-        <UpdateHinweis eingabeOffen={entryModal.open || verwaltungOpen || rebalancingOpen || pendingImport !== null} />
+        <UpdateHinweis eingabeOffen={entryModal.open || rebalancingOpen || pendingImport !== null} />
 
         {backupHinweis && (
           <div className="backup-hinweis" role="status">
@@ -229,6 +229,22 @@ export default function App() {
             onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
           />
         )}
+        {seite === "einstellungen" && (
+          <EinstellungenTab
+            konten={konten}
+            positionen={positionen}
+            depotLink={depotLink}
+            appInfo={{
+              version: __APP_VERSION__,
+              speicher,
+              installiert: istInstalliert(
+                window.matchMedia("(display-mode: standalone)").matches,
+                "standalone" in navigator ? navigator.standalone : undefined,
+              ),
+            }}
+            onChanged={refresh}
+          />
+        )}
       </main>
 
       {entryModal.open && entryModal.art === "bestand" && (
@@ -248,23 +264,6 @@ export default function App() {
           lockedMonat={entryModal.monat}
           onClose={closeEntryModal}
           onSaved={handleEntrySaved}
-        />
-      )}
-      {verwaltungOpen && (
-        <VerwaltungModal
-          konten={konten}
-          positionen={positionen}
-          depotLink={depotLink}
-          appInfo={{
-            version: __APP_VERSION__,
-            speicher,
-            installiert: istInstalliert(
-              window.matchMedia("(display-mode: standalone)").matches,
-              "standalone" in navigator ? navigator.standalone : undefined,
-            ),
-          }}
-          onClose={() => setVerwaltungOpen(false)}
-          onChanged={refresh}
         />
       )}
       {rebalancingOpen && (

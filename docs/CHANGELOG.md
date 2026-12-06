@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Einstellungen als eigene Seite)
+
+### Changed
+- „Einstellungen“ ist keine Dialog-Box mehr, sondern eine eigene Seite (Adresse `#einstellungen`) mit den Karten „Konten“, „Depot“ und „App“. Konten und Depot stehen nebeneinander, sobald der Platz reicht. Alle bisherigen Funktionen bleiben: Umbenennen, Symbol, Farbe, Link, Zielanteil, Aktiv/Inaktiv, Löschen mit Rückfrage, Sortieren per Ziehen, Hinzufügen, Depot-Link, App-Angaben. Die Änderungen gelten sofort, einen „Fertig“-Knopf gibt es nicht mehr.
+- Der Menüpunkt steht in der Sidebar ganz unten, unter „Importieren“. `VerwaltungModal.tsx` heißt jetzt `EinstellungenTab.tsx`; die Unter-Tabs entfallen.
+- Der Update-Hinweis erscheint auf der Einstellungen-Seite wie auf den anderen Seiten (es ist kein Dialog mehr offen).
+
 ## 2026-12-06 (Große Symbol-Auswahl)
 
 ### Changed

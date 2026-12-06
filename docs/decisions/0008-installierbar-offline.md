@@ -11,7 +11,7 @@ Vermora soll auf iPhone und Mac wie eine App laufen: Symbol auf dem Home-Bildsch
 - Manifest und Service Worker erzeugt `vite-plugin-pwa` (Workbox) beim Bauen (`vite.config.js`). Die Dateiliste läuft damit automatisch mit. `npm run dev` bleibt ohne Service Worker.
 - Vorgehalten werden alle Dateien der App (Programm, Gestaltung, Schrift samt Lizenz, Symbole, Manifest); alte Stände werden aufgeräumt.
 - Updates nur auf Nachfrage (`registerType: "prompt"`): Eine neue Version wird im Hintergrund geladen und mit „Neu laden“ angeboten (`src/components/UpdateHinweis.tsx`). Solange ein Dialog offen ist, bleibt der Hinweis verborgen. Beim Zurückholen der App wird nach einer neuen Version gefragt.
-- Die App bittet beim Start um dauerhaften Speicher (`src/daten/speicher.ts`) und zeigt in den Einstellungen unter „App“ Version, Fensterart und Speicherstatus.
+- Die App bittet beim Start um dauerhaften Speicher (`src/daten/speicher.ts`) und zeigt auf der Einstellungen-Seite in der Karte „App“ Version, Fensterart und Speicherstatus.
 - Kein eingebettetes Registrierungsskript: Die Registrierung steckt im Programmcode, die Schutzregel ([ADR 0007](0007-schutzregel-csp.md)) bleibt unverändert.
 
 ## Konsequenzen

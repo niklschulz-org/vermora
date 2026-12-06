@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import {
-  Wallet, TrendingUp, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
-  ChevronDown, ChevronUp, GripVertical, Smartphone,
+  Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
+  ChevronDown, ChevronUp, GripVertical,
 } from "lucide-react";
 import {
   createKonto, updateKonto, deleteKonto,
@@ -15,7 +15,6 @@ import { fehlertext } from "../lib/eingabeHelpers.ts";
 import type { LucideIcon } from "lucide-react";
 import type { Konto, Position } from "../lib/typen.ts";
 import type { SpeicherStatus } from "../daten/speicher.ts";
-import Dialog from "./Dialog.tsx";
 import IconAuswahl from "./IconAuswahl.tsx";
 
 interface LinkFeldProps {
@@ -273,12 +272,12 @@ interface Props {
   positionen: Position[];
   depotLink: string;
   appInfo: AppInfo;
-  onClose: () => void;
   onChanged: () => void;
 }
 
-export default function VerwaltungModal({ konten, positionen, depotLink, appInfo, onClose, onChanged }: Props) {
-  const [subTab, setSubTab] = useState<"konten" | "depot" | "app">("konten");
+// Seite „Einstellungen“: Konten, Depot-Positionen und App-Angaben als eigene Karten. Konten und Depot
+// stehen nebeneinander, sobald der Platz reicht; „App“ darunter.
+export default function EinstellungenTab({ konten, positionen, depotLink, appInfo, onChanged }: Props) {
   const [neuerKonto, setNeuerKonto] = useState("");
   const [neuerKontoIcon, setNeuerKontoIcon] = useState<string>(DEFAULT_KONTO_ICON);
   const [neuePosition, setNeuePosition] = useState("");
@@ -477,25 +476,10 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
   };
 
   return (
-    <Dialog titel="Einstellungen" onClose={onClose} breit schliessenBeiKlickDaneben aktionen={<>
-        <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
-        </>}>
-
-        <div className="vw-subtabs">
-          <button type="button" className={`vw-subtab${subTab === "konten" ? " active" : ""}`} onClick={() => setSubTab("konten")}>
-            <Wallet size={13} /> Konten
-          </button>
-          <button type="button" className={`vw-subtab${subTab === "depot" ? " active" : ""}`} onClick={() => setSubTab("depot")}>
-            <TrendingUp size={13} /> Depot
-          </button>
-          <button type="button" className={`vw-subtab${subTab === "app" ? " active" : ""}`} onClick={() => setSubTab("app")}>
-            <Smartphone size={13} /> App
-          </button>
-        </div>
-
-        {subTab === "app" && <AppBereich info={appInfo} />}
-
-        {subTab === "konten" && (
+    <div className="seiten-raster">
+      <div className="einstellungen-raster">
+        <section className="panel-card karte">
+          <h2 className="karten-titel">Konten</h2>
           <div className="vw-panel">
             <div className="verwaltung-list">
               {konten.map((k) => (
@@ -555,9 +539,10 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
               <button type="button" onClick={addKonto}>Hinzufügen</button>
             </div>
           </div>
-        )}
+        </section>
 
-        {subTab === "depot" && (
+        <section className="panel-card karte">
+          <h2 className="karten-titel">Depot</h2>
           <div className="vw-panel">
             <LinkFeld value={depotLink} placeholder="Link zum Online-Banking (Depot)" onSave={changeDepotLink} indent={false} />
 
@@ -619,10 +604,15 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
               <button type="button" onClick={addPosition}>Hinzufügen</button>
             </div>
           </div>
-        )}
+        </section>
+      </div>
 
-        {error && <div className="form-error">{error}</div>}
+      <section className="panel-card karte">
+        <h2 className="karten-titel">App</h2>
+        <AppBereich info={appInfo} />
+      </section>
 
-    </Dialog>
+      {error && <div className="form-error">{error}</div>}
+    </div>
   );
 }

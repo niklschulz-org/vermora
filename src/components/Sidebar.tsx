@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, LayoutDashboard, Wallet, TrendingUp, Scale, Settings, Download, Upload, type LucideIcon } from "lucide-react";
-import { SEITEN, SEITEN_TITEL, type Seite } from "../lib/seiten.ts";
+import { HAUPTSEITEN, SEITEN_TITEL, type Seite } from "../lib/seiten.ts";
 
 // Sidebar links mit dem Hauptmenü (Plan 7.2, ADR 0009). Im schmalen Mac-Fenster zeigt sie nur die
 // Symbole; der Name erscheint dann beim Darüberfahren oder beim Ansteuern mit der Tastatur
@@ -11,6 +11,7 @@ const SEITEN_SYMBOL: Record<Seite, LucideIcon> = {
   uebersicht: LayoutDashboard,
   konten: Wallet,
   depot: TrendingUp,
+  einstellungen: Settings,
 };
 
 interface Props {
@@ -19,7 +20,6 @@ interface Props {
   onNeuerBestand: () => void;
   onNeueInvestition: () => void;
   onRebalancing: () => void;
-  onEinstellungen: () => void;
   onExport: () => void;
   onImport: () => void;
 }
@@ -105,7 +105,7 @@ export default function Sidebar(props: Props) {
       </div>
 
       <div className="sidebar-gruppe">
-        {SEITEN.map((s) => (
+        {HAUPTSEITEN.map((s) => (
           <SidebarEintrag key={s} label={SEITEN_TITEL[s]} Symbol={SEITEN_SYMBOL[s]} aktiv={s === seite} onClick={() => onSeite(s)} />
         ))}
       </div>
@@ -113,12 +113,17 @@ export default function Sidebar(props: Props) {
       <div className="sidebar-gruppe">
         <div className="sidebar-gruppe-titel"><span className="sidebar-text">Werkzeuge</span></div>
         <SidebarEintrag label="Rebalancing" Symbol={Scale} onClick={props.onRebalancing} />
-        <SidebarEintrag label="Einstellungen" Symbol={Settings} onClick={props.onEinstellungen} />
       </div>
 
       <div className="sidebar-gruppe sidebar-fuss">
         <SidebarEintrag label="Exportieren" Symbol={Download} onClick={props.onExport} />
         <SidebarEintrag label="Importieren" Symbol={Upload} onClick={props.onImport} />
+        <SidebarEintrag
+          label={SEITEN_TITEL.einstellungen}
+          Symbol={SEITEN_SYMBOL.einstellungen}
+          aktiv={seite === "einstellungen"}
+          onClick={() => onSeite("einstellungen")}
+        />
       </div>
     </nav>
   );

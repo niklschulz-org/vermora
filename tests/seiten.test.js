@@ -8,12 +8,13 @@ test('Seite wird aus der Adresse gelesen', () => {
   assert.equal(seiteAusAdresse('#depot'), 'depot');
   assert.equal(seiteAusAdresse('#/depot'), 'depot');
   assert.equal(seiteAusAdresse('#DEPOT'), 'depot');
+  assert.equal(seiteAusAdresse('#einstellungen'), 'einstellungen');
 });
 
 test('Ohne oder mit unbekannter Seite: Übersicht', () => {
   assert.equal(seiteAusAdresse(''), 'uebersicht');
   assert.equal(seiteAusAdresse('#'), 'uebersicht');
-  assert.equal(seiteAusAdresse('#einstellungen'), 'uebersicht');
+  assert.equal(seiteAusAdresse('#gibt-es-nicht'), 'uebersicht');
   assert.equal(seiteAusAdresse('#%E0'), 'uebersicht');
 });
 
