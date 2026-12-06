@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid,
@@ -53,6 +53,26 @@ function AchsenTick({ x, y = 0, payload, sichtbareTicks }: AchsenTickProps) {
   );
 }
 
+// Breite eines Elements in Pixel, nachgeführt bei Größenänderung des Fensters. Daraus ergibt sich,
+// wie viele Monatsbeschriftungen unter der X-Achse Platz haben, ohne sich zu überlagern.
+function useBreite(): [(el: HTMLElement | null) => void, number] {
+  const [breite, setBreite] = useState(0);
+  const [beobachter] = useState(() => new ResizeObserver((eintraege) => {
+    for (const e of eintraege) setBreite(e.contentRect.width);
+  }));
+  const ref = useCallback((el: HTMLElement | null) => {
+    beobachter.disconnect();
+    if (el) beobachter.observe(el);
+  }, [beobachter]);
+  return [ref, breite];
+}
+
+// Platz je Beschriftung („Feb 26“ bei 12 px ≈ 45 px) samt Abstand; 34 px belegt die Y-Achse.
+const BESCHRIFTUNG_PLATZ = 80;
+const Y_ACHSE_BREITE = 34;
+const maxBeschriftungen = (breite: number) =>
+  Math.max(2, Math.floor((breite - Y_ACHSE_BREITE) / BESCHRIFTUNG_PLATZ));
+
 // Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 
 // Zeitraum-Schalter 1J / YTD / MAX; jedes Diagramm hat seinen eigenen (Entscheidung 04.12.2026).
@@ -72,6 +92,8 @@ function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: st
 export default function UebersichtTab({ entries, konten }: { entries: Eintrag[]; konten: Konto[] }) {
   const [zeitraumEntwicklung, setZeitraumEntwicklung] = useState("MAX");
   const [zeitraumAufteilung, setZeitraumAufteilung] = useState("MAX");
+  const [refEntwicklung, breiteEntwicklung] = useBreite();
+  const [refAufteilung, breiteAufteilung] = useBreite();
 
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
@@ -104,8 +126,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
   const datenAufteilung = zeitraumDaten(fullData, zeitraumAufteilung, last);
   // Nur die Beschriftung der X-Achse wird reduziert (per tickFormatter) — die Datenpunkte selbst
   // bleiben alle erhalten, damit die Linien nicht verfälscht werden.
-  const ticksEntwicklung = new Set(berechneAchsenTicks(datenEntwicklung.map((d) => d.monat)));
-  const ticksAufteilung = new Set(berechneAchsenTicks(datenAufteilung.map((d) => d.monat)));
+  const ticksEntwicklung = new Set(berechneAchsenTicks(datenEntwicklung.map((d) => d.monat), maxBeschriftungen(breiteEntwicklung)));
+  const ticksAufteilung = new Set(berechneAchsenTicks(datenAufteilung.map((d) => d.monat), maxBeschriftungen(breiteAufteilung)));
 
   const accounts = [
     { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
@@ -149,7 +171,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <h2 className="karten-titel">Entwicklung</h2>
         <ZeitraumSchalter name="Entwicklung" wert={zeitraumEntwicklung} onWahl={setZeitraumEntwicklung} />
       </div>
-      <div className="diagramm-flaeche diagramm-flaeche-hoch"><div className="diagramm-innen">
+      <div className="diagramm-flaeche diagramm-flaeche-hoch"><div className="diagramm-innen" ref={refEntwicklung}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={datenEntwicklung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
@@ -201,7 +223,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <div className="liquiditaet-label">Investitionsquote</div>
         </div>
       </div>
-      <div className="diagramm-flaeche"><div className="diagramm-innen">
+      <div className="diagramm-flaeche"><div className="diagramm-innen" ref={refAufteilung}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={datenAufteilung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>

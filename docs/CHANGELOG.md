@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (X-Achsen-Beschriftung passt sich der Breite an)
+
+### Fixed
+- Übersicht: Die Monatsbeschriftungen unter den X-Achsen überlagern sich beim Verkleinern des Fensters nicht mehr. Wie viele Beschriftungen erscheinen, richtet sich nach der gemessenen Breite des jeweiligen Diagramms (rund 80 px je Beschriftung); die Datenpunkte bleiben unverändert.
+
 ## 2026-12-06 (Diagramme auf einer Höhe)
 
 ### Changed
