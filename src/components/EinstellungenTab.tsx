@@ -234,7 +234,8 @@ const NAME_NEUE_POSITION = "Neue Position";
 function NeuZeile({ label, beschriftung, onClick }: { label: string; beschriftung: string; onClick: () => void }) {
   return (
     <button type="button" className="verwaltung-neu" aria-label={beschriftung} onClick={onClick}>
-      <Plus size={14} aria-hidden="true" /> {label}
+      <Plus size={14} aria-hidden="true" />
+      <span className="verwaltung-neu-text">{label}</span>
     </button>
   );
 }
@@ -503,11 +504,6 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
               ))}
               <NeuZeile label="Neu" beschriftung="Neues Konto anlegen" onClick={addKonto} />
             </div>
-            {konten.length > 1 && (
-              <div className="drag-hint">
-                <GripVertical size={12} /> Ziehe Einträge am Griff, um die Reihenfolge zu ändern.
-              </div>
-            )}
           </div>
         </section>
 
@@ -553,11 +549,6 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
               ))}
               <NeuZeile label="Neu" beschriftung="Neue Position anlegen" onClick={addPosition} />
             </div>
-            {positionen.length > 1 && (
-              <div className="drag-hint">
-                <GripVertical size={12} /> Ziehe Einträge am Griff, um die Reihenfolge zu ändern.
-              </div>
-            )}
           </div>
         </section>
       </div>

@@ -7,6 +7,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Fixed
 - Ein Klick auf einen Sidebar-Eintrag öffnet die Seite jetzt immer ganz oben, statt an der Scroll-Position der vorherigen Seite (`waehleSeite` in `src/App.tsx`). Das gilt auch bei Wechsel über die Adresse (Zurück, Lesezeichen).
 
+## 2026-12-06 (Neu-Zeile bündig)
+
+### Changed
+- Einstellungen: In der Zeile „Neu“ steht das Plus genau unter den Griffen der Einträge und der Text „Neu“ genau unter ihren Symbolen (gleiche Spalten wie die Eintragszeilen).
+
+## 2026-12-06 (Sortier-Hinweis entfernt)
+
+### Removed
+- Einstellungen: Der Hinweis „Ziehe Einträge am Griff, um die Reihenfolge zu ändern.“ unter Konten und Depot ist entfernt. Das Sortieren per Ziehen am Griff funktioniert unverändert.
+
 ## 2026-12-06 (Neu-Zeile statt Eingabefelder)
 
 ### Changed

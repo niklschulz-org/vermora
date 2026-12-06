@@ -1108,15 +1108,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   margin-top: 0;
 }
 
-.drag-hint {
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-15);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  color: var(--ink-muted);
-  margin-bottom: var(--abstand-25);
-}
 
 .verwaltung-detail-row {
   display: flex;
@@ -1302,11 +1293,16 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .icon-auswahl-leer { padding: var(--abstand-3); font-size: var(--schrift-text); color: var(--ink-soft); }
 /* „Neu“-Zeile am Ende einer Liste: sieht aus wie eine Zeile, legt aber einen neuen Eintrag an. */
 .verwaltung-neu {
-  display: flex;
+  /* Gleiche Spalten und Abstände wie .verwaltung-row-collapsed: das Plus steht unter dem Griff, der
+     Text unter den Symbolen der Einträge. */
+  display: grid;
+  grid-template-columns: 18px 1fr;
   align-items: center;
-  gap: var(--abstand-2);
+  justify-items: center;
+  gap: var(--abstand-25);
   width: 100%;
-  padding: var(--abstand-25) var(--abstand-3);
+  box-sizing: border-box;
+  padding: var(--abstand-3) var(--abstand-4);
   border: 0;
   background: transparent;
   font-family: 'IBM Plex Sans', sans-serif;
@@ -1317,6 +1313,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   text-align: left;
 }
 .verwaltung-neu:hover { background: var(--btn-secondary-bg); }
+.verwaltung-neu-text { justify-self: start; margin-left: var(--abstand-1); }
 
 .loading-screen, .error-screen {
   padding: var(--abstand-10);
@@ -1331,6 +1328,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }
+  .verwaltung-neu { grid-template-columns: 16px 1fr; }
   .verwaltung-row-collapsed .status-badge { display: none; }
   .verwaltung-expand-row { flex-wrap: wrap; }
   .icon-auswahl-knopf { width: auto; flex: 1; min-width: 130px; }
