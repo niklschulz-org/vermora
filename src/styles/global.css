@@ -768,17 +768,11 @@ table.ledger td.actions-cell { white-space: nowrap; }
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--abstand-2) var(--abstand-4);
-  margin: var(--abstand-1) 0 var(--abstand-3);
+  margin: var(--abstand-1) 0 0;
   font-size: var(--schrift-text);
 }
 .app-info dt { color: var(--ink-soft); }
 .app-info dd { margin: 0; color: var(--ink); }
-.app-info-hinweis {
-  margin: 0;
-  font-size: var(--schrift-text);
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
 
 .save-error {
   margin-top: var(--abstand-4);
@@ -1306,35 +1300,23 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .icon-auswahl-symbol:hover { background: var(--btn-secondary-bg); color: var(--ink); }
 .icon-auswahl-symbol.active { background: var(--btn-secondary-bg); border-color: var(--blau); color: var(--blau); }
 .icon-auswahl-leer { padding: var(--abstand-3); font-size: var(--schrift-text); color: var(--ink-soft); }
-.verwaltung-add {
+/* „Neu“-Zeile am Ende einer Liste: sieht aus wie eine Zeile, legt aber einen neuen Eintrag an. */
+.verwaltung-neu {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--abstand-15);
-  margin-top: var(--abstand-25);
-}
-.verwaltung-add input {
-  flex: 1;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-s);
-  background: #fff;
-  padding: var(--abstand-15) var(--abstand-2);
-  min-width: 0;
-}
-.verwaltung-add > button {
+  align-items: center;
+  gap: var(--abstand-2);
+  width: 100%;
+  padding: var(--abstand-25) var(--abstand-3);
+  border: 0;
+  background: transparent;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
   font-weight: 500;
-  padding: var(--abstand-2) var(--abstand-4);
-  border: 1px solid var(--btn-secondary-border);
-  border-radius: var(--rundung-s);
-  background: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);
   cursor: pointer;
-  white-space: nowrap;
+  text-align: left;
 }
-.verwaltung-add > button:hover { background: var(--btn-secondary-hover); }
+.verwaltung-neu:hover { background: var(--btn-secondary-bg); }
 
 .loading-screen, .error-screen {
   padding: var(--abstand-10);

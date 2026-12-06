@@ -1,6 +1,6 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import {
-  Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
+  Plus, Link as LinkIcon, ExternalLink, Target, Trash2, AlertTriangle,
   ChevronDown, ChevronUp, GripVertical,
 } from "lucide-react";
 import {
@@ -8,13 +8,12 @@ import {
   createPosition, updatePosition, deletePosition,
   updateDepotLink,
 } from "../daten/api.ts";
-import { KONTO_ICON_OPTIONEN, getKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIcons.ts";
-import { POSITION_ICON_OPTIONEN, getPositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIcons.ts";
+import { KONTO_ICON_OPTIONEN, getKontoIcon } from "../lib/kontoIcons.ts";
+import { POSITION_ICON_OPTIONEN, getPositionIcon } from "../lib/positionIcons.ts";
 import { FARB_OPTIONEN } from "../lib/farben.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
 import type { LucideIcon } from "lucide-react";
 import type { Konto, Position } from "../lib/typen.ts";
-import type { SpeicherStatus } from "../daten/speicher.ts";
 import IconAuswahl from "./IconAuswahl.tsx";
 
 interface LinkFeldProps {
@@ -129,6 +128,8 @@ interface VerwaltungZeileProps {
   iconOptionen: readonly { key: string; label: string; suche: string }[];
   getIcon: (key: unknown) => LucideIcon;
   expanded: boolean;
+  /** Neu angelegt: Der Name ist vorausgewählt, damit man sofort lostippen kann. */
+  fokusName: boolean;
   onToggleExpand: () => void;
   onRename: (name: string) => void;
   onIconChange: (icon: string) => void;
@@ -144,7 +145,7 @@ interface VerwaltungZeileProps {
 }
 
 function VerwaltungZeile({
-  item, iconOptionen, getIcon, expanded, onToggleExpand,
+  item, iconOptionen, getIcon, expanded, fokusName, onToggleExpand,
   onRename, onIconChange, onFarbeChange, onToggleAktiv,
   confirmDelete, onDeleteClick, onDelete, onDeactivate, onCancelDelete,
   dragProps,
@@ -200,6 +201,8 @@ function VerwaltungZeile({
               type="text"
               className="verwaltung-name-input"
               defaultValue={item.name}
+              autoFocus={fokusName}
+              onFocus={fokusName ? (e) => e.target.select() : undefined}
               onBlur={(e) => onRename(e.target.value)}
             />
           </div>
@@ -224,45 +227,30 @@ function VerwaltungZeile({
   );
 }
 
-/** Angaben für den Bereich „App“ (Plan 6.2/6.3). */
-export interface AppInfo {
-  version: string;
-  speicher: SpeicherStatus;
-  installiert: boolean;
+const NAME_NEUES_KONTO = "Neues Konto";
+const NAME_NEUE_POSITION = "Neue Position";
+
+// Letzte Zeile jeder Liste: legt sofort einen neuen Eintrag an, der aufgeklappt zum Ausfüllen bereitsteht.
+function NeuZeile({ label, beschriftung, onClick }: { label: string; beschriftung: string; onClick: () => void }) {
+  return (
+    <button type="button" className="verwaltung-neu" aria-label={beschriftung} onClick={onClick}>
+      <Plus size={14} aria-hidden="true" /> {label}
+    </button>
+  );
 }
 
-const SPEICHER_TEXT: Record<SpeicherStatus, { titel: string; text: string }> = {
-  dauerhaft: {
-    titel: "Dauerhaft",
-    text: "Der Browser löscht die Daten nicht von sich aus.",
-  },
-  nichtDauerhaft: {
-    titel: "Nicht dauerhaft",
-    text: "Bei Platzmangel oder längerer Nichtnutzung darf der Browser die Daten löschen. Als installierte App wird der Speicher meist dauerhaft.",
-  },
-  unbekannt: {
-    titel: "Unbekannt",
-    text: "Dieser Browser gibt keine Auskunft darüber, ob die Daten dauerhaft gespeichert sind.",
-  },
-};
+/** Angaben für die Karte „App“. */
+export interface AppInfo {
+  version: string;
+}
 
 function AppBereich({ info }: { info: AppInfo }) {
-  const speicher = SPEICHER_TEXT[info.speicher];
   return (
     <div className="vw-panel app-info">
       <dl>
         <dt>Version</dt>
         <dd>{info.version}</dd>
-        <dt>Geöffnet als</dt>
-        <dd>{info.installiert ? "Installierte App" : "Seite im Browser"}</dd>
-        <dt>Speicher</dt>
-        <dd>
-          <strong>{speicher.titel}.</strong> {speicher.text}
-        </dd>
       </dl>
-      <p className="app-info-hinweis">
-        Deine Daten liegen nur auf diesem Gerät. Dauerhafter Speicher ersetzt kein Backup – sichere regelmäßig über „Exportieren“.
-      </p>
     </div>
   );
 }
@@ -278,10 +266,9 @@ interface Props {
 // Seite „Einstellungen“: Konten, Depot-Positionen und App-Angaben als eigene Karten. Konten und Depot
 // stehen nebeneinander, sobald der Platz reicht; „App“ darunter.
 export default function EinstellungenTab({ konten, positionen, depotLink, appInfo, onChanged }: Props) {
-  const [neuerKonto, setNeuerKonto] = useState("");
-  const [neuerKontoIcon, setNeuerKontoIcon] = useState<string>(DEFAULT_KONTO_ICON);
-  const [neuePosition, setNeuePosition] = useState("");
-  const [neuePositionIcon, setNeuePositionIcon] = useState<string>(DEFAULT_POSITION_ICON);
+  // Zuletzt neu angelegter Eintrag: wird aufgeklappt und bekommt den Eingabefokus.
+  const [neuesKontoId, setNeuesKontoId] = useState<string | null>(null);
+  const [neuePositionId, setNeuePositionId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [confirmDeleteKonto, setConfirmDeleteKonto] = useState<string | null>(null);
   const [confirmDeletePosition, setConfirmDeletePosition] = useState<string | null>(null);
@@ -353,11 +340,10 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
     }
   };
   const addKonto = async () => {
-    if (!neuerKonto.trim()) return;
     try {
-      await createKonto(neuerKonto.trim(), neuerKontoIcon);
-      setNeuerKonto("");
-      setNeuerKontoIcon(DEFAULT_KONTO_ICON);
+      const k = await createKonto(NAME_NEUES_KONTO);
+      setNeuesKontoId(k.id);
+      setExpandedKonto(k.id);
       onChanged();
     } catch (e) {
       setError(fehlertext(e));
@@ -449,11 +435,10 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
     }
   };
   const addPosition = async () => {
-    if (!neuePosition.trim()) return;
     try {
-      await createPosition(neuePosition.trim(), neuePositionIcon);
-      setNeuePosition("");
-      setNeuePositionIcon(DEFAULT_POSITION_ICON);
+      const p = await createPosition(NAME_NEUE_POSITION);
+      setNeuePositionId(p.id);
+      setExpandedPosition(p.id);
       onChanged();
     } catch (e) {
       setError(fehlertext(e));
@@ -489,6 +474,7 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
                   iconOptionen={KONTO_ICON_OPTIONEN}
                   getIcon={getKontoIcon}
                   expanded={expandedKonto === k.id}
+                  fokusName={neuesKontoId === k.id}
                   onToggleExpand={() => setExpandedKonto(expandedKonto === k.id ? null : k.id)}
                   onRename={(name) => renameKonto(k, name)}
                   onIconChange={(icon) => changeKontoIcon(k, icon)}
@@ -515,29 +501,13 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
                   }}
                 />
               ))}
+              <NeuZeile label="Neu" beschriftung="Neues Konto anlegen" onClick={addKonto} />
             </div>
             {konten.length > 1 && (
               <div className="drag-hint">
                 <GripVertical size={12} /> Ziehe Einträge am Griff, um die Reihenfolge zu ändern.
               </div>
             )}
-            <div className="verwaltung-add">
-              <IconAuswahl
-                value={neuerKontoIcon}
-                onChange={setNeuerKontoIcon}
-                optionen={KONTO_ICON_OPTIONEN}
-                getIcon={getKontoIcon}
-                beschriftung="Symbol für das neue Konto"
-                className="verwaltung-add-icon"
-              />
-              <input
-                type="text"
-                placeholder="Neues Konto, z. B. Trade Republic"
-                value={neuerKonto}
-                onChange={(e) => setNeuerKonto(e.target.value)}
-              />
-              <button type="button" onClick={addKonto}>Hinzufügen</button>
-            </div>
           </div>
         </section>
 
@@ -554,6 +524,7 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
                   iconOptionen={POSITION_ICON_OPTIONEN}
                   getIcon={getPositionIcon}
                   expanded={expandedPosition === p.id}
+                  fokusName={neuePositionId === p.id}
                   onToggleExpand={() => setExpandedPosition(expandedPosition === p.id ? null : p.id)}
                   onRename={(name) => renamePosition(p, name)}
                   onIconChange={(icon) => changePositionIcon(p, icon)}
@@ -580,29 +551,13 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
                   }}
                 />
               ))}
+              <NeuZeile label="Neu" beschriftung="Neue Position anlegen" onClick={addPosition} />
             </div>
             {positionen.length > 1 && (
               <div className="drag-hint">
                 <GripVertical size={12} /> Ziehe Einträge am Griff, um die Reihenfolge zu ändern.
               </div>
             )}
-            <div className="verwaltung-add">
-              <IconAuswahl
-                value={neuePositionIcon}
-                onChange={setNeuePositionIcon}
-                optionen={POSITION_ICON_OPTIONEN}
-                getIcon={getPositionIcon}
-                beschriftung="Symbol für die neue Position"
-                className="verwaltung-add-icon"
-              />
-              <input
-                type="text"
-                placeholder="Neue Position, z. B. Krypto"
-                value={neuePosition}
-                onChange={(e) => setNeuePosition(e.target.value)}
-              />
-              <button type="button" onClick={addPosition}>Hinzufügen</button>
-            </div>
           </div>
         </section>
       </div>
