@@ -41,6 +41,11 @@ test('Unbekannte Farben und Symbole fallen auf den Standard zurück', () => {
   assert.equal(normalizeKontoIcon(undefined), 'wallet');
   assert.equal(normalizePositionIcon('coins'), 'coins');
   assert.equal(normalizePositionIcon('gibt-es-nicht'), 'globe');
+  // Alle bisher vergebenen Schlüssel bleiben gültig (gemeinsame Auswahl für Konten und Positionen)
+  for (const k of ['wallet', 'piggy-bank', 'landmark', 'credit-card', 'banknote', 'building-2', 'coins', 'euro']) assert.equal(normalizeKontoIcon(k), k);
+  for (const k of ['globe', 'sparkles', 'trending-up', 'bar-chart', 'line-chart', 'coins', 'landmark', 'piggy-bank']) assert.equal(normalizePositionIcon(k), k);
+  assert.equal(normalizeKontoIcon('gem'), 'gem');
+  assert.equal(normalizePositionIcon('wallet'), 'wallet');
 });
 
 test('Euro-Beträge', () => {

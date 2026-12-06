@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Große Symbol-Auswahl)
+
+### Changed
+- Konten und Positionen nutzen dieselbe Auswahl von 101 Symbolen (Lucide) mit deutschen Namen, statt je 8. Die Auswahl in den Einstellungen ist ein Raster mit Suchfeld (`src/components/IconAuswahl.tsx`); gesucht wird auch nach Stichwörtern, z. B. „gold“ → Edelstein.
+- Alle bisher vergebenen Symbole bleiben gültig, bestehende Konten und Positionen ändern sich nicht. Schlüssel und Namen stehen in `src/lib/iconSchluessel.ts`, die Symbole in `src/lib/iconKatalog.ts`. Schlüssel dürfen nie umbenannt oder entfernt werden.
+
 ## 2026-12-06 (Kennzahlen rücken zusammen)
 
 ### Changed

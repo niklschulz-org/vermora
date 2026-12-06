@@ -1109,6 +1109,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 }
 .verwaltung-expand-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--abstand-2);
 }
 .verwaltung-name-input {
@@ -1254,19 +1255,80 @@ table.ledger td.actions-cell { white-space: nowrap; }
   flex: none;
   color: var(--ink-soft);
 }
-.icon-select {
+/* Symbol-Auswahl: Knopf mit aktuellem Symbol, darunter Suche und Raster. */
+/* Die Hülle verschwindet im Layout: Knopf und Feld sind direkte Teile der umgebenden Flex-Zeile, das Feld
+   bricht in eine eigene Zeile um und schiebt den Inhalt darunter nach unten (kein Abschneiden im Dialog). */
+.icon-auswahl { display: contents; }
+.icon-auswahl-knopf {
   flex: none;
   width: 176px;
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  width: 100%;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-eingabe);
   border: 1px solid var(--paper-line);
   border-radius: var(--rundung-s);
   background: #fff;
   color: var(--ink);
-  padding: var(--abstand-15) var(--abstand-15);
+  padding: var(--abstand-15) var(--abstand-2);
+  cursor: pointer;
 }
+.icon-auswahl-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-auswahl-feld {
+  flex: 0 0 100%;
+  order: 10;
+  box-sizing: border-box;
+  padding: var(--abstand-2);
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-m);
+}
+.icon-auswahl-suche {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  padding: 0 var(--abstand-2);
+  margin-bottom: var(--abstand-2);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-s);
+  color: var(--ink-soft);
+}
+.icon-auswahl-suche input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-eingabe);
+  padding: var(--abstand-15) 0;
+}
+.icon-auswahl-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: var(--abstand-1);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.icon-auswahl-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--rundung-s);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.icon-auswahl-symbol:hover { background: var(--btn-secondary-bg); color: var(--ink); }
+.icon-auswahl-symbol.active { background: var(--btn-secondary-bg); border-color: var(--blau); color: var(--blau); }
+.icon-auswahl-leer { padding: var(--abstand-3); font-size: var(--schrift-text); color: var(--ink-soft); }
 .verwaltung-add {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--abstand-15);
   margin-top: var(--abstand-25);
 }
@@ -1280,7 +1342,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   padding: var(--abstand-15) var(--abstand-2);
   min-width: 0;
 }
-.verwaltung-add button {
+.verwaltung-add > button {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
   font-weight: 500;
@@ -1292,7 +1354,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   cursor: pointer;
   white-space: nowrap;
 }
-.verwaltung-add button:hover { background: var(--btn-secondary-hover); }
+.verwaltung-add > button:hover { background: var(--btn-secondary-hover); }
 
 .loading-screen, .error-screen {
   padding: var(--abstand-10);
@@ -1309,6 +1371,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }
   .verwaltung-row-collapsed .status-badge { display: none; }
   .verwaltung-expand-row { flex-wrap: wrap; }
-  .icon-select { width: auto; flex: 1; min-width: 130px; }
+  .icon-auswahl-knopf { width: auto; flex: 1; min-width: 130px; }
   .verwaltung-detail-row, .farb-row { padding-left: 0; }
 }

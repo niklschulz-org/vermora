@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import type { Konto, Position } from "../lib/typen.ts";
 import type { SpeicherStatus } from "../daten/speicher.ts";
 import Dialog from "./Dialog.tsx";
+import IconAuswahl from "./IconAuswahl.tsx";
 
 interface LinkFeldProps {
   value: string | null | undefined;
@@ -126,7 +127,7 @@ interface ZiehenProps {
 
 interface VerwaltungZeileProps {
   item: VerwaltungEintrag;
-  iconOptionen: readonly { key: string; label: string }[];
+  iconOptionen: readonly { key: string; label: string; suche: string }[];
   getIcon: (key: unknown) => LucideIcon;
   expanded: boolean;
   onToggleExpand: () => void;
@@ -189,9 +190,13 @@ function VerwaltungZeile({
       {expanded && (
         <div className="verwaltung-expand" onClick={(e) => e.stopPropagation()}>
           <div className="verwaltung-expand-row">
-            <select className="icon-select" value={item.icon} onChange={(e) => onIconChange(e.target.value)}>
-              {iconOptionen.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-            </select>
+            <IconAuswahl
+              value={item.icon}
+              onChange={onIconChange}
+              optionen={iconOptionen}
+              getIcon={getIcon}
+              beschriftung={`Symbol für ${item.name}`}
+            />
             <input
               type="text"
               className="verwaltung-name-input"
@@ -533,10 +538,14 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
               </div>
             )}
             <div className="verwaltung-add">
-              <span className="icon-preview">{(() => { const Icon = getKontoIcon(neuerKontoIcon); return <Icon size={14} />; })()}</span>
-              <select className="icon-select verwaltung-add-icon" value={neuerKontoIcon} onChange={(e) => setNeuerKontoIcon(e.target.value)}>
-                {KONTO_ICON_OPTIONEN.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-              </select>
+              <IconAuswahl
+                value={neuerKontoIcon}
+                onChange={setNeuerKontoIcon}
+                optionen={KONTO_ICON_OPTIONEN}
+                getIcon={getKontoIcon}
+                beschriftung="Symbol für das neue Konto"
+                className="verwaltung-add-icon"
+              />
               <input
                 type="text"
                 placeholder="Neues Konto, z. B. Trade Republic"
@@ -593,10 +602,14 @@ export default function VerwaltungModal({ konten, positionen, depotLink, appInfo
               </div>
             )}
             <div className="verwaltung-add">
-              <span className="icon-preview">{(() => { const Icon = getPositionIcon(neuePositionIcon); return <Icon size={14} />; })()}</span>
-              <select className="icon-select verwaltung-add-icon" value={neuePositionIcon} onChange={(e) => setNeuePositionIcon(e.target.value)}>
-                {POSITION_ICON_OPTIONEN.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-              </select>
+              <IconAuswahl
+                value={neuePositionIcon}
+                onChange={setNeuePositionIcon}
+                optionen={POSITION_ICON_OPTIONEN}
+                getIcon={getPositionIcon}
+                beschriftung="Symbol für die neue Position"
+                className="verwaltung-add-icon"
+              />
               <input
                 type="text"
                 placeholder="Neue Position, z. B. Krypto"

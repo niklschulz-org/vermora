@@ -1,20 +1,9 @@
-export const KONTO_ICON_KEYS = [
-  "wallet",
-  "piggy-bank",
-  "landmark",
-  "credit-card",
-  "banknote",
-  "building-2",
-  "coins",
-  "euro",
-] as const;
+import { ICON_KEYS, normalizeIcon, type IconKey } from "./iconSchluessel.ts";
 
-export type KontoIconKey = (typeof KONTO_ICON_KEYS)[number];
+// Konten und Positionen nutzen dieselbe Auswahl (iconSchluessel.ts); nur das Standard-Symbol unterscheidet sich.
+export const KONTO_ICON_KEYS = ICON_KEYS;
+export type KontoIconKey = IconKey;
 
 export const DEFAULT_KONTO_ICON: KontoIconKey = "wallet";
 
-const istKontoIconKey = (icon: unknown): icon is KontoIconKey => KONTO_ICON_KEYS.some((key) => key === icon);
-
-export function normalizeKontoIcon(icon: unknown): KontoIconKey {
-  return istKontoIconKey(icon) ? icon : DEFAULT_KONTO_ICON;
-}
+export const normalizeKontoIcon = (icon: unknown): KontoIconKey => normalizeIcon(icon, DEFAULT_KONTO_ICON);

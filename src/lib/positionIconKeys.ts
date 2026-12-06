@@ -1,20 +1,9 @@
-export const POSITION_ICON_KEYS = [
-  "globe",
-  "sparkles",
-  "trending-up",
-  "bar-chart",
-  "line-chart",
-  "coins",
-  "landmark",
-  "piggy-bank",
-] as const;
+import { ICON_KEYS, normalizeIcon, type IconKey } from "./iconSchluessel.ts";
 
-export type PositionIconKey = (typeof POSITION_ICON_KEYS)[number];
+// Konten und Positionen nutzen dieselbe Auswahl (iconSchluessel.ts); nur das Standard-Symbol unterscheidet sich.
+export const POSITION_ICON_KEYS = ICON_KEYS;
+export type PositionIconKey = IconKey;
 
 export const DEFAULT_POSITION_ICON: PositionIconKey = "globe";
 
-const istPositionIconKey = (icon: unknown): icon is PositionIconKey => POSITION_ICON_KEYS.some((key) => key === icon);
-
-export function normalizePositionIcon(icon: unknown): PositionIconKey {
-  return istPositionIconKey(icon) ? icon : DEFAULT_POSITION_ICON;
-}
+export const normalizePositionIcon = (icon: unknown): PositionIconKey => normalizeIcon(icon, DEFAULT_POSITION_ICON);
