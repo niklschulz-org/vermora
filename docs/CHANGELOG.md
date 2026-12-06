@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-06 (Einstellungen: Liste und Details)
+
+### Changed
+- Einstellungen, Konten und Depot: Links steht die Liste der Einträge, rechts die Details des gewählten Eintrags (Name, Symbol, Farbe, Link bzw. Zielanteil, Schalter „Aktiv“, „löschen“). Im schmalen Fenster stehen beide untereinander. Änderungen werden sofort gespeichert. Inaktive Einträge stehen in einer einklappbaren Gruppe „Inaktiv (n)“. Beim Löschen fragt ein Dialog nach und bietet „Stattdessen deaktivieren“ an.
+- Symbol und Farbe wählt man in einem aufspringenden Menü über der Seite (Symbole mit Suche, Farben mit Namen). Technik: native Popover-API in `src/components/PopupAuswahl.tsx`, `IconAuswahl.tsx`, `FarbAuswahl.tsx`.
+- Die Reihenfolge ändert man am Griff per Maus, Touch oder Tastatur (Leertaste, Pfeiltasten) mit deutschen Ansagen für Screenreader. Neue Bibliothek: `@dnd-kit` (core, sortable, utilities). Gemeinsamer Baustein: `src/components/AssetBereich.tsx`.
+
 ## 2026-12-06 (Neue Seite beginnt oben)
 
 ### Fixed

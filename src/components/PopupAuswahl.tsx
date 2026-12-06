@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+
+// Überlagerndes Auswahlfeld (Popover) für Symbol und Farbe in den Einstellungen. Nutzt die native
+// Popover-API des Browsers: Das Feld liegt in der obersten Ebene (wird nie von Karten abgeschnitten),
+// Escape und Klick daneben schließen es, der Fokus kehrt zum Knopf zurück. Ein Knopf mit
+// `popovertarget` öffnet und schließt es auch per Tastatur und Vorleseprogramm.
+// Die Lage wird beim Öffnen aus dem Knopf berechnet: bevorzugt darunter, bei wenig Platz darüber.
+
+interface Props {
+  /** Beschriftung des Knopfs für Vorleseprogramme, z. B. „Symbol: Portemonnaie“. */
+  beschriftung: string;
+  /** Inhalt des Knopfs (aktueller Wert). */
+  knopf: ReactNode;
+  /** Inhalt des Felds; bekommt eine Funktion zum Schließen. Wird nur gezeichnet, solange das Feld offen ist. */
+  children: (schliessen: () => void) => ReactNode;
+  /** Gewünschte Breite des Felds in Pixel. */
+  breite?: number;
+  className?: string;
+}
+
+const RAND = 8;
+const ABSTAND = 6;
+const PLATZ_MIN = 280;
+
+export default function PopupAuswahl({ beschriftung, knopf, children, breite = 320, className = "" }: Props) {
+  const id = useId();
+  const knopfRef = useRef<HTMLButtonElement>(null);
+  const feldRef = useRef<HTMLDivElement>(null);
+  const [offen, setOffen] = useState(false);
+
+  const schliessen = useCallback(() => feldRef.current?.hidePopover(), []);
+
+  // Vor dem Öffnen die Lage setzen, damit das Feld nie an der falschen Stelle aufblitzt.
+  const positioniere = () => {
+    const k = knopfRef.current;
+    const f = feldRef.current;
+    if (!k || !f) return;
+    const r = k.getBoundingClientRect();
+    const b = Math.min(breite, window.innerWidth - 2 * RAND);
+    const unten = window.innerHeight - r.bottom - RAND - ABSTAND;
+    const oben = r.top - RAND - ABSTAND;
+    f.style.width = `${b}px`;
+    f.style.left = `${Math.max(RAND, Math.min(r.left, window.innerWidth - b - RAND))}px`;
+    if (unten < PLATZ_MIN && oben > unten) {
+      f.style.top = "auto";
+      f.style.bottom = `${window.innerHeight - r.top + ABSTAND}px`;
+      f.style.maxHeight = `${oben}px`;
+    } else {
+      f.style.top = `${r.bottom + ABSTAND}px`;
+      f.style.bottom = "auto";
+      f.style.maxHeight = `${unten}px`;
+    }
+  };
+
+  // Scrollen der Seite oder Größenänderung lösen das Feld vom Knopf – dann schließen.
+  useEffect(() => {
+    if (!offen) return;
+    const zu = (e: Event) => {
+      if (e.target instanceof Node && feldRef.current?.contains(e.target)) return;
+      feldRef.current?.hidePopover();
+    };
+    window.addEventListener("resize", zu);
+    window.addEventListener("scroll", zu, true);
+    return () => {
+      window.removeEventListener("resize", zu);
+      window.removeEventListener("scroll", zu, true);
+    };
+  }, [offen]);
+
+  return (
+    <>
+      <button
+        ref={knopfRef}
+        type="button"
+        className={`popup-knopf ${className}`}
+        aria-label={beschriftung}
+        aria-haspopup="dialog"
+        aria-expanded={offen}
+        popoverTarget={id}
+      >
+        {knopf}
+      </button>
+      <div
+        ref={feldRef}
+        id={id}
+        popover="auto"
+        className="popup-feld"
+        onBeforeToggle={(e) => { if (e.newState === "open") positioniere(); }}
+        onToggle={(e) => setOffen(e.newState === "open")}
+      >
+        {offen && children(schliessen)}
+      </div>
+    </>
+  );
+}

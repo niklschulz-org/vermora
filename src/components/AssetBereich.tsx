@@ -1,0 +1,343 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type Announcements, type DragEndEvent, type ScreenReaderInstructions } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ChevronRight, GripVertical, Plus } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { FARB_OPTIONEN } from "../lib/farben.ts";
+import { fehlertext } from "../lib/eingabeHelpers.ts";
+import Dialog from "./Dialog.tsx";
+import IconAuswahl from "./IconAuswahl.tsx";
+import FarbAuswahl from "./FarbAuswahl.tsx";
+
+// Liste und Detail für Konten bzw. Positionen (Einstellungen). Links die Einträge mit Griff zum
+// Sortieren (Maus, Finger und Tastatur über dnd-kit), rechts alles zum gewählten Eintrag. Die Zeile
+// „Neu“ legt sofort einen Eintrag an. Löschen steht nur im Detail und fragt nach. Auf schmalen
+// Karten stehen Liste und Detail untereinander (Container Query, src/styles/global.css).
+
+export interface AssetEintrag {
+  id: string;
+  name: string;
+  icon: string;
+  farbe: string;
+  aktiv: boolean;
+}
+
+/** Änderung an einem Eintrag; `link` gilt nur für Konten, `zielAnteil` (Text, leer = kein Ziel) nur für Positionen. */
+export interface Aenderung {
+  name?: string;
+  icon?: string;
+  farbe?: string;
+  aktiv?: boolean;
+  link?: string;
+  zielAnteil?: string;
+}
+
+interface Props<T extends AssetEintrag> {
+  titel: string;
+  /** Für Beschriftungen: „Konto“, „Position“. */
+  art: string;
+  items: T[];
+  iconOptionen: readonly { key: string; label: string; suche: string }[];
+  getIcon: (key: unknown) => LucideIcon;
+  /** Zweite Zeile in der Liste, z. B. „Ohne Link“. */
+  untertitel: (item: T) => string;
+  /** Weitere Felder im Detail (Link, Zielanteil). */
+  detailFelder: (item: T, speichere: (aenderung: Aenderung) => void) => ReactNode;
+  /** Felder über Liste und Detail, z. B. der Depot-Link. */
+  kopf?: ReactNode;
+  onNeu: () => Promise<string>;
+  onAendern: (item: T, aenderung: Aenderung) => Promise<void>;
+  onLoeschen: (item: T) => Promise<void>;
+  /** Alle IDs in der neuen Reihenfolge. */
+  onReihenfolge: (ids: string[]) => Promise<void>;
+}
+
+const ANWEISUNG: ScreenReaderInstructions = {
+  draggable: "Zum Verschieben die Leertaste drücken, mit den Pfeiltasten bewegen, mit der Leertaste ablegen, mit Escape abbrechen.",
+};
+
+const farbeCss = (farbe: string) => FARB_OPTIONEN.find((f) => f.key === farbe)?.css ?? FARB_OPTIONEN[0]?.css ?? "var(--blau)";
+
+function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: string; gross?: boolean }) {
+  const css = farbeCss(farbe);
+  return (
+    <span
+      className={`asset-avatar${gross ? " gross" : ""}`}
+      style={{ background: `color-mix(in srgb, ${css} 16%, transparent)`, color: css }}
+      aria-hidden="true"
+    >
+      <Symbol size={gross ? 22 : 16} />
+    </span>
+  );
+}
+
+interface ZeileProps {
+  item: AssetEintrag;
+  untertitel: string;
+  Symbol: LucideIcon;
+  gewaehlt: boolean;
+  onWaehlen: () => void;
+  sortierbar: boolean;
+}
+
+function Zeile({ item, untertitel, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+    disabled: !sortierbar,
+  });
+  // Nur senkrecht verschieben.
+  const stil = { transform: CSS.Transform.toString(transform ? { ...transform, x: 0 } : null), transition };
+  return (
+    <div
+      ref={setNodeRef}
+      style={stil}
+      className={`asset-zeile${gewaehlt ? " gewaehlt" : ""}${item.aktiv ? "" : " inaktiv"}${isDragging ? " zieht" : ""}`}
+    >
+      {sortierbar ? (
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          className="asset-griff"
+          aria-label={`${item.name} verschieben`}
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical size={16} aria-hidden="true" />
+        </button>
+      ) : (
+        <span className="asset-griff leer" aria-hidden="true" />
+      )}
+      <button type="button" className="asset-zeile-haupt" aria-current={gewaehlt ? "true" : undefined} onClick={onWaehlen}>
+        <Avatar Symbol={Symbol} farbe={item.farbe} />
+        <span className="asset-zeile-text">
+          <span className="asset-zeile-name">{item.name}</span>
+          <span className="asset-zeile-sub">{untertitel}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
+  const { titel, art, items, iconOptionen, getIcon, untertitel, detailFelder, kopf, onNeu, onAendern, onLoeschen, onReihenfolge } = props;
+  const [auswahlId, setAuswahlId] = useState<string | null>(null);
+  const [frischId, setFrischId] = useState<string | null>(null);
+  const [inaktivOffen, setInaktivOffen] = useState(false);
+  const [loeschenFrage, setLoeschenFrage] = useState(false);
+  const [fehler, setFehler] = useState("");
+  // Reihenfolge direkt nach dem Loslassen, bis die gespeicherten Daten nachgezogen sind.
+  const [lokaleReihenfolge, setLokaleReihenfolge] = useState<string[] | null>(null);
+  const detailId = useId();
+
+  useEffect(() => { setLokaleReihenfolge(null); }, [items]);
+
+  const sensoren = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const aktive = items.filter((i) => i.aktiv);
+  const aktiveSortiert = lokaleReihenfolge
+    ? [...aktive].sort((a, b) => lokaleReihenfolge.indexOf(a.id) - lokaleReihenfolge.indexOf(b.id))
+    : aktive;
+  const inaktive = items.filter((i) => !i.aktiv);
+  const gewaehlt = items.find((i) => i.id === auswahlId) ?? aktiveSortiert[0] ?? inaktive[0] ?? null;
+  const inaktivSichtbar = inaktivOffen || (gewaehlt !== null && !gewaehlt.aktiv);
+
+  const ausfuehren = async (aktion: () => Promise<void>) => {
+    setFehler("");
+    try {
+      await aktion();
+    } catch (e) {
+      setFehler(fehlertext(e));
+    }
+  };
+
+  const neu = () => ausfuehren(async () => {
+    const id = await onNeu();
+    setAuswahlId(id);
+    setFrischId(id);
+  });
+
+  // Ansagen für Vorleseprogramme beim Sortieren, mit Namen statt interner IDs.
+  const nameVon = (id: string | number) => items.find((i) => i.id === String(id))?.name ?? "Eintrag";
+  const ansagen: Announcements = {
+    onDragStart: ({ active }) => `${nameVon(active.id)} aufgenommen.`,
+    onDragOver: ({ active, over }) => (over ? `${nameVon(active.id)} liegt über ${nameVon(over.id)}.` : undefined),
+    onDragEnd: ({ active, over }) => (over ? `${nameVon(active.id)} abgelegt bei ${nameVon(over.id)}.` : `${nameVon(active.id)} abgelegt.`),
+    onDragCancel: ({ active }) => `Verschieben von ${nameVon(active.id)} abgebrochen.`,
+  };
+
+  const nachDragEnde = (e: DragEndEvent) => {
+    const { active, over } = e;
+    // Die Auswahl bleibt beim bisher gewählten Eintrag, auch wenn er nach oben oder unten wandert.
+    if (gewaehlt) setAuswahlId(gewaehlt.id);
+    if (!over || active.id === over.id) return;
+    const ids = aktiveSortiert.map((i) => i.id);
+    const von = ids.indexOf(String(active.id));
+    const nach = ids.indexOf(String(over.id));
+    if (von === -1 || nach === -1) return;
+    const neueAktive = arrayMove(ids, von, nach);
+    setLokaleReihenfolge(neueAktive);
+    // Inaktive behalten ihren Platz in der Gesamtreihenfolge; nur die aktiven Plätze werden neu belegt.
+    let k = 0;
+    const gesamt = items.map((i) => (i.aktiv ? (neueAktive[k++] ?? i.id) : i.id));
+    void ausfuehren(() => onReihenfolge(gesamt));
+  };
+
+  const loeschen = () => ausfuehren(async () => {
+    if (!gewaehlt) return;
+    await onLoeschen(gewaehlt);
+    setLoeschenFrage(false);
+    setAuswahlId(null);
+  });
+
+  const Symbol = gewaehlt ? getIcon(gewaehlt.icon) : null;
+
+  return (
+    <section className="panel-card karte asset-karte">
+      <h2 className="karten-titel">{titel}</h2>
+      {kopf}
+      <div className="asset-raster">
+        <div className="asset-liste" role="group" aria-label={titel}>
+          <DndContext sensors={sensoren} collisionDetection={closestCenter} onDragEnd={nachDragEnde} accessibility={{ announcements: ansagen, screenReaderInstructions: ANWEISUNG }}>
+            <SortableContext items={aktiveSortiert.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+              {aktiveSortiert.map((item) => (
+                <Zeile
+                  key={item.id}
+                  item={item}
+                  untertitel={untertitel(item)}
+                  Symbol={getIcon(item.icon)}
+                  gewaehlt={gewaehlt?.id === item.id}
+                  onWaehlen={() => setAuswahlId(item.id)}
+                  sortierbar
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+          <button type="button" className="asset-neu" onClick={neu} aria-label={`Neue${art === "Konto" ? "s" : ""} ${art} anlegen`}>
+            <Plus size={14} aria-hidden="true" />
+            <span className="asset-neu-text">Neu</span>
+          </button>
+          {inaktive.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="asset-inaktiv-kopf"
+                aria-expanded={inaktivSichtbar}
+                onClick={() => setInaktivOffen(!inaktivSichtbar)}
+              >
+                <ChevronRight size={14} aria-hidden="true" className={inaktivSichtbar ? "offen" : undefined} />
+                <span>Inaktiv ({inaktive.length})</span>
+              </button>
+              {inaktivSichtbar && inaktive.map((item) => (
+                <Zeile
+                  key={item.id}
+                  item={item}
+                  untertitel={untertitel(item)}
+                  Symbol={getIcon(item.icon)}
+                  gewaehlt={gewaehlt?.id === item.id}
+                  onWaehlen={() => setAuswahlId(item.id)}
+                  sortierbar={false}
+                />
+              ))}
+            </>
+          )}
+        </div>
+
+        {gewaehlt && Symbol ? (
+          <div className="asset-detail" id={detailId} key={gewaehlt.id}>
+            <div className="asset-detail-kopf">
+              <Avatar Symbol={Symbol} farbe={gewaehlt.farbe} gross />
+              <span className="asset-detail-titel">{gewaehlt.name}</span>
+            </div>
+
+            <div className="asset-feld">
+              <label htmlFor={`${detailId}-name`}>Name</label>
+              <input
+                id={`${detailId}-name`}
+                type="text"
+                defaultValue={gewaehlt.name}
+                autoFocus={frischId === gewaehlt.id}
+                onFocus={frischId === gewaehlt.id ? (e) => e.target.select() : undefined}
+                onBlur={(e) => {
+                  const name = e.target.value.trim();
+                  if (name && name !== gewaehlt.name) void ausfuehren(() => onAendern(gewaehlt, { name }));
+                }}
+                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+              />
+            </div>
+
+            <div className="asset-feld-paar">
+              <div className="asset-feld">
+                <span className="asset-feld-label">Symbol</span>
+                <IconAuswahl
+                  value={gewaehlt.icon}
+                  onChange={(icon) => void ausfuehren(() => onAendern(gewaehlt, { icon }))}
+                  optionen={iconOptionen}
+                  getIcon={getIcon}
+                />
+              </div>
+              <div className="asset-feld">
+                <span className="asset-feld-label">Farbe</span>
+                <FarbAuswahl
+                  value={gewaehlt.farbe}
+                  onChange={(farbe) => void ausfuehren(() => onAendern(gewaehlt, { farbe }))}
+                />
+              </div>
+            </div>
+
+            {detailFelder(gewaehlt, (a) => void ausfuehren(() => onAendern(gewaehlt, a)))}
+
+            <div className="asset-schalter-zeile">
+              <span id={`${detailId}-aktiv`}>Aktiv</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={gewaehlt.aktiv}
+                aria-labelledby={`${detailId}-aktiv`}
+                className="schalter"
+                onClick={() => void ausfuehren(() => onAendern(gewaehlt, { aktiv: !gewaehlt.aktiv }))}
+              />
+            </div>
+
+            <div className="asset-detail-fuss">
+              <button type="button" className="btn-gefahr" onClick={() => setLoeschenFrage(true)}>
+                {art} löschen
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="asset-detail leer">Noch keine Einträge. Lege mit „Neu“ einen an.</div>
+        )}
+      </div>
+      {fehler && <div className="form-error">{fehler}</div>}
+
+      {loeschenFrage && gewaehlt && (
+        <Dialog
+          titel={`${art} löschen?`}
+          onClose={() => setLoeschenFrage(false)}
+          schliessenBeiKlickDaneben
+          aktionen={
+            <>
+              <button type="button" className="btn-secondary" onClick={() => setLoeschenFrage(false)}>Abbrechen</button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => void ausfuehren(async () => { await onAendern(gewaehlt, { aktiv: false }); setLoeschenFrage(false); })}
+              >
+                Stattdessen deaktivieren
+              </button>
+              <button type="button" className="btn-gefahr gefuellt" onClick={loeschen}>Löschen</button>
+            </>
+          }
+        >
+          <p className="asset-loeschen-text">
+            „{gewaehlt.name}“ und alle zugehörigen Werte werden unwiderruflich gelöscht. Deaktivieren behält die Historie.
+          </p>
+        </Dialog>
+      )}
+    </section>
+  );
+}

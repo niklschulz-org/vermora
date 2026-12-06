@@ -1003,253 +1003,226 @@ table.ledger td.actions-cell { white-space: nowrap; }
   outline: 2px solid var(--btn-primary-focus);
   outline-offset: 2px;
 }
-
-/* --- Einstellungen: spaltenausgerichtete Zeilen für Konten und Positionen --- */
-.vw-panel { margin-bottom: var(--abstand-1); }
-/* Einstellungen: Konten und Depot nebeneinander, sobald jede Karte mindestens 460 px Platz hat. */
-.einstellungen-raster {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-  gap: var(--abstand-3);
-  align-items: start;
+/* --- Einstellungen: Liste und Detail für Konten und Positionen (AssetBereich) --- */
+.asset-karte { container-type: inline-size; }
+.asset-kopf-feld { margin-bottom: var(--abstand-4); }
+.asset-kopf-feld label, .asset-feld label, .asset-feld-label {
+  display: block;
+  margin-bottom: var(--abstand-1);
+  font-size: var(--schrift-klein);
+  color: var(--ink-soft);
 }
-
-.verwaltung-list { display: flex; flex-direction: column; gap: 0; margin-bottom: var(--abstand-25); border: 1px solid var(--paper-line); border-radius: var(--rundung-l); overflow: hidden; }
-.verwaltung-item {
-  border-bottom: 1px solid var(--paper-line);
-  transition: background 0.12s ease;
+.asset-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-4); }
+@container (min-width: 640px) {
+  .asset-raster { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--abstand-5); align-items: start; }
 }
-.verwaltung-item:last-child { border-bottom: none; }
-.verwaltung-item.expanded { background: #F8FAFC; }
-.verwaltung-item.drag-over { background: var(--btn-secondary-bg); }
-
-.verwaltung-row-collapsed {
-  display: grid;
-  grid-template-columns: 18px 22px 1fr 18px auto auto 18px;
+.asset-liste { display: flex; flex-direction: column; border: 1px solid var(--paper-line); border-radius: var(--rundung-l); overflow: hidden; }
+.asset-zeile {
+  display: flex;
   align-items: center;
-  gap: var(--abstand-25);
-  padding: var(--abstand-3) var(--abstand-4);
-  cursor: pointer;
+  border-bottom: 1px solid var(--paper-line);
+  background: #fff;
 }
-.drag-handle {
+.asset-zeile.gewaehlt { background: var(--btn-secondary-bg); }
+.asset-zeile.inaktiv .asset-zeile-text { opacity: 0.6; }
+.asset-zeile.zieht { position: relative; z-index: 2; box-shadow: var(--schatten-menue); }
+.asset-griff {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
   color: var(--ink-muted);
   cursor: grab;
+  touch-action: none;
 }
-.drag-handle:active { cursor: grabbing; }
-.verwaltung-name {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.link-indicator {
+.asset-griff:active { cursor: grabbing; }
+.asset-griff.leer { cursor: default; }
+.asset-zeile-haupt {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  color: var(--ink-muted);
-  flex: none;
-}
-.status-badge {
+  gap: var(--abstand-25);
+  min-height: 48px;
+  padding: var(--abstand-2) var(--abstand-3) var(--abstand-2) 0;
+  border: 0;
+  background: transparent;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  padding: var(--abstand-1) var(--abstand-25);
-  border-radius: var(--rundung-voll);
-  white-space: nowrap;
-  flex: none;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
 }
-.status-badge.aktiv { background: var(--tanne-soft); color: var(--tanne); }
-.status-badge.inaktiv { background: var(--btn-disabled-bg); color: var(--ink-muted); }
-.verwaltung-row-collapsed .icon-btn.danger { flex: none; color: var(--ink-soft); }
-.verwaltung-row-collapsed .icon-btn.danger:hover { color: var(--rose); background: var(--rose-soft); }
-.chevron-btn {
+.asset-avatar {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-muted);
-  flex: none;
-}
-
-.verwaltung-expand {
-  padding: 0 var(--abstand-4) var(--abstand-4) var(--abstand-10);
-  display: flex;
-  flex-direction: column;
-  gap: var(--abstand-2);
-}
-.verwaltung-expand-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--abstand-2);
-}
-.verwaltung-name-input {
-  flex: 1;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
-  border: 1px solid var(--paper-line);
+  width: 30px;
+  height: 30px;
   border-radius: var(--rundung-s);
-  background: #fff;
-  padding: var(--abstand-15) var(--abstand-2);
-  color: var(--ink);
-  min-width: 0;
 }
-.aktiv-toggle.expand-aktiv {
-  font-size: var(--schrift-text);
-  gap: var(--abstand-15);
-  color: var(--ink-soft);
-}
-.verwaltung-expand .verwaltung-detail-row,
-.verwaltung-expand .farb-row {
-  padding-left: 0;
-  margin-top: 0;
-}
-
-
-.verwaltung-detail-row {
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-2);
-  margin-top: var(--abstand-2);
-  padding-left: var(--abstand-10);
-  flex-wrap: wrap;
-}
-.verwaltung-detail-row.flach { padding-left: 0; }
-.verwaltung-detail-row .link-input {
-  flex: 1;
-  min-width: 140px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-s);
-  background: #fff;
-  padding: var(--abstand-15) var(--abstand-2);
-  color: var(--ink);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.verwaltung-detail-row .ziel-input {
-  flex: none;
-  width: 84px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-s);
-  background: #fff;
-  padding: var(--abstand-15) var(--abstand-2);
-  color: var(--ink);
-}
-.verwaltung-detail-row .icon-btn {
-  flex: none;
-  color: var(--ink-soft);
-}
-.verwaltung-detail-label {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-  flex: none;
-}
-
-.farb-row {
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-15);
-  margin-top: var(--abstand-2);
-  padding-left: var(--abstand-10);
-}
-.farb-swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--paper-line);
-  cursor: pointer;
-  padding: 0;
-}
-.farb-swatch:hover { border-color: var(--ink-soft); }
-.farb-swatch.active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
-
-.loesch-warnung {
-  margin-top: var(--abstand-25);
-  padding: var(--abstand-25);
-  background: var(--rose-soft);
-  border: 1px solid var(--rose);
-  border-radius: var(--rundung-l);
-}
-.loesch-warnung-text {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--abstand-15);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  color: var(--rose);
-  line-height: 1.4;
-}
-.loesch-warnung-actions {
-  display: flex;
-  gap: var(--abstand-2);
-  margin-top: var(--abstand-2);
-  flex-wrap: wrap;
-}
-.loesch-warnung-actions button {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  font-weight: 500;
-  padding: var(--abstand-15) var(--abstand-4);
-  border: 1px solid var(--btn-secondary-border);
-  border-radius: var(--rundung-s);
-  background: var(--btn-secondary-bg);
-  color: var(--btn-secondary-text);
-  cursor: pointer;
-}
-.loesch-warnung-actions button:hover { background: var(--btn-secondary-hover); }
-.loesch-warnung-actions button.confirm-yes { border-color: var(--rose); color: #fff; background: var(--rose); }
-.loesch-warnung-actions button.confirm-yes:hover { background: #96322a; }
-
-.icon-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex: none;
-  color: var(--ink-soft);
-}
-/* Symbol-Auswahl: Knopf mit aktuellem Symbol, darunter Suche und Raster. */
-/* Die Hülle verschwindet im Layout: Knopf und Feld sind direkte Teile der umgebenden Flex-Zeile, das Feld
-   bricht in eine eigene Zeile um und schiebt den Inhalt darunter nach unten (kein Abschneiden im Dialog). */
-.icon-auswahl { display: contents; }
-.icon-auswahl-knopf {
-  flex: none;
-  width: 176px;
+.asset-avatar.gross { width: 44px; height: 44px; border-radius: var(--rundung-m); }
+.asset-zeile-text { display: flex; flex-direction: column; min-width: 0; }
+.asset-zeile-name { font-size: var(--schrift-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-zeile-sub { font-size: var(--schrift-klein); color: var(--ink-soft); }
+.asset-neu, .asset-inaktiv-kopf {
   display: flex;
   align-items: center;
   gap: var(--abstand-2);
   width: 100%;
+  min-height: 44px;
+  padding: 0 var(--abstand-3);
+  border: 0;
+  border-bottom: 1px solid var(--paper-line);
+  background: transparent;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-text);
+  cursor: pointer;
+  text-align: left;
+}
+.asset-neu { color: var(--btn-secondary-text); font-weight: 500; }
+.asset-neu svg { width: 36px; flex: none; }
+.asset-neu:hover, .asset-inaktiv-kopf:hover { background: var(--btn-secondary-bg); }
+.asset-liste > :last-child { border-bottom: 0; }
+.asset-inaktiv-kopf { color: var(--ink-soft); }
+.asset-inaktiv-kopf svg { width: 36px; flex: none; transition: transform var(--dur-fast, 0.12s) ease; }
+.asset-inaktiv-kopf svg.offen { transform: rotate(90deg); }
+.asset-detail { display: flex; flex-direction: column; gap: var(--abstand-4); }
+.asset-detail.leer { color: var(--ink-soft); font-size: var(--schrift-text); }
+.asset-detail-kopf { display: flex; align-items: center; gap: var(--abstand-3); }
+.asset-detail-titel { font-size: var(--schrift-betont); font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-feld { display: flex; flex-direction: column; min-width: 0; }
+.asset-feld > input, .asset-kopf-feld input {
+  width: 100%;
+  box-sizing: border-box;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-eingabe);
+  color: var(--ink);
+  background: #fff;
   border: 1px solid var(--paper-line);
   border-radius: var(--rundung-s);
-  background: #fff;
-  color: var(--ink);
-  padding: var(--abstand-15) var(--abstand-2);
-  cursor: pointer;
+  padding: var(--abstand-2) var(--abstand-3);
+  min-height: 44px;
 }
-.icon-auswahl-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.icon-auswahl-feld {
-  flex: 0 0 100%;
-  order: 10;
-  box-sizing: border-box;
-  padding: var(--abstand-2);
+.asset-feld-zeile { display: flex; align-items: center; gap: var(--abstand-2); }
+.asset-feld-zeile input {
+  flex: 1;
+  min-width: 0;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-eingabe);
+  color: var(--ink);
   background: #fff;
   border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-m);
+  border-radius: var(--rundung-s);
+  padding: var(--abstand-2) var(--abstand-3);
+  min-height: 44px;
+  box-sizing: border-box;
 }
+.asset-feld-zeile .ziel-input { flex: none; width: 120px; }
+.asset-einheit { color: var(--ink-soft); font-size: var(--schrift-text); }
+.asset-feld-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--abstand-3); }
+.asset-schalter-zeile { display: flex; align-items: center; justify-content: space-between; font-size: var(--schrift-text); color: var(--ink); }
+.schalter {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rundung-voll);
+  background: var(--ink-muted);
+  cursor: pointer;
+  transition: background var(--dur-fast, 0.12s) ease;
+}
+.schalter::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--dur-fast, 0.12s) ease;
+}
+.schalter[aria-checked="true"] { background: var(--btn-primary-bg, var(--blau)); }
+.schalter[aria-checked="true"]::after { transform: translateX(18px); }
+.asset-detail-fuss { padding-top: var(--abstand-3); border-top: 1px solid var(--paper-line); }
+.btn-gefahr {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-text);
+  font-weight: 500;
+  min-height: 40px;
+  padding: 0 var(--abstand-4);
+  border: 1px solid var(--rose);
+  border-radius: var(--rundung-s);
+  background: transparent;
+  color: var(--rose);
+  cursor: pointer;
+}
+.btn-gefahr:hover { background: var(--rose-soft); }
+.btn-gefahr.gefuellt { background: var(--rose); color: #fff; }
+.btn-gefahr.gefuellt:hover { background: #96322a; }
+.asset-loeschen-text { margin: 0; font-size: var(--schrift-text); color: var(--ink-soft); line-height: 1.5; }
+
+/* --- Überlagerndes Auswahlfeld (PopupAuswahl) für Symbol und Farbe --- */
+.popup-knopf {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--abstand-3);
+  box-sizing: border-box;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-eingabe);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-s);
+  cursor: pointer;
+}
+.popup-knopf-text { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popup-feld {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  box-sizing: border-box;
+  padding: var(--abstand-2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-m);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--schatten-menue);
+}
+.popup-feld:not(:popover-open) { display: none; }
+.farb-punkt { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.farb-liste { display: flex; flex-direction: column; overflow-y: auto; }
+.farb-eintrag {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  min-height: 44px;
+  padding: 0 var(--abstand-3);
+  border: 0;
+  border-radius: var(--rundung-s);
+  background: transparent;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--schrift-text);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.farb-eintrag:hover { background: var(--btn-secondary-bg); }
+.farb-eintrag.active { font-weight: 500; }
+.farb-eintrag-name { flex: 1; }
 .icon-auswahl-suche {
   display: flex;
   align-items: center;
@@ -1271,6 +1244,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   padding: var(--abstand-15) 0;
 }
 .icon-auswahl-raster {
+  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
   gap: var(--abstand-1);
@@ -1291,30 +1265,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .icon-auswahl-symbol:hover { background: var(--btn-secondary-bg); color: var(--ink); }
 .icon-auswahl-symbol.active { background: var(--btn-secondary-bg); border-color: var(--blau); color: var(--blau); }
 .icon-auswahl-leer { padding: var(--abstand-3); font-size: var(--schrift-text); color: var(--ink-soft); }
-/* „Neu“-Zeile am Ende einer Liste: sieht aus wie eine Zeile, legt aber einen neuen Eintrag an. */
-.verwaltung-neu {
-  /* Gleiche Spalten und Abstände wie .verwaltung-row-collapsed: das Plus steht unter dem Griff, der
-     Text unter den Symbolen der Einträge. */
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: var(--abstand-25);
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--abstand-3) var(--abstand-4);
-  border: 0;
-  background: transparent;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  font-weight: 500;
-  color: var(--btn-secondary-text);
-  cursor: pointer;
-  text-align: left;
-}
-.verwaltung-neu:hover { background: var(--btn-secondary-bg); }
-.verwaltung-neu-text { justify-self: start; margin-left: var(--abstand-1); }
-
 .loading-screen, .error-screen {
   padding: var(--abstand-10);
   font-family: 'IBM Plex Sans', sans-serif;
@@ -1327,10 +1277,4 @@ table.ledger td.actions-cell { white-space: nowrap; }
     .karte, .account-card { padding: var(--abstand-4); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
   .headline-value { font-size: var(--schrift-gross); }
-  .verwaltung-row-collapsed { grid-template-columns: 16px 20px 1fr auto auto; row-gap: var(--abstand-15); }
-  .verwaltung-neu { grid-template-columns: 16px 1fr; }
-  .verwaltung-row-collapsed .status-badge { display: none; }
-  .verwaltung-expand-row { flex-wrap: wrap; }
-  .icon-auswahl-knopf { width: auto; flex: 1; min-width: 130px; }
-  .verwaltung-detail-row, .farb-row { padding-left: 0; }
 }
