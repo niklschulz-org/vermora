@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { berechneRebalancing, type RebalancingPosition } from "../lib/rebalancing.ts";
-import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.ts";
+import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, punktAlsKomma, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
 import { SymbolName } from "./Avatar.tsx";
@@ -13,7 +13,9 @@ const balken = (prozent: number) => `${Math.min(100, Math.max(0, prozent))}%`;
 function KaufKarte({ position: p, gerechnet, kursFehlt }: { position: RebalancingPosition; gerechnet: boolean; kursFehlt: boolean }) {
   const kauf = p.kaufAnteile > 0;
   const vorher = p.anteilVorherProzent;
-  const nachher = gerechnet ? p.anteilNachherProzent : vorher;
+  // Ohne Kauf gibt es kein „danach“: weder im Text noch im Balken.
+  const mitNachher = gerechnet && kauf;
+  const nachher = mitNachher ? p.anteilNachherProzent : vorher;
   return (
     <ErgebnisPosten
       Symbol={p.icon}
@@ -29,7 +31,7 @@ function KaufKarte({ position: p, gerechnet, kursFehlt }: { position: Rebalancin
         <div className="alloc-ziel" style={{ left: balken(p.zielAnteil) }} />
       </div>
       <div className="posten-fuss num">
-        <span>{fmtPct(vorher)}{gerechnet && ` → ${fmtPct(nachher)}`}</span>
+        <span>{fmtPct(vorher)}{mitNachher && ` → ${fmtPct(nachher)}`}</span>
         <span>Ziel {fmtPct(p.zielAnteil)}</span>
       </div>
     </ErgebnisPosten>
@@ -45,7 +47,7 @@ interface Props {
 
 export default function RebalancingModal({ positionen, onClose, onUebernehmen }: Props) {
   const [einzahlungStr, setEinzahlungStr] = useState("");
-  const einzahlung = parseBetrag(einzahlungStr);
+  const einzahlung = parseBetrag(punktAlsKomma(einzahlungStr));
   const hatKandidaten = positionen.some(hatZielAnteil);
 
   // Kurs-Eingaben je Position, mit dem letzten verfügbaren Kurs vorausgefüllt. Gerechnet wird nur mit
@@ -117,9 +119,10 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
                 id="rebalancing-einzahlung"
                 type="text"
                 inputMode="decimal"
-                placeholder="z. B. 500"
+                placeholder="z. B. 500,00"
                 value={einzahlungStr}
-                onChange={(e) => setEinzahlungStr(e.target.value)}
+                onChange={(e) => { if (betragEingabeErlaubt(e.target.value)) setEinzahlungStr(e.target.value); }}
+                onBlur={() => setEinzahlungStr(formatBetragEingabe)}
                 autoFocus
               />
             </label>

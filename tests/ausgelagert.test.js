@@ -12,6 +12,7 @@ import { depotKennzahlen, positionsWertImMonat } from '../src/lib/depotKennzahle
 import { kontenKennzahlen, bisherigerKontostand } from '../src/lib/kontenKennzahlen.ts';
 import {
   parseBetrag, formatKursInput, effektiverKurs, hatZielAnteil, positionenMitEingabeKurs,
+  betragEingabeErlaubt, punktAlsKomma, formatBetragEingabe,
 } from '../src/lib/rebalancingEingabe.ts';
 import { eintraege, konten, positionen } from './testdaten.js';
 
@@ -219,4 +220,15 @@ test('Rebalancing: Kurs-Eingabe nur für Positionen mit Zielanteil', () => {
   const [neuA, neuB] = positionenMitEingabeKurs([a, b], { a: '110', b: '999' });
   assert.deepEqual(neuA, { ...a, kurs: 110, wert: 1100 });
   assert.equal(neuB, b);
+});
+
+test('Verfügbarer Betrag: nur 0 oder positiv, höchstens zwei Nachkommastellen', () => {
+  for (const ok of ['', '0', '500', '1.500', '1.500,50', '12,5', '12.5']) assert.equal(betragEingabeErlaubt(ok), true, ok);
+  for (const nein of ['-1', '1,234', 'abc', '1e3', '5 €']) assert.equal(betragEingabeErlaubt(nein), false, nein);
+  assert.equal(formatBetragEingabe(''), '');
+  assert.equal(formatBetragEingabe('0'), '0,00');
+  assert.equal(formatBetragEingabe('500'), '500,00');
+  assert.equal(formatBetragEingabe('1.500'), '1500,00');
+  assert.equal(formatBetragEingabe('12.5'), '12,50');
+  assert.equal(parseBetrag(punktAlsKomma('12.50')), 12.5);
 });

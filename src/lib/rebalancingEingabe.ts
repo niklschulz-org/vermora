@@ -22,6 +22,18 @@ export function effektiverKurs(eingabe: string | undefined): number | null {
   return n > 0 ? n : null;
 }
 
+// Feld „Verfügbarer Betrag“: nur Ziffern, Tausenderpunkte und höchstens zwei Stellen nach dem Komma.
+// Ein Minus lässt sich nicht eingeben, der Betrag ist also immer 0 oder größer.
+export const betragEingabeErlaubt = (str: string): boolean => /^\d*(\.\d{0,3})*(,\d{0,2})?$/.test(str);
+
+// Ein einzelner Punkt mit ein oder zwei Stellen dahinter ist als Komma gemeint ("12.50"), sonst gilt
+// der Punkt als Tausenderpunkt ("1.500").
+export const punktAlsKomma = (str: string): string => (/^\d*\.\d{1,2}$/.test(str) ? str.replace(".", ",") : str);
+
+/** Darstellung nach dem Verlassen des Felds, immer mit zwei Nachkommastellen; leer bleibt leer. */
+export const formatBetragEingabe = (str: string): string =>
+  str === "" ? "" : formatKursInput(parseBetrag(punktAlsKomma(str)));
+
 export const hatZielAnteil = (p: { zielAnteil: number | null }): boolean => p.zielAnteil !== null && p.zielAnteil > 0;
 
 // Positionen mit Zielanteil bekommen den (ggf. überschriebenen) Kurs und den daraus folgenden Wert.

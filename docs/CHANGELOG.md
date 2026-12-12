@@ -11,6 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 - Rechner: „Als Investition übernehmen“ füllt die Investitionsmaske mit den berechneten Käufen.
 - Alle drei Arbeitsfenster zeigen Konten und Positionen mit Symbol-Kästchen wie in den Einstellungen ohne farbige Ränder.
 - Rechner: Der heutige Anteil kommt aus dem gespeicherten Bestand; nur Käufe und der Anteil danach rechnen mit den Kursen aus den Feldern.
+- Rechner: „Verfügbarer Betrag“ nimmt nur 0 oder positive Beträge an und zeigt zwei Nachkommastellen.
+- Rechner: Positionen ohne Kauf zeigen nur den heutigen Anteil.
 - Rechner: Je Position eine Karte mit dem Kaufbetrag groß und der Stückzahl klein; Käufe stehen oben, die Gesamtsumme steht klein beim Restbetrag.
 - Rechner: Positionen mit Zielanteil erscheinen auch ohne hinterlegten Kurs; leere Kursfelder zeigen „z. B. 100“. Gerechnet wird nur mit den Kursen aus den Feldern (vorausgefüllt mit dem letzten verfügbaren); fehlt einer, wird nicht gerechnet. Neue Texte: „Verfügbarer Betrag“, „Investition“, „Restbetrag“, ohne Hinweis zu den Kursen.
 
