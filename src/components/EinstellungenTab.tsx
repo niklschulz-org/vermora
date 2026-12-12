@@ -158,7 +158,7 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         getIcon={getPositionIcon}
         kopf={
           <div className="asset-kopf-feld">
-            <label htmlFor={depotLinkId}>Link zum Online-Banking (Depot)</label>
+            <label htmlFor={depotLinkId}>Link zum Broker</label>
             <div className="asset-feld-zeile">
               <input
                 id={depotLinkId}
