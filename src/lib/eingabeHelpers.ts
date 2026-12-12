@@ -19,6 +19,10 @@ export function parseNum(v: unknown): number {
   return Number(`${vorKomma.replace(/\./g, "")}.${nachKomma}`);
 }
 
+// Feld „Anteile“: nur 0 oder positive Zahlen, auch mit Nachkommastellen ("12", "12,5", "1.234,5").
+export const anteileEingabeErlaubt = (str: string): boolean =>
+  /^(\d*([.,]\d*)?|\d{1,3}(\.\d{0,3})+(,\d*)?)$/.test(str);
+
 /** Namen der Positionen, bei denen Anteile eingetragen sind, der Kurs aber fehlt. */
 export function positionenOhneKurs(
   werte: readonly { name: string; anteile: number | null; kurs: number | null }[],

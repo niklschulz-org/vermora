@@ -4,6 +4,7 @@ import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, 
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
 import { SymbolName } from "./Avatar.tsx";
+import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { ErgebnisZeile, ErgebnisPosten } from "./Arbeitsfenster.tsx";
 
 const balken = (prozent: number) => `${Math.min(100, Math.max(0, prozent))}%`;
@@ -114,32 +115,36 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
           {/* Gleicher Aufbau wie die Kurs-Zeilen darunter. */}
           <div className="modal-section">
             <label className="field zeilen-feld">
-              <span className="symbol-name">Verfügbarer Betrag (€)</span>
-              <input
-                id="rebalancing-einzahlung"
-                type="text"
-                inputMode="decimal"
-                placeholder="z. B. 500,00"
-                value={einzahlungStr}
-                onChange={(e) => { if (betragEingabeErlaubt(e.target.value)) setEinzahlungStr(e.target.value); }}
-                onBlur={() => setEinzahlungStr(formatBetragEingabe)}
-                autoFocus
-              />
+              <span className="symbol-name">Verfügbarer Betrag</span>
+              <MitEinheit einheit="€">
+                <input
+                  id="rebalancing-einzahlung"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={einzahlungStr}
+                  onChange={(e) => { if (betragEingabeErlaubt(e.target.value)) setEinzahlungStr(e.target.value); }}
+                  onBlur={() => setEinzahlungStr(formatBetragEingabe)}
+                  autoFocus
+                />
+              </MitEinheit>
             </label>
           </div>
           {zielPositionen.length > 0 && (
             <div className="modal-section">
-              <div className="modal-section-head">Kurse (€)</div>
+              <div className="modal-section-head">Kurse</div>
               {zielPositionen.map((p) => (
                   <label key={p.id} className="field zeilen-feld">
                     <SymbolName Symbol={p.icon} farbe={p.color} name={p.name} />
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="z. B. 100"
-                      value={kursStr[p.id] ?? ""}
-                      onChange={(e) => setKursStr((cur) => ({ ...cur, [p.id]: e.target.value }))}
-                    />
+                    <MitEinheit einheit="€">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="z. B. 100"
+                        value={kursStr[p.id] ?? ""}
+                        onChange={(e) => setKursStr((cur) => ({ ...cur, [p.id]: e.target.value }))}
+                      />
+                    </MitEinheit>
                   </label>
               ))}
             </div>

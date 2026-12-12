@@ -6,7 +6,7 @@ import { normalizeFarbe } from '../src/lib/farbKeys.ts';
 import { normalizeKontoIcon } from '../src/lib/kontoIconKeys.ts';
 import { normalizePositionIcon } from '../src/lib/positionIconKeys.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
-import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 
@@ -134,4 +134,11 @@ test('Fehlermeldung beim Speichern', () => {
   assert.equal(fehlertext(new Error('Name ist erforderlich.')), 'Name ist erforderlich.');
   assert.equal(fehlertext(new Error('')), 'Speichern fehlgeschlagen.');
   assert.equal(fehlertext('kaputt'), 'Speichern fehlgeschlagen.');
+});
+
+test('Anteile: nur 0 oder positive Zahlen, auch mit Nachkommastellen, kein Text', () => {
+  for (const ok of ['', '0', '12', '12,5', '12.5', '0,125', '1.234,5']) {
+    assert.equal(anteileEingabeErlaubt(ok), true, ok);
+  }
+  for (const nein of ['-1', 'abc', '1e3', '1 000', '1,2,3', '+5']) assert.equal(anteileEingabeErlaubt(nein), false, nein);
 });

@@ -3,6 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
+import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
 import { SymbolName } from "./Avatar.tsx";
 import { getPositionIcon } from "../lib/positionIcons.ts";
@@ -137,11 +138,13 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
     >
         {fieldPositionen.length > 0 ? (
           <div className="modal-section">
-            <div className="modal-section-head">Investition (€)</div>
+            <div className="modal-section-head">Investition</div>
             {fieldPositionen.map((p) => (
               <label key={p.id} className="field zeilen-feld">
                 <SymbolName Symbol={getPositionIcon(p.icon)} farbe={farbeFuerPosition(p)} name={p.name} />
-                <input inputMode="decimal" placeholder="0,00" value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} />
+                <MitEinheit einheit="€">
+                  <input inputMode="decimal" placeholder="0,00" value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} />
+                </MitEinheit>
               </label>
             ))}
           </div>

@@ -1,13 +1,14 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, positionenOhneKurs, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import { parseNum, positionenOhneKurs, anteileEingabeErlaubt, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getKontoIcon } from "../lib/kontoIcons.ts";
 import { getPositionIcon } from "../lib/positionIcons.ts";
 import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
+import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
 
 interface Props {
@@ -193,7 +194,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
 
         {fieldKonten.length > 0 && (
           <div className="modal-section">
-            <div className="modal-section-head">Konten (€)</div>
+            <div className="modal-section-head">Konten</div>
             {!istGesperrt && (
               <CsvImportKonto
                 konten={fieldKonten}
@@ -206,7 +207,9 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
             {fieldKonten.map((k) => (
               <label key={k.id} className="field zeilen-feld">
                 <SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />
-                <input inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
+                <MitEinheit einheit="€">
+                  <input inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
+                </MitEinheit>
               </label>
             ))}
           </div>
@@ -221,11 +224,20 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
                 <div className="field-grid">
                   <label className="field">
                     <span>Anteile</span>
-                    <input inputMode="decimal" placeholder="0,000" value={positionWerte[p.id]?.anteile ?? ""} onChange={setPosition(p.id, "anteile")} />
+                    <MitEinheit einheit="Stk.">
+                      <input
+                        inputMode="decimal"
+                        placeholder="0"
+                        value={positionWerte[p.id]?.anteile ?? ""}
+                        onChange={(ev) => { if (anteileEingabeErlaubt(ev.target.value)) setPosition(p.id, "anteile")(ev); }}
+                      />
+                    </MitEinheit>
                   </label>
                   <label className="field">
-                    <span>Kurs (€)</span>
-                    <input inputMode="decimal" placeholder="0,00" value={positionWerte[p.id]?.kurs ?? ""} onChange={setPosition(p.id, "kurs")} />
+                    <span>Kurs</span>
+                    <MitEinheit einheit="€">
+                      <input inputMode="decimal" placeholder="0,00" value={positionWerte[p.id]?.kurs ?? ""} onChange={setPosition(p.id, "kurs")} />
+                    </MitEinheit>
                   </label>
                 </div>
               </div>
