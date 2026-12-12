@@ -5,8 +5,11 @@ const EPS = 1e-9;
 // Für den Rechner zählen nur Positionen mit Zielanteil und einem Kurs über 0.
 type Kandidat = AktuellePosition & { zielAnteil: number; kurs: number };
 
+const hatZiel = (p: AktuellePosition): p is AktuellePosition & { zielAnteil: number } =>
+  p.zielAnteil !== null && p.zielAnteil > 0;
+
 const istKandidat = (p: AktuellePosition): p is Kandidat =>
-  p.zielAnteil !== null && p.zielAnteil > 0 && p.kurs !== null && p.kurs > 0;
+  hatZiel(p) && p.kurs !== null && p.kurs > 0;
 
 export interface RebalancingPosition {
   id: string;
@@ -39,24 +42,27 @@ export interface RebalancingErgebnis {
 // bereits einen freien zielAnteil pro Position vorsieht.
 //
 // positionen: [{ id, name, icon, color, anteile, kurs, wert, zielAnteil }] — alle aktuellen
-// Depot-Positionen (auch solche ohne zielAnteil, für die korrekte Gesamtwert-Basis).
+// Depot-Positionen. Gerechnet wird nur mit denen, die einen Zielanteil haben (Kurse aus den
+// Eingabefeldern); die übrigen zählen weder zum Gesamtwert noch zu den Anteilen (ADR 0011).
 //
-// bestand: dieselben Positionen mit dem gespeicherten Wert. Daraus kommt der heutige Anteil; die Käufe
-// und der Anteil danach rechnen mit den Werten aus `positionen` (Kurse aus den Eingabefeldern).
+// bestand: dieselben Positionen mit dem gespeicherten Wert. Er wird nur gebraucht, solange ein Kurs
+// fehlt: Dann zeigt „Anteil vorher“ den gespeicherten Stand.
 export function berechneRebalancing(
   positionen: readonly AktuellePosition[],
   einzahlung: number,
   bestand: readonly AktuellePosition[] = positionen,
 ): RebalancingErgebnis {
-  const bestandGesamt = bestand.reduce((sum, p) => sum + p.wert, 0);
-  const anteilHeute = (id: string): number =>
-    bestandGesamt > 0 ? ((bestand.find((p) => p.id === id)?.wert ?? 0) / bestandGesamt) * 100 : 0;
-  const gesamtVorher = positionen.reduce((sum, p) => sum + p.wert, 0);
+  const ziele = positionen.filter(hatZiel);
+  const zielBestand = bestand.filter(hatZiel);
+  const bestandGesamt = zielBestand.reduce((sum, p) => sum + p.wert, 0);
+  const anteilGespeichert = (id: string): number =>
+    bestandGesamt > 0 ? ((zielBestand.find((p) => p.id === id)?.wert ?? 0) / bestandGesamt) * 100 : 0;
+  const gesamtVorher = ziele.reduce((sum, p) => sum + p.wert, 0);
+  const anteilVorher = (p: AktuellePosition): number => (gesamtVorher > 0 ? (p.wert / gesamtVorher) * 100 : 0);
   const kandidaten = positionen.filter(istKandidat);
 
   // Fehlt bei einer Position mit Zielanteil der Kurs, ist auch ihr Wert unbekannt – dann wird gar
   // nicht gerechnet. Die Positionen kommen trotzdem zurück, mit ihrem heutigen Anteil und ohne Kauf.
-  const ziele = positionen.filter((p): p is AktuellePosition & { zielAnteil: number } => p.zielAnteil !== null && p.zielAnteil > 0);
   if (ziele.some((p) => !(p.kurs !== null && p.kurs > 0))) {
     return {
       fehler: "Trage für jede Position einen Kurs ein.",
@@ -71,12 +77,12 @@ export function berechneRebalancing(
         zielAnteil: p.zielAnteil,
         anteileVorher: p.anteile,
         wertVorher: 0,
-        anteilVorherProzent: anteilHeute(p.id),
+        anteilVorherProzent: anteilGespeichert(p.id),
         kaufAnteile: 0,
         kaufWert: 0,
         anteileNachher: p.anteile,
         wertNachher: 0,
-        anteilNachherProzent: anteilHeute(p.id),
+        anteilNachherProzent: anteilGespeichert(p.id),
       })),
     };
   }
@@ -90,7 +96,6 @@ export function berechneRebalancing(
   // sich beim Tippen der Zahl nicht mehr strukturell, nur die Werte darin aktualisieren sich live.
   const ohneKauf = (): RebalancingPosition[] =>
     kandidaten.map((p) => {
-      const anteil = gesamtVorher > 0 ? (p.wert / gesamtVorher) * 100 : 0;
       return {
         id: p.id,
         name: p.name,
@@ -100,12 +105,12 @@ export function berechneRebalancing(
         zielAnteil: p.zielAnteil,
         anteileVorher: p.anteile,
         wertVorher: p.wert,
-        anteilVorherProzent: anteilHeute(p.id),
+        anteilVorherProzent: anteilVorher(p),
         kaufAnteile: 0,
         kaufWert: 0,
         anteileNachher: p.anteile,
         wertNachher: p.wert,
-        anteilNachherProzent: anteil,
+        anteilNachherProzent: anteilVorher(p),
       };
     });
 
@@ -172,6 +177,9 @@ export function berechneRebalancing(
     rest -= bester.kurs;
   }
 
+  // Für „Anteil danach“ zählt nur, was wirklich im Depot liegt: der Restbetrag gehört nicht dazu.
+  const gesamtNachher = vNeu - rest;
+
   const ergebnisPositionen = kandidaten.map((p, i): RebalancingPosition => {
     const kaufAnteile = stueck[i] ?? 0;
     const kaufWert = kaufAnteile * p.kurs;
@@ -185,13 +193,13 @@ export function berechneRebalancing(
       zielAnteil: p.zielAnteil,
       anteileVorher: p.anteile,
       wertVorher: p.wert,
-      anteilVorherProzent: anteilHeute(p.id),
+      anteilVorherProzent: anteilVorher(p),
       kaufAnteile,
       kaufWert,
       // Wie bisher `anteile + Kauf`: fehlende Anteile (null) zählen als 0.
       anteileNachher: Number(p.anteile) + kaufAnteile,
       wertNachher,
-      anteilNachherProzent: (wertNachher / vNeu) * 100,
+      anteilNachherProzent: (wertNachher / gesamtNachher) * 100,
     };
   });
 

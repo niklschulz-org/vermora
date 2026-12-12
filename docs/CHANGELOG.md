@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-12 (Rechner: Anteile)
+
+### Changed
+- Rechner: Positionen ohne Zielanteil zählen nicht mehr mit; dadurch können sich auch die vorgeschlagenen Käufe ändern ([ADR 0011](decisions/0011-rechenregeln-rebalancing.md)).
+- Rechner: Auch „Anteil vorher“ rechnet mit den Kursen aus den Feldern; nur solange ein Kurs fehlt, gilt der gespeicherte Stand.
+
+### Fixed
+- Rechner: Der Restbetrag zählt beim „Anteil danach“ nicht mehr zum Depot.
+
 ## 2026-12-12 (Arbeitsfenster)
 
 ### Changed
