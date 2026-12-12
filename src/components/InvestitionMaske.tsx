@@ -1,16 +1,20 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { TrendingUp, AlertTriangle } from "lucide-react";
-import { MONAT_NAMEN } from "../lib/monat.ts";
+import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import { parseNum, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
-import Dialog from "./Dialog.tsx";
+import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
+import { SymbolName } from "./Avatar.tsx";
+import { getPositionIcon } from "../lib/positionIcons.ts";
+import { round, farbeFuerPosition } from "../lib/berechnungen.ts";
 
 interface Props {
   positionen: Position[];
   entries: Eintrag[];
   /** Monat, der fest bearbeitet wird; `null` = Monat frei wählbar. */
   lockedMonat: string | null;
+  /** Käufe aus dem Rebalancing-Rechner (€ je Position); werden zum Erfassten addiert. */
+  vorgabe?: Readonly<Record<string, number>> | undefined;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -19,7 +23,7 @@ interface Props {
 // Bestand (Anteile+Kurs), der oft erst später beim Monatsabschluss feststeht (siehe BestandMaske.tsx).
 // Konten sind hier bewusst nicht Teil der Maske: Investitionen betreffen ausschließlich Depot-
 // Positionen, nicht Kontostände.
-export default function InvestitionMaske({ positionen, entries, lockedMonat, onClose, onSaved }: Props) {
+export default function InvestitionMaske({ positionen, entries, lockedMonat, vorgabe, onClose, onSaved }: Props) {
   const istGesperrt = lockedMonat !== null;
   const [monatName, setMonatName] = useState(() => startMonat(lockedMonat).name);
   const [jahr, setJahr] = useState(() => startMonat(lockedMonat).jahr);
@@ -37,7 +41,10 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
       Object.fromEntries(
         fieldPositionen.map((p): [string, string] => {
           const vorhanden = bestehenderEintrag && bestehenderEintrag.positionen[p.id];
-          return [p.id, vorhanden && vorhanden.investition != null ? String(vorhanden.investition) : ""];
+          const erfasst = vorhanden && vorhanden.investition != null ? vorhanden.investition : null;
+          const kauf = vorgabe?.[p.id];
+          if (kauf !== undefined) return [p.id, String(round((erfasst ?? 0) + kauf, 2)).replace(".", ",")];
+          return [p.id, erfasst === null ? "" : String(erfasst)];
         })
       )
     );
@@ -53,6 +60,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
 
   const hatVorhandeneInvestition =
     !istGesperrt &&
+    !vorgabe &&
     !!bestehenderEintrag &&
     Object.values(bestehenderEintrag.positionen || {}).some((p) => p.investition);
 
@@ -102,68 +110,46 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, onC
     }
   };
 
-  const titel = istGesperrt ? `${lockedMonat} bearbeiten` : "Neue Investition";
+  const titel = istGesperrt ? "Investition bearbeiten" : "Neue Investition";
 
   return (
-    <Dialog titel={titel} onClose={onClose} onSubmit={handleSubmit} aktionen={<>
+    <Arbeitsfenster
+      titel={titel}
+      monat={<MonatsWahl monatName={monatName} jahr={jahr} gesperrt={istGesperrt} onChange={(m, j) => { setMonatName(m); setJahr(j); }} />}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      aktionen={<>
         <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
         <button type="submit" className="btn-primary" disabled={saving}>
           {confirmUeberschreiben ? "Trotzdem speichern" : "Speichern"}
         </button>
-        </>}>
-
-        {istGesperrt ? (
-          <div className="field" style={{ marginBottom: "var(--abstand-4)" }}>
-            <span>Monat</span>
-            <input type="text" value={lockedMonat} disabled />
-          </div>
-        ) : (
-          <div className="field-grid">
-            <label className="field">
-              <span>Monat</span>
-              <select value={monatName} onChange={(e) => setMonatName(e.target.value)}>
-                {MONAT_NAMEN.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              <span>Jahr</span>
-              <select value={jahr} onChange={(e) => setJahr(e.target.value)}>
-                {jahreOptionen().map((j) => <option key={j} value={j}>20{j}</option>)}
-              </select>
-            </label>
-          </div>
-        )}
-
-        {fieldPositionen.length > 0 ? (
-          <div className="modal-section section-depot">
-            <div className="modal-section-head">
-              <TrendingUp size={13} />
-              Investition
-            </div>
-            <div className="field-grid">
-              {fieldPositionen.map((p) => (
-                <label key={p.id} className="field">
-                  <span>{p.name} (€)</span>
-                  <input inputMode="decimal" placeholder="0,00" value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} />
-                </label>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="form-error">
-            Keine aktiven Depot-Positionen. Lege zuerst welche über die Verwaltung an.
-          </div>
-        )}
-
+      </>}
+      hinweise={<>
+        {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rechner sind zum bereits Erfassten addiert.</div>}
         {confirmUeberschreiben && (
           <div className="warn-box">
             <AlertTriangle size={14} />
             Für {monat} ist bereits eine Investition hinterlegt. Speichern überschreibt diese.
           </div>
         )}
-
         {error && <div className="form-error">{error}</div>}
-
-    </Dialog>
+      </>}
+    >
+        {fieldPositionen.length > 0 ? (
+          <div className="modal-section">
+            <div className="modal-section-head">Investition (€)</div>
+            {fieldPositionen.map((p) => (
+              <label key={p.id} className="field zeilen-feld">
+                <SymbolName Symbol={getPositionIcon(p.icon)} farbe={farbeFuerPosition(p)} name={p.name} />
+                <input inputMode="decimal" placeholder="0,00" value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} />
+              </label>
+            ))}
+          </div>
+        ) : (
+          <div className="form-error">
+            Keine aktiven Depot-Positionen. Lege zuerst welche über die Verwaltung an.
+          </div>
+        )}
+    </Arbeitsfenster>
   );
 }

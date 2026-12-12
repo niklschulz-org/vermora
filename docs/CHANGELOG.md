@@ -2,6 +2,22 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-12 (Arbeitsfenster)
+
+### Changed
+- „Neuer Bestand“, „Neue Investition“ und der Rebalancing-Rechner nutzen dasselbe große Fenster: Monatswahl mit Pfeilen, beim Rechner das Ergebnis rechts ([ADR 0010](decisions/0010-arbeitsfenster.md)). Der Rechner schließt nicht mehr bei einem Klick daneben.
+
+### Added
+- Rechner: „Als Investition übernehmen“ füllt die Investitionsmaske mit den berechneten Käufen.
+- Alle drei Arbeitsfenster zeigen Konten und Positionen mit Symbol-Kästchen wie in den Einstellungen ohne farbige Ränder.
+- Rechner: Je Position eine Karte mit dem Kaufbetrag groß und der Stückzahl klein; Käufe stehen oben, die Gesamtsumme steht klein beim Restbetrag.
+- Rechner: Positionen mit Zielanteil erscheinen auch ohne hinterlegten Kurs; leere Kursfelder zeigen „z. B. 100“. Gerechnet wird nur mit den Kursen aus den Feldern (vorausgefüllt mit dem letzten verfügbaren); fehlt einer, wird nicht gerechnet. Neue Texte: „Verfügbarer Betrag“, „Investition“, „Restbetrag“, ohne Hinweis zu den Kursen.
+
+## 2026-12-12 (Einstellungen: Feinschliff)
+
+### Changed
+- Liste ohne zweite Zeile, Symbol-Suche ohne automatischen Cursor und Lösch-Kreuz mit mehr Abstand zur Lupe, Zielanteil ohne Pfeile, Depot-Link heißt „Link zum Broker“.
+
 ## 2026-12-06 (Einstellungen: Liste und Details)
 
 ### Changed

@@ -15,11 +15,11 @@ export function formatKursInput(n: number): string {
   return n.toFixed(2).replace(".", ",");
 }
 
-// Ein leeres oder ungültiges Kursfeld fällt auf den zuletzt hinterlegten DB-Kurs zurück, statt die
-// Position (bei Kurs 0) aus der Berechnung verschwinden zu lassen.
-export function effektiverKurs(overrideStr: string | undefined, fallbackKurs: number | null): number | null {
-  const n = overrideStr === undefined ? NaN : parseBetrag(overrideStr);
-  return n > 0 ? n : fallbackKurs;
+// Gerechnet wird nur mit dem, was im Feld steht: leer, 0 oder ungültig heißt „kein Kurs“, der
+// gespeicherte Kurs springt nicht ein.
+export function effektiverKurs(eingabe: string | undefined): number | null {
+  const n = parseBetrag(eingabe ?? "");
+  return n > 0 ? n : null;
 }
 
 export const hatZielAnteil = (p: { zielAnteil: number | null }): boolean => p.zielAnteil !== null && p.zielAnteil > 0;
@@ -31,7 +31,7 @@ export function positionenMitEingabeKurs(
 ): AktuellePosition[] {
   return positionen.map((p) => {
     if (!hatZielAnteil(p)) return p;
-    const kurs = effektiverKurs(kursStr[p.id], p.kurs);
+    const kurs = effektiverKurs(kursStr[p.id]);
     // Wie bisher `anteile * kurs`: fehlende Werte (null) zählen als 0.
     return { ...p, kurs, wert: Number(p.anteile) * Number(kurs) };
   });

@@ -202,12 +202,12 @@ test('Rebalancing-Betrag: Tausenderpunkte erlaubt, Ungültiges wird 0', () => {
   assert.equal(formatKursInput(12.3), '12,30');
 });
 
-test('Rebalancing-Kurs: leer, 0 oder ungültig fällt auf gespeicherten Kurs zurück', () => {
-  assert.equal(effektiverKurs(undefined, 50), 50);
-  assert.equal(effektiverKurs('', 50), 50);
-  assert.equal(effektiverKurs('0', 50), 50);
-  assert.equal(effektiverKurs('-3', 50), 50);
-  assert.equal(effektiverKurs('55,5', 50), 55.5);
+test('Rebalancing-Kurs: nur der Feldinhalt zählt, leer, 0 oder ungültig ist kein Kurs', () => {
+  assert.equal(effektiverKurs(undefined), null);
+  assert.equal(effektiverKurs(''), null);
+  assert.equal(effektiverKurs('0'), null);
+  assert.equal(effektiverKurs('-3'), null);
+  assert.equal(effektiverKurs('55,5'), 55.5);
 });
 
 test('Rebalancing: Kurs-Eingabe nur für Positionen mit Zielanteil', () => {

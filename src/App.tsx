@@ -16,7 +16,7 @@ import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./dat
 import { sichereDauerhaftenSpeicher } from "./daten/speicher.ts";
 import { fmtZeitpunkt } from "./lib/format.ts";
 import { sichtbareMonate, standDatumFuerTab } from "./lib/monatsauswahl.ts";
-import { aktuellePositionenMitBestand } from "./lib/aktuellePositionen.ts";
+import { positionenFuerRebalancing } from "./lib/aktuellePositionen.ts";
 import { SEITEN_TITEL, seiteAusAdresse, adresseFuerSeite, type Seite } from "./lib/seiten.ts";
 import type { Zustand } from "./daten/datenschicht.ts";
 import type { Eintrag } from "./lib/typen.ts";
@@ -26,6 +26,8 @@ interface EintragsMaske {
   art: "bestand" | "investition" | null;
   /** Fest zu bearbeitender Monat; `null` = frei wählbar. */
   monat: string | null;
+  /** Käufe aus dem Rebalancing-Rechner für die Investitionsmaske. */
+  vorgabe?: Record<string, number>;
 }
 
 const meldung = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -74,7 +76,7 @@ export default function App() {
   // Der Rebalancing-Rechner hängt jetzt am globalen Menü statt am Depot-Tab, ist also
   // unabhängig vom aktuell aktiven Tab nutzbar — die Positionsdaten werden hier einmal
   // zentral ermittelt.
-  const positionenFuerRebalancing = aktuellePositionenMitBestand(entries, positionen);
+  const rebalancingPositionen = positionenFuerRebalancing(entries, positionen);
 
   const sichtbareEntries = sichtbareMonate(entries);
   const standDatum = standDatumFuerTab(entries, seite);
@@ -259,12 +261,20 @@ export default function App() {
           positionen={positionen}
           entries={entries}
           lockedMonat={entryModal.monat}
+          vorgabe={entryModal.vorgabe}
           onClose={closeEntryModal}
           onSaved={handleEntrySaved}
         />
       )}
       {rebalancingOpen && (
-        <RebalancingModal positionen={positionenFuerRebalancing} onClose={() => setRebalancingOpen(false)} />
+        <RebalancingModal
+          positionen={rebalancingPositionen}
+          onClose={() => setRebalancingOpen(false)}
+          onUebernehmen={(vorgabe) => {
+            setRebalancingOpen(false);
+            setEntryModal({ open: true, art: "investition", monat: null, vorgabe });
+          }}
+        />
       )}
     </div>
   );

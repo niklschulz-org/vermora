@@ -1,12 +1,14 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Wallet, TrendingUp, AlertTriangle } from "lucide-react";
-import { MONAT_NAMEN } from "../lib/monat.ts";
+import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
-import { hatEchtenDepotBestand } from "../lib/berechnungen.ts";
+import { parseNum, positionenOhneKurs, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import { hatEchtenDepotBestand, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
+import { SymbolName } from "./Avatar.tsx";
+import { getKontoIcon } from "../lib/kontoIcons.ts";
+import { getPositionIcon } from "../lib/positionIcons.ts";
 import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
-import Dialog from "./Dialog.tsx";
+import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
 
 interface Props {
   konten: Konto[];
@@ -158,44 +160,40 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
     }
   };
 
-  const titel = istGesperrt ? `${lockedMonat} bearbeiten` : "Neuer Bestand";
+  const titel = istGesperrt ? "Bestand bearbeiten" : "Neuer Bestand";
 
   return (
-    <Dialog titel={titel} onClose={onClose} onSubmit={handleSubmit} aktionen={<>
+    <Arbeitsfenster
+      titel={titel}
+      monat={<MonatsWahl monatName={monatName} jahr={jahr} gesperrt={istGesperrt} onChange={(m, j) => { setMonatName(m); setJahr(j); }} />}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      aktionen={<>
         <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
         <button type="submit" className="btn-primary" disabled={saving}>
           {confirmUeberschreiben || kursWarnung ? "Trotzdem speichern" : "Speichern"}
         </button>
-        </>}>
-
-        {istGesperrt ? (
-          <div className="field" style={{ marginBottom: "var(--abstand-4)" }}>
-            <span>Monat</span>
-            <input type="text" value={lockedMonat} disabled />
-          </div>
-        ) : (
-          <div className="field-grid">
-            <label className="field">
-              <span>Monat</span>
-              <select value={monatName} onChange={(e) => setMonatName(e.target.value)}>
-                {MONAT_NAMEN.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              <span>Jahr</span>
-              <select value={jahr} onChange={(e) => setJahr(e.target.value)}>
-                {jahreOptionen().map((j) => <option key={j} value={j}>20{j}</option>)}
-              </select>
-            </label>
+      </>}
+      hinweise={<>
+        {confirmUeberschreiben && (
+          <div className="warn-box">
+            <AlertTriangle size={14} />
+            Für {monat} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
           </div>
         )}
+        {kursWarnung && (
+          <div className="warn-box">
+            <AlertTriangle size={14} />
+            Bei {kursWarnung.join(", ")} fehlt der Kurs. Ohne Kurs zählt die Position im Depotwert als 0 €.
+          </div>
+        )}
+        {error && <div className="form-error">{error}</div>}
+      </>}
+    >
 
         {fieldKonten.length > 0 && (
-          <div className="modal-section section-konten">
-            <div className="modal-section-head">
-              <Wallet size={13} />
-              Konten
-            </div>
+          <div className="modal-section">
+            <div className="modal-section-head">Konten (€)</div>
             {!istGesperrt && (
               <CsvImportKonto
                 konten={fieldKonten}
@@ -205,26 +203,21 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
                 onErgebnis={(id, wert) => setKontoWerte((w) => ({ ...w, [id]: wert }))}
               />
             )}
-            <div className="field-grid">
-              {fieldKonten.map((k) => (
-                <label key={k.id} className="field">
-                  <span>{k.name} (€)</span>
-                  <input inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
-                </label>
-              ))}
-            </div>
+            {fieldKonten.map((k) => (
+              <label key={k.id} className="field zeilen-feld">
+                <SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />
+                <input inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
+              </label>
+            ))}
           </div>
         )}
 
         {fieldPositionen.length > 0 && (
-          <div className="modal-section section-depot">
-            <div className="modal-section-head">
-              <TrendingUp size={13} />
-              Depot-Bestand
-            </div>
+          <div className="modal-section">
+            <div className="modal-section-head">Depot-Bestand</div>
             {fieldPositionen.map((p) => (
               <div key={p.id}>
-                <div className="field-subhead">{p.name}</div>
+                <div className="depot-name"><SymbolName Symbol={getPositionIcon(p.icon)} farbe={farbeFuerPosition(p)} name={p.name} /></div>
                 <div className="field-grid">
                   <label className="field">
                     <span>Anteile</span>
@@ -245,23 +238,6 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
             Keine aktiven Konten oder Positionen. Lege zuerst welche über die Verwaltung an.
           </div>
         )}
-
-        {confirmUeberschreiben && (
-          <div className="warn-box">
-            <AlertTriangle size={14} />
-            Für {monat} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
-          </div>
-        )}
-
-        {kursWarnung && (
-          <div className="warn-box">
-            <AlertTriangle size={14} />
-            Bei {kursWarnung.join(", ")} fehlt der Kurs. Ohne Kurs zählt die Position im Depotwert als 0 €.
-          </div>
-        )}
-
-        {error && <div className="form-error">{error}</div>}
-
-    </Dialog>
+    </Arbeitsfenster>
   );
 }

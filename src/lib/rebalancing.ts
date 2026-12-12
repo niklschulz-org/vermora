@@ -44,6 +44,12 @@ export function berechneRebalancing(positionen: readonly AktuellePosition[], ein
   const gesamtVorher = positionen.reduce((sum, p) => sum + p.wert, 0);
   const kandidaten = positionen.filter(istKandidat);
 
+  // Fehlt bei einer Position mit Zielanteil der Kurs, ist auch ihr Wert unbekannt – dann wird gar
+  // nicht gerechnet, statt sie stillschweigend wegzulassen.
+  if (positionen.some((p) => p.zielAnteil !== null && p.zielAnteil > 0 && !(p.kurs !== null && p.kurs > 0))) {
+    return { fehler: "Trage für jede Position einen Kurs ein.", gesamtVorher: 0, restbetrag: 0, positionen: [] };
+  }
+
   if (kandidaten.length === 0) {
     return { fehler: "Lege für mindestens eine Position einen Zielanteil fest, um den Rechner zu nutzen.", gesamtVorher, restbetrag: 0, positionen: [] };
   }
@@ -80,7 +86,7 @@ export function berechneRebalancing(positionen: readonly AktuellePosition[], ein
 
   if (einzahlung < guenstigsterKurs - EPS) {
     return {
-      fehler: "Der Einzahlungsbetrag reicht nicht aus, um mindestens einen Anteil zu kaufen.",
+      fehler: "Der verfügbare Betrag reicht nicht aus, um mindestens einen Anteil zu kaufen.",
       gesamtVorher,
       restbetrag: einzahlung,
       positionen: ohneKauf(),

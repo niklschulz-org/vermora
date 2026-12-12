@@ -32,7 +32,7 @@ test('Ohne Einzahlung: Ruhezustand, Kandidaten ohne Kauf mit heutigem Anteil', (
 
 test('Einzahlung kleiner als günstigster Kurs: Hinweis, Betrag bleibt Rest', () => {
   const e = berechneRebalancing(depot(), 20);
-  assert.equal(e.fehler, 'Der Einzahlungsbetrag reicht nicht aus, um mindestens einen Anteil zu kaufen.');
+  assert.equal(e.fehler, 'Der verfügbare Betrag reicht nicht aus, um mindestens einen Anteil zu kaufen.');
   assert.equal(e.restbetrag, 20);
   assert.deepEqual(kurz(e), [['welt', 0], ['schwellen', 0]]);
 });

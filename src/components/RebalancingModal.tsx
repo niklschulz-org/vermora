@@ -1,53 +1,60 @@
 import { useMemo, useState } from "react";
-import { Wallet } from "lucide-react";
-import { berechneRebalancing } from "../lib/rebalancing.ts";
+import { berechneRebalancing, type RebalancingPosition } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
-import Dialog from "./Dialog.tsx";
+import { SymbolName } from "./Avatar.tsx";
+import Arbeitsfenster, { ErgebnisZeile, ErgebnisPosten } from "./Arbeitsfenster.tsx";
 
-interface AllokationsZeileProps {
-  label: string;
-  /** `null` = noch nichts zu zeigen (Strich). */
-  prozent: number | null;
-  ziel?: number;
-  color: string;
-}
+const balken = (prozent: number) => `${Math.min(100, Math.max(0, prozent))}%`;
 
-function AllokationsZeile({ label, prozent, ziel, color }: AllokationsZeileProps) {
+// Ergebnis je Position: der Kaufbetrag steht groß, die Stückzahl klein daneben. Ein Balken zeigt den
+// Anteil (kräftig), bei einem Zuwachs hell abgesetzt, und das Ziel (Strich); darunter steht beides als Text.
+function KaufKarte({ position: p, gerechnet }: { position: RebalancingPosition; gerechnet: boolean }) {
+  const kauf = p.kaufAnteile > 0;
+  const vorher = p.anteilVorherProzent;
+  const nachher = gerechnet ? p.anteilNachherProzent : vorher;
   return (
-    <div className="rebalancing-bar-row">
-      <span className="rebalancing-bar-label">{label}</span>
-      <div className="alloc-track rebalancing-track">
-        {prozent !== null && (
-          <div className="alloc-fill" style={{ width: `${Math.min(100, Math.max(0, prozent))}%`, background: color }} />
-        )}
-        {ziel !== undefined && (
-          <div className="alloc-ziel" style={{ left: `${Math.min(100, Math.max(0, ziel))}%` }} title={`Ziel: ${fmtPct(ziel)}`} />
-        )}
+    <ErgebnisPosten
+      Symbol={p.icon}
+      farbe={p.color}
+      name={p.name}
+      betont={kauf}
+      wert={gerechnet ? fmtEURFull(p.kaufWert) : "–"}
+      zusatz={gerechnet ? (kauf ? `${fmtAnteileGanz(p.kaufAnteile)} Anteile` : "Kein Kauf") : undefined}
+    >
+      <div className="alloc-track posten-balken" aria-hidden="true">
+        <div className="alloc-fill zuwachs" style={{ width: balken(nachher), background: p.color }} />
+        <div className="alloc-fill" style={{ width: balken(Math.min(vorher, nachher)), background: p.color }} />
+        <div className="alloc-ziel" style={{ left: balken(p.zielAnteil) }} />
       </div>
-      <span className="rebalancing-bar-value num">{prozent === null ? "–" : fmtPct(prozent)}</span>
-    </div>
+      <div className="posten-fuss num">
+        <span>{fmtPct(vorher)}{gerechnet && ` → ${fmtPct(nachher)}`}</span>
+        <span>Ziel {fmtPct(p.zielAnteil)}</span>
+      </div>
+    </ErgebnisPosten>
   );
 }
 
 interface Props {
   positionen: AktuellePosition[];
   onClose: () => void;
+  /** Berechnete Käufe (€ je Position) in die Investitionsmaske übernehmen. */
+  onUebernehmen: (kaeufe: Record<string, number>) => void;
 }
 
-export default function RebalancingModal({ positionen, onClose }: Props) {
+export default function RebalancingModal({ positionen, onClose, onUebernehmen }: Props) {
   const [einzahlungStr, setEinzahlungStr] = useState("");
   const einzahlung = parseBetrag(einzahlungStr);
   const hatKandidaten = positionen.some(hatZielAnteil);
 
-  // Kurs-Eingaben je Position, vorausgefüllt mit dem zuletzt hinterlegten DB-Kurs — rein lokal für
-  // diese Berechnung, wird nicht gespeichert.
+  // Kurs-Eingaben je Position, mit dem letzten verfügbaren Kurs vorausgefüllt. Gerechnet wird nur mit
+  // dem Inhalt der Felder; gespeichert wird er nicht.
   const [kursStr, setKursStr] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       positionen
         .filter(hatZielAnteil)
-        // Ohne hinterlegten Kurs bleibt das Feld leer (vorher brach der Rechner hier ab).
+        // Ohne bekannten Kurs bleibt das Feld leer.
         .map((p) => [p.id, p.kurs === null ? "" : formatKursInput(p.kurs)])
     )
   );
@@ -56,87 +63,84 @@ export default function RebalancingModal({ positionen, onClose }: Props) {
 
   const ergebnis = useMemo(() => berechneRebalancing(positionenMitKurs, einzahlung), [positionenMitKurs, einzahlung]);
 
+  // Die Kursfelder stehen für jede Position mit Zielanteil da, auch bei leerem Feld.
+  const zielPositionen = positionenMitKurs.filter(hatZielAnteil);
+  const ohneKurs = zielPositionen.filter((p) => p.kurs === null);
+  const kaeufe = ergebnis.positionen.filter((p) => p.kaufAnteile > 0);
+  const kaufSumme = kaeufe.reduce((s, p) => s + p.kaufWert, 0);
+
   return (
-    <Dialog titel="Rebalancing-Rechner" onClose={onClose} breit schliessenBeiKlickDaneben aktionen={<>
-        <button type="button" className="btn-primary" onClick={onClose}>Fertig</button>
-        </>}>
-
-        {!hatKandidaten ? (
-          <div className="form-error">
-            Lege für mindestens eine Depot-Position einen Zielanteil fest (Verwaltung → Depot), um den Rechner zu nutzen.
+    <Arbeitsfenster
+      titel="Rebalancing-Rechner"
+      onClose={onClose}
+      aktionen={<>
+        <button type="button" className="btn-secondary" onClick={onClose}>Schließen</button>
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={kaeufe.length === 0}
+          onClick={() => onUebernehmen(Object.fromEntries(kaeufe.map((p): [string, number] => [p.id, p.kaufWert])))}
+        >
+          Als Investition übernehmen
+        </button>
+      </>}
+      ergebnis={<>
+        {/* Positionen mit Kauf zuerst. */}
+        {[...ergebnis.positionen].sort((x, y) => y.kaufWert - x.kaufWert).map((p) => (
+          <KaufKarte key={p.id} position={p} gerechnet={einzahlung > 0} />
+        ))}
+        {ohneKurs.length > 0 && zielPositionen.map((p) => (
+          <div key={p.id} className="rebalancing-item">
+            <ErgebnisZeile label={p.name} wert={p.kurs === null ? "Kurs fehlt" : "–"} />
           </div>
-        ) : (
-          <>
-            <div className="field">
-              <label htmlFor="rebalancing-einzahlung">Einzahlungsbetrag</label>
-              <input
-                id="rebalancing-einzahlung"
-                type="text"
-                inputMode="decimal"
-                placeholder="z. B. 500"
-                value={einzahlungStr}
-                onChange={(e) => setEinzahlungStr(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <div className="rebalancing-hinweis">
-              Die Kurse sind mit den zuletzt eingetragenen Werten vorausgefüllt und lassen sich je Position
-              anpassen (keine automatischen Live-Kurse). Es werden ausschließlich Anteile zugekauft, nie verkauft.
-            </div>
-
-            <div className="rebalancing-status">{ergebnis.fehler || " "}</div>
-
-            {ergebnis.positionen.length > 0 && (
-              <>
-                <div className="rebalancing-liste">
-                  {ergebnis.positionen.map((p) => {
-                    const Icon = p.icon;
-                    return (
-                      <div key={p.id} className="rebalancing-item">
-                        <div className="rebalancing-item-head">
-                          <span className="rebalancing-name">
-                            {Icon && <Icon size={14} color={p.color} />}
-                            {p.name}
-                          </span>
-                          <span className={`rebalancing-kauf${p.kaufAnteile === 0 ? " leer" : ""}`}>
-                            {p.kaufAnteile > 0
-                              ? `Kauf von ${fmtAnteileGanz(p.kaufAnteile)} Anteilen (${fmtEURFull(p.kaufWert)})`
-                              : "Kein Kauf"}
-                          </span>
-                        </div>
-                        <div className="rebalancing-kurs-row">
-                          <label htmlFor={`rebalancing-kurs-${p.id}`}>Kurs</label>
-                          <input
-                            id={`rebalancing-kurs-${p.id}`}
-                            type="text"
-                            inputMode="decimal"
-                            className="rebalancing-kurs-input"
-                            value={kursStr[p.id] ?? ""}
-                            onChange={(e) => setKursStr((cur) => ({ ...cur, [p.id]: e.target.value }))}
-                          />
-                          <span className="rebalancing-kurs-suffix">€</span>
-                        </div>
-                        <AllokationsZeile label="Vorher" prozent={p.anteilVorherProzent} color={p.color} />
-                        <AllokationsZeile
-                          label="Nachher"
-                          prozent={einzahlung > 0 ? p.anteilNachherProzent : null}
-                          ziel={p.zielAnteil}
-                          color={p.color}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="rebalancing-rest">
-                  <Wallet size={13} />
-                  Verbleibender Restbetrag im Broker: <span className="num">{fmtEURFull(ergebnis.restbetrag)}</span>
-                </div>
-              </>
-            )}
-          </>
+        ))}
+        {ergebnis.positionen.length > 0 && (
+          <div className="posten-summen">
+            <ErgebnisZeile label="Investition gesamt" wert={kaeufe.length === 0 ? "–" : fmtEURFull(kaufSumme)} />
+            <ErgebnisZeile label="Restbetrag" wert={fmtEURFull(ergebnis.restbetrag)} />
+          </div>
         )}
+      </>}
+    >
+      {!hatKandidaten ? (
+        <div className="form-error">
+          Lege für mindestens eine Depot-Position einen Zielanteil fest (Einstellungen → Depot), um den Rechner zu nutzen.
+        </div>
+      ) : (
+        <>
+          <div className="field">
+            <label htmlFor="rebalancing-einzahlung">Verfügbarer Betrag (€)</label>
+            <input
+              id="rebalancing-einzahlung"
+              type="text"
+              inputMode="decimal"
+              placeholder="z. B. 500"
+              value={einzahlungStr}
+              onChange={(e) => setEinzahlungStr(e.target.value)}
+              autoFocus
+            />
+          </div>
+          <div className="rebalancing-status" role="status">{ergebnis.fehler}</div>
 
-    </Dialog>
+          {zielPositionen.length > 0 && (
+            <div className="modal-section">
+              <div className="modal-section-head">Kurse (€)</div>
+              {zielPositionen.map((p) => (
+                  <label key={p.id} className="field zeilen-feld">
+                    <SymbolName Symbol={p.icon} farbe={p.color} name={p.name} />
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="z. B. 100"
+                      value={kursStr[p.id] ?? ""}
+                      onChange={(e) => setKursStr((cur) => ({ ...cur, [p.id]: e.target.value }))}
+                    />
+                  </label>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </Arbeitsfenster>
   );
 }

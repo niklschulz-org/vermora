@@ -501,113 +501,33 @@ html, body {
 .invest-bar-gain.positiv { background: var(--tanne); }
 .invest-bar-gain.negativ { background: var(--rose); }
 
-.rebalancing-hinweis {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  color: var(--ink-muted);
-  line-height: 1.4;
-  margin: calc(-1 * var(--abstand-15)) 0 var(--abstand-4);
-}
 .rebalancing-status {
-  font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
   line-height: 1.4;
   color: var(--rose);
   min-height: 17px;
   margin-bottom: var(--abstand-25);
 }
-.rebalancing-liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--abstand-4);
-  margin-bottom: var(--abstand-4);
-}
 .rebalancing-item {
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-l);
-  padding: var(--abstand-3) var(--abstand-4) var(--abstand-4);
+  border-bottom: 1px solid var(--paper-line);
+  padding-bottom: var(--abstand-25);
 }
-.rebalancing-item-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--abstand-25);
-  margin-bottom: var(--abstand-25);
-  flex-wrap: wrap;
-}
-.rebalancing-name {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  font-weight: 600;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-2);
-}
-.rebalancing-kauf {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  font-weight: 500;
-  color: var(--tanne);
-}
-.rebalancing-kauf.leer { color: var(--ink-muted); font-weight: 400; }
-.rebalancing-kurs-row {
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-15);
-  margin-bottom: var(--abstand-25);
-}
-.rebalancing-kurs-row label {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  color: var(--ink-soft);
-}
-.rebalancing-kurs-input {
-  width: 80px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-s);
-  background: #fff;
-  padding: var(--abstand-15) var(--abstand-2);
-  color: var(--ink);
-}
-.rebalancing-kurs-suffix {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  color: var(--ink-soft);
-}
-.rebalancing-bar-row {
-  display: grid;
-  grid-template-columns: 52px 1fr 52px;
-  align-items: center;
-  gap: var(--abstand-25);
-  margin-top: var(--abstand-15);
-}
-.rebalancing-bar-label {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-klein);
-  color: var(--ink-soft);
-}
-.rebalancing-track { height: 6px; border-radius: 3px; overflow: hidden; }
-.rebalancing-track .alloc-fill { border-radius: 3px; }
-.rebalancing-bar-value {
-  font-size: var(--schrift-klein);
-  color: var(--ink-soft);
-  text-align: right;
-}
-.rebalancing-rest {
-  display: flex;
-  align-items: center;
-  gap: var(--abstand-2);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-text);
-  color: var(--ink-soft);
-  padding: var(--abstand-25) var(--abstand-3);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-m);
-  margin-bottom: var(--abstand-1);
-}
+.symbol-name { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; font-size: var(--schrift-betont); font-weight: 650; color: var(--ink); }
+.depot-name { margin-bottom: var(--abstand-2); }
+/* Ohne eigene Rahmen: nur eine Trennlinie zwischen den Positionen. */
+.posten { padding: var(--abstand-3) 0; border-bottom: 1px solid var(--paper-line); }
+.posten:first-child { padding-top: 0; }
+.posten-name { margin-bottom: var(--abstand-25); }
+.posten-werte { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--abstand-2); margin-bottom: var(--abstand-25); }
+.posten-werte strong { font-size: var(--schrift-kennzahl); font-weight: 650; color: var(--ink-soft); }
+.posten.betont .posten-werte strong { color: var(--ink); }
+.posten-werte span { font-size: var(--schrift-text); color: var(--ink-soft); }
+.posten.betont .posten-werte span { font-size: var(--schrift-betont); font-weight: 600; color: var(--ink); }
+.alloc-track.posten-balken { height: 8px; border-radius: 4px; }
+.posten-balken .alloc-fill { position: absolute; left: 0; top: 0; border-radius: 4px; }
+.posten-balken .alloc-fill.zuwachs { opacity: 0.4; }
+.posten-fuss { display: flex; justify-content: space-between; gap: var(--abstand-2); margin-top: var(--abstand-15); font-size: var(--schrift-klein); color: var(--ink-soft); }
+.posten-summen { color: var(--ink-soft); }
 
 .range-row {
   display: flex;
@@ -820,6 +740,41 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .modal-card .modal-actions { flex: none; padding-top: var(--abstand-3); border-top: 1px solid var(--paper-line); margin-top: var(--abstand-2); }
 .modal-card .modal-head { flex: none; }
 .modal-card.wide { max-width: 620px; }
+/* Arbeitsfenster (ADR 0010): feste Größe, Eingabe links, Ergebnis rechts. */
+.modal-card.arbeit { max-width: 880px; height: min(680px, 90vh); max-height: 90vh; }
+.arbeit-hinweise { position: sticky; bottom: 0; background: var(--paper); }
+.modal-card.arbeit .modal-head > span { flex: 1; }
+.modal-card.arbeit .modal-head > span span { flex: none; }
+.arbeit-titel { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: var(--abstand-3); margin-right: var(--abstand-4); }
+.monats-wahl { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-betont); font-weight: 500; }
+.monats-wahl-text { min-width: 80px; text-align: center; }
+.monats-wahl .icon-btn:disabled { opacity: 0.3; cursor: default; }
+.arbeit-raster { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--abstand-4); min-height: 100%; }
+.arbeit-ergebnis { background: var(--btn-disabled-bg); border-radius: var(--rundung-l); padding: var(--abstand-4); }
+/* Das Ergebnis bleibt stehen, während man links durch lange Listen scrollt. */
+.arbeit-ergebnis { position: sticky; top: 0; align-self: start; min-height: 100%; }
+.field.zeilen-feld { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
+.field.zeilen-feld input { width: 140px; flex: none; text-align: right; }
+.ergebnis-zeile {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  padding: var(--abstand-2) 0;
+  border-bottom: 1px solid var(--paper-line);
+  font-size: var(--schrift-text);
+}
+.ergebnis-zeile .num { text-align: right; }
+.ergebnis-zusatz { display: block; font-size: var(--schrift-klein); color: var(--ink-soft); }
+.rebalancing-item .ergebnis-zeile { border-bottom: 0; }
+.ergebnis-hinweis { font-size: var(--schrift-klein); color: var(--ink-soft); line-height: 1.4; margin-top: var(--abstand-3); }
+/* iPhone: ganzer Bildschirm, Ergebnis unter den Eingaben. */
+@media (max-width: 767px) {
+  .modal-overlay.arbeit-overlay { padding: 0; }
+  .modal-card.arbeit { height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .arbeit-raster { grid-template-columns: minmax(0, 1fr); min-height: 0; align-content: start; }
+  .arbeit-ergebnis { position: static; min-height: 0; }
+}
+
 .modal-head {
   display: flex;
   justify-content: space-between;
@@ -839,8 +794,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   padding: var(--abstand-4) var(--abstand-4) var(--abstand-1);
   margin-bottom: var(--abstand-4);
 }
-.section-konten { border-left: 3px solid var(--tanne); }
-.section-depot { border-left: 3px solid var(--btn-primary-bg); }
 .modal-section-head {
   display: flex;
   align-items: center;
@@ -992,6 +945,12 @@ table.ledger td.actions-cell { white-space: nowrap; }
 }
 .btn-primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
 .btn-primary:active { background: var(--btn-primary-active); border-color: var(--btn-primary-active); }
+.btn-primary:disabled, .btn-primary:disabled:hover {
+  background: var(--btn-disabled-bg);
+  border-color: var(--paper-line);
+  color: var(--ink-soft);
+  cursor: default;
+}
 .btn-secondary {
   background: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);

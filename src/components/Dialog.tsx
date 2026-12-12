@@ -18,9 +18,11 @@ interface Props {
   aktionen?: ReactNode;
   /** Breiteres Fenster (Einstellungen, Rechner). */
   breit?: boolean;
+  /** Großes Fenster mit fester Größe für die Werkzeuge (ADR 0010). */
+  arbeitsfenster?: boolean;
   schliessenBeiKlickDaneben?: boolean;
   /** Gesetzt: Der Dialog ist ein Formular, Enter bzw. der Submit-Knopf ruft dies auf. */
-  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+  onSubmit?: ((e: FormEvent<HTMLFormElement>) => void) | undefined;
 }
 
 const FOKUSSIERBAR =
@@ -28,7 +30,7 @@ const FOKUSSIERBAR =
 
 const sichtbar = (el: HTMLElement) => el.offsetParent !== null || el === document.activeElement;
 
-export default function Dialog({ titel, onClose, children, aktionen, breit = false, schliessenBeiKlickDaneben = false, onSubmit }: Props) {
+export default function Dialog({ titel, onClose, children, aktionen, breit = false, arbeitsfenster = false, schliessenBeiKlickDaneben = false, onSubmit }: Props) {
   const titelId = useId();
   const karteRef = useRef<HTMLElement | null>(null);
   const inhaltRef = useRef<HTMLDivElement>(null);
@@ -96,7 +98,7 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
     karteRef.current = el;
   };
   const gemeinsam = {
-    className: `modal-card${breit ? " wide" : ""}`,
+    className: `modal-card${breit ? " wide" : ""}${arbeitsfenster ? " arbeit" : ""}`,
     role: "dialog",
     "aria-modal": true,
     "aria-labelledby": titelId,
@@ -105,7 +107,7 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
 
   return (
     <div
-      className="modal-overlay"
+      className={`modal-overlay${arbeitsfenster ? " arbeit-overlay" : ""}`}
       onMouseDown={(ev) => {
         if (schliessenBeiKlickDaneben && ev.target === ev.currentTarget) onClose();
       }}

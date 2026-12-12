@@ -7,6 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import { FARB_OPTIONEN } from "../lib/farben.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
 import Dialog from "./Dialog.tsx";
+import Avatar from "./Avatar.tsx";
 import IconAuswahl from "./IconAuswahl.tsx";
 import FarbAuswahl from "./FarbAuswahl.tsx";
 
@@ -57,19 +58,6 @@ const ANWEISUNG: ScreenReaderInstructions = {
 
 const farbeCss = (farbe: string) => FARB_OPTIONEN.find((f) => f.key === farbe)?.css ?? FARB_OPTIONEN[0]?.css ?? "var(--blau)";
 
-function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: string; gross?: boolean }) {
-  const css = farbeCss(farbe);
-  return (
-    <span
-      className={`asset-avatar${gross ? " gross" : ""}`}
-      style={{ background: `color-mix(in srgb, ${css} 16%, transparent)`, color: css }}
-      aria-hidden="true"
-    >
-      <Symbol size={gross ? 22 : 16} />
-    </span>
-  );
-}
-
 interface ZeileProps {
   item: AssetEintrag;
   Symbol: LucideIcon;
@@ -106,7 +94,7 @@ function Zeile({ item, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
         <span className="asset-griff leer" aria-hidden="true" />
       )}
       <button type="button" className="asset-zeile-haupt" aria-current={gewaehlt ? "true" : undefined} onClick={onWaehlen}>
-        <Avatar Symbol={Symbol} farbe={item.farbe} />
+        <Avatar Symbol={Symbol} farbe={farbeCss(item.farbe)} />
         <span className="asset-zeile-text">
           <span className="asset-zeile-name">{item.name}</span>
         </span>
@@ -243,7 +231,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
         {gewaehlt && Symbol ? (
           <div className="asset-detail" id={detailId} key={gewaehlt.id}>
             <div className="asset-detail-kopf">
-              <Avatar Symbol={Symbol} farbe={gewaehlt.farbe} gross />
+              <Avatar Symbol={Symbol} farbe={farbeCss(gewaehlt.farbe)} gross />
               <span className="asset-detail-titel">{gewaehlt.name}</span>
             </div>
 

@@ -1,7 +1,7 @@
 // Aktueller Depotbestand je Position (nur erfundene Daten).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aktuellePositionenMitBestand } from '../src/lib/aktuellePositionen.ts';
+import { aktuellePositionenMitBestand, positionenFuerRebalancing } from '../src/lib/aktuellePositionen.ts';
 import { getPositionIcon } from '../src/lib/positionIcons.ts';
 import { eintraege, positionen } from './testdaten.js';
 
@@ -36,4 +36,23 @@ test('Position ohne Eintrag in der Verwaltung: Name = ID, kein Zielanteil', () =
 test('Ohne jeden Bestand: leere Liste', () => {
   assert.deepEqual(aktuellePositionenMitBestand([], positionen), []);
   assert.deepEqual(aktuellePositionenMitBestand(eintraege.slice(3, 5), positionen), []);
+});
+
+test('Rechner: neue Position mit Zielanteil erscheint ohne Kurs, inaktive nicht', () => {
+  const basis = { kuerzel: '', icon: 'globe', farbe: 'blau', zielAnteil: 50 };
+  const liste = positionenFuerRebalancing([], [
+    { ...basis, id: 'neu', name: 'Neu Test' },
+    { ...basis, id: 'aus', name: 'Aus Test', aktiv: false },
+    { ...basis, id: 'ohneZiel', name: 'Ohne Ziel Test', zielAnteil: null },
+  ]);
+  assert.deepEqual(liste.map((p) => [p.id, p.kurs, p.anteile, p.wert]), [['neu', null, null, 0]]);
+});
+
+test('Rechner: letzter verfügbarer Kurs füllt das Feld, auch aus einem früheren Monat', () => {
+  const position = { id: 'p', name: 'P Test', kuerzel: '', icon: 'globe', farbe: 'blau', zielAnteil: 50 };
+  const [p] = positionenFuerRebalancing([
+    { monat: 'Okt 26', konten: {}, positionen: { p: { anteile: 1, kurs: 80 } } },
+    { monat: 'Nov 26', konten: {}, positionen: { p: { anteile: 2, kurs: null } } },
+  ], [position]);
+  assert.equal(p.kurs, 80);
 });
