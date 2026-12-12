@@ -40,8 +40,6 @@ interface Props<T extends AssetEintrag> {
   items: T[];
   iconOptionen: readonly { key: string; label: string; suche: string }[];
   getIcon: (key: unknown) => LucideIcon;
-  /** Zweite Zeile in der Liste, z. B. „Ohne Link“. */
-  untertitel: (item: T) => string;
   /** Weitere Felder im Detail (Link, Zielanteil). */
   detailFelder: (item: T, speichere: (aenderung: Aenderung) => void) => ReactNode;
   /** Felder über Liste und Detail, z. B. der Depot-Link. */
@@ -74,14 +72,13 @@ function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: s
 
 interface ZeileProps {
   item: AssetEintrag;
-  untertitel: string;
   Symbol: LucideIcon;
   gewaehlt: boolean;
   onWaehlen: () => void;
   sortierbar: boolean;
 }
 
-function Zeile({ item, untertitel, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
+function Zeile({ item, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     disabled: !sortierbar,
@@ -112,7 +109,6 @@ function Zeile({ item, untertitel, Symbol, gewaehlt, onWaehlen, sortierbar }: Ze
         <Avatar Symbol={Symbol} farbe={item.farbe} />
         <span className="asset-zeile-text">
           <span className="asset-zeile-name">{item.name}</span>
-          <span className="asset-zeile-sub">{untertitel}</span>
         </span>
       </button>
     </div>
@@ -120,7 +116,7 @@ function Zeile({ item, untertitel, Symbol, gewaehlt, onWaehlen, sortierbar }: Ze
 }
 
 export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
-  const { titel, art, items, iconOptionen, getIcon, untertitel, detailFelder, kopf, onNeu, onAendern, onLoeschen, onReihenfolge } = props;
+  const { titel, art, items, iconOptionen, getIcon, detailFelder, kopf, onNeu, onAendern, onLoeschen, onReihenfolge } = props;
   const [auswahlId, setAuswahlId] = useState<string | null>(null);
   const [frischId, setFrischId] = useState<string | null>(null);
   const [inaktivOffen, setInaktivOffen] = useState(false);
@@ -207,7 +203,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
                 <Zeile
                   key={item.id}
                   item={item}
-                  untertitel={untertitel(item)}
                   Symbol={getIcon(item.icon)}
                   gewaehlt={gewaehlt?.id === item.id}
                   onWaehlen={() => setAuswahlId(item.id)}
@@ -235,7 +230,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
                 <Zeile
                   key={item.id}
                   item={item}
-                  untertitel={untertitel(item)}
                   Symbol={getIcon(item.icon)}
                   gewaehlt={gewaehlt?.id === item.id}
                   onWaehlen={() => setAuswahlId(item.id)}

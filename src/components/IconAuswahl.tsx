@@ -24,10 +24,9 @@ function Raster({ value, onChange, optionen, getIcon, schliessen }: Props & { sc
       <label className="icon-auswahl-suche">
         <Search size={14} aria-hidden="true" />
         <input
-          type="search"
+          type="text"
           placeholder="Symbol suchen"
           aria-label="Symbol suchen"
-          autoFocus
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
         />

@@ -1122,7 +1122,9 @@ table.ledger td.actions-cell { white-space: nowrap; }
   min-height: 44px;
   box-sizing: border-box;
 }
-.asset-feld-zeile .ziel-input { flex: none; width: 120px; }
+.asset-feld-zeile .ziel-input { flex: none; width: 120px; appearance: textfield; -moz-appearance: textfield; }
+.ziel-input::-webkit-outer-spin-button,
+.ziel-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .asset-einheit { color: var(--ink-soft); font-size: var(--schrift-text); }
 .asset-feld-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--abstand-3); }
 .asset-schalter-zeile { display: flex; align-items: center; justify-content: space-between; font-size: var(--schrift-text); color: var(--ink); }
@@ -1226,7 +1228,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .icon-auswahl-suche {
   display: flex;
   align-items: center;
-  gap: var(--abstand-2);
+  gap: var(--abstand-3);
   padding: 0 var(--abstand-2);
   margin-bottom: var(--abstand-2);
   border: 1px solid var(--paper-line);

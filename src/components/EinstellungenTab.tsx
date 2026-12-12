@@ -8,7 +8,6 @@ import {
 import { KONTO_ICON_OPTIONEN, getKontoIcon } from "../lib/kontoIcons.ts";
 import { POSITION_ICON_OPTIONEN, getPositionIcon } from "../lib/positionIcons.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
-import { fmtPct } from "../lib/format.ts";
 import { useState } from "react";
 import type { Konto, Position } from "../lib/typen.ts";
 import AssetBereich, { type Aenderung } from "./AssetBereich.tsx";
@@ -127,7 +126,6 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         items={konten.map((k) => ({ ...k, aktiv: k.aktiv }))}
         iconOptionen={KONTO_ICON_OPTIONEN}
         getIcon={getKontoIcon}
-        untertitel={(k) => (k.link ? "Online-Banking verknüpft" : "Ohne Link")}
         detailFelder={(k, speichere) => (
           <LinkFeld
             label="Link zum Online-Banking"
@@ -158,7 +156,6 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         items={positionen.map((p) => ({ ...p, aktiv: p.aktiv !== false }))}
         iconOptionen={POSITION_ICON_OPTIONEN}
         getIcon={getPositionIcon}
-        untertitel={(p) => (p.zielAnteil !== null ? `Ziel ${fmtPct(p.zielAnteil)}` : "Kein Ziel")}
         kopf={
           <div className="asset-kopf-feld">
             <label htmlFor={depotLinkId}>Link zum Online-Banking (Depot)</label>
