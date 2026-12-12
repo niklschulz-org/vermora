@@ -85,6 +85,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         </button>
       </>}
       ergebnis={<>
+        <div className="rebalancing-status" role="status">{ergebnis.fehler}</div>
         {/* Positionen mit Kauf zuerst. */}
         {[...ergebnis.positionen].sort((x, y) => y.kaufWert - x.kaufWert).map((p) => (
           <KaufKarte key={p.id} position={p} gerechnet={einzahlung > 0} />
@@ -108,20 +109,21 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         </div>
       ) : (
         <>
-          <div className="field">
-            <label htmlFor="rebalancing-einzahlung">Verfügbarer Betrag (€)</label>
-            <input
-              id="rebalancing-einzahlung"
-              type="text"
-              inputMode="decimal"
-              placeholder="z. B. 500"
-              value={einzahlungStr}
-              onChange={(e) => setEinzahlungStr(e.target.value)}
-              autoFocus
-            />
+          {/* Gleicher Aufbau wie die Kurs-Zeilen darunter. */}
+          <div className="modal-section">
+            <label className="field zeilen-feld">
+              <span className="symbol-name">Verfügbarer Betrag (€)</span>
+              <input
+                id="rebalancing-einzahlung"
+                type="text"
+                inputMode="decimal"
+                placeholder="z. B. 500"
+                value={einzahlungStr}
+                onChange={(e) => setEinzahlungStr(e.target.value)}
+                autoFocus
+              />
+            </label>
           </div>
-          <div className="rebalancing-status" role="status">{ergebnis.fehler}</div>
-
           {zielPositionen.length > 0 && (
             <div className="modal-section">
               <div className="modal-section-head">Kurse (€)</div>

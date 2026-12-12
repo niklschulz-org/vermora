@@ -505,9 +505,9 @@ html, body {
   font-size: var(--schrift-text);
   line-height: 1.4;
   color: var(--rose);
-  min-height: 17px;
-  margin-bottom: var(--abstand-25);
+  margin-bottom: var(--abstand-3);
 }
+.rebalancing-status:empty { margin: 0; }
 .rebalancing-item {
   border-bottom: 1px solid var(--paper-line);
   padding-bottom: var(--abstand-25);
