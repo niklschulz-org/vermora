@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-// Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Einstellungen, Rechner).
+// Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Einstellungen, Werkzeuge).
 export default function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: string; gross?: boolean }) {
   return (
     <span
@@ -17,7 +17,7 @@ export default function Avatar({ Symbol, farbe, gross = false }: { Symbol: Lucid
 export function SymbolName({ Symbol, farbe, name }: { Symbol: LucideIcon; farbe: string; name: string }) {
   return (
     <span className="symbol-name">
-      <Avatar Symbol={Symbol} farbe={farbe} gross />
+      <Avatar Symbol={Symbol} farbe={farbe} />
       {name}
     </span>
   );
