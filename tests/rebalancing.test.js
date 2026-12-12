@@ -72,3 +72,19 @@ test('Nie Verkäufe, nie mehr ausgeben als eingezahlt', () => {
     assert.ok(Math.abs(ausgegeben + e.restbetrag - einzahlung) < 1e-6, `${einzahlung}`);
   }
 });
+
+test('Heutiger Anteil kommt aus dem Bestand, der Anteil danach aus den Eingabe-Kursen', () => {
+  const p = (id, kurs, zielAnteil) => ({ id, name: id, color: '', anteile: 10, kurs, wert: 10 * kurs, zielAnteil });
+  const bestand = [p('a', 100, 50), p('b', 100, 50)];
+  const eingabe = [p('a', 300, 50), p('b', 100, 50)];
+  const { positionen } = berechneRebalancing(eingabe, 2000, bestand);
+  assert.deepEqual(positionen.map((x) => x.anteilVorherProzent), [50, 50]);
+  assert.deepEqual(positionen.map((x) => [x.kaufAnteile, x.anteilNachherProzent]), [[0, 50], [20, 50]]);
+});
+
+test('Fehlt ein Kurs, wird nicht gekauft, der heutige Anteil bleibt sichtbar', () => {
+  const p = (id, kurs) => ({ id, name: id, color: '', anteile: 10, kurs, wert: 10 * (kurs ?? 0), zielAnteil: 50 });
+  const { fehler, positionen } = berechneRebalancing([p('a', null), p('b', 100)], 1000, [p('a', 100), p('b', 100)]);
+  assert.equal(fehler, 'Trage für jede Position einen Kurs ein.');
+  assert.deepEqual(positionen.map((x) => [x.anteilVorherProzent, x.kaufAnteile]), [[50, 0], [50, 0]]);
+});

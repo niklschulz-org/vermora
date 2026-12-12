@@ -10,7 +10,7 @@ const balken = (prozent: number) => `${Math.min(100, Math.max(0, prozent))}%`;
 
 // Ergebnis je Position: der Kaufbetrag steht groß, die Stückzahl klein daneben. Ein Balken zeigt den
 // Anteil (kräftig), bei einem Zuwachs hell abgesetzt, und das Ziel (Strich); darunter steht beides als Text.
-function KaufKarte({ position: p, gerechnet }: { position: RebalancingPosition; gerechnet: boolean }) {
+function KaufKarte({ position: p, gerechnet, kursFehlt }: { position: RebalancingPosition; gerechnet: boolean; kursFehlt: boolean }) {
   const kauf = p.kaufAnteile > 0;
   const vorher = p.anteilVorherProzent;
   const nachher = gerechnet ? p.anteilNachherProzent : vorher;
@@ -21,7 +21,7 @@ function KaufKarte({ position: p, gerechnet }: { position: RebalancingPosition; 
       name={p.name}
       betont={kauf}
       wert={gerechnet ? fmtEURFull(p.kaufWert) : "–"}
-      zusatz={gerechnet ? (kauf ? `${fmtAnteileGanz(p.kaufAnteile)} Anteile` : "Kein Kauf") : undefined}
+      zusatz={kursFehlt ? "Kurs fehlt" : gerechnet ? (kauf ? `${fmtAnteileGanz(p.kaufAnteile)} Anteile` : "Kein Kauf") : undefined}
     >
       <div className="alloc-track posten-balken" aria-hidden="true">
         <div className="alloc-fill zuwachs" style={{ width: balken(nachher), background: p.color }} />
@@ -61,7 +61,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
 
   const positionenMitKurs = useMemo(() => positionenMitEingabeKurs(positionen, kursStr), [positionen, kursStr]);
 
-  const ergebnis = useMemo(() => berechneRebalancing(positionenMitKurs, einzahlung), [positionenMitKurs, einzahlung]);
+  const ergebnis = useMemo(() => berechneRebalancing(positionenMitKurs, einzahlung, positionen), [positionenMitKurs, einzahlung, positionen]);
 
   // Die Kursfelder stehen für jede Position mit Zielanteil da, auch bei leerem Feld.
   const zielPositionen = positionenMitKurs.filter(hatZielAnteil);
@@ -88,17 +88,17 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         <div className="rebalancing-status" role="status">{ergebnis.fehler}</div>
         {/* Positionen mit Kauf zuerst. */}
         {[...ergebnis.positionen].sort((x, y) => y.kaufWert - x.kaufWert).map((p) => (
-          <KaufKarte key={p.id} position={p} gerechnet={einzahlung > 0} />
-        ))}
-        {ohneKurs.length > 0 && zielPositionen.map((p) => (
-          <div key={p.id} className="rebalancing-item">
-            <ErgebnisZeile label={p.name} wert={p.kurs === null ? "Kurs fehlt" : "–"} />
-          </div>
+          <KaufKarte
+            key={p.id}
+            position={p}
+            gerechnet={einzahlung > 0 && ohneKurs.length === 0}
+            kursFehlt={ohneKurs.some((o) => o.id === p.id)}
+          />
         ))}
         {ergebnis.positionen.length > 0 && (
           <div className="posten-summen">
             <ErgebnisZeile label="Investition gesamt" wert={kaeufe.length === 0 ? "–" : fmtEURFull(kaufSumme)} />
-            <ErgebnisZeile label="Restbetrag" wert={fmtEURFull(ergebnis.restbetrag)} />
+            <ErgebnisZeile label="Restbetrag" wert={ohneKurs.length > 0 ? "–" : fmtEURFull(ergebnis.restbetrag)} />
           </div>
         )}
       </>}
