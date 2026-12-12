@@ -1228,15 +1228,17 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .icon-auswahl-suche {
   display: flex;
   align-items: center;
-  gap: var(--abstand-3);
+  gap: 0;
   padding: 0 var(--abstand-2);
   margin-bottom: var(--abstand-2);
   border: 1px solid var(--paper-line);
   border-radius: var(--rundung-s);
   color: var(--ink-soft);
 }
+.icon-auswahl-suche svg { flex: none; }
 .icon-auswahl-suche input {
   flex: 1;
+  margin-left: 16px;
   min-width: 0;
   border: 0;
   outline: 0;
