@@ -173,7 +173,7 @@
 /* --- CSV-Format je Konto: Zeile in den Einstellungen und Konfigurator --- */
 .csv-format-stand { font-size: var(--schrift-text); color: var(--ink); }
 .csv-format-knoepfe { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin-top: var(--abstand-2); }
-button.csv-dropzone { width: 100%; }
+button.csv-dropzone { width: 100%; margin-bottom: var(--abstand-3); }
 .csv-format-hinweis { margin: var(--abstand-2) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--ink-soft); }
 .csv-vorschau { width: 100%; border-collapse: collapse; font-size: var(--schrift-text); color: var(--ink); }
 .csv-vorschau caption { text-align: left; font-weight: var(--gewicht-stark); padding-bottom: var(--abstand-2); }

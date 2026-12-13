@@ -151,7 +151,6 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
         <span>{text === null ? "Beispiel-Export deiner Bank hierher ziehen oder klicken" : "Andere Datei wählen"}</span>
       </button>
       <input ref={inputRef} type="file" accept=".csv,.txt" hidden onChange={(e) => void verarbeiteDatei(e.target.files?.[0])} />
-      <p className="csv-format-hinweis">Die Datei bleibt auf diesem Gerät und wird nicht gespeichert.</p>
       {fehler && <div className="form-error">{fehler}</div>}
 
       {format && text !== null && (
