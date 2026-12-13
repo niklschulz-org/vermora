@@ -13,17 +13,17 @@ export default function CsvFormatFeld({ format, onSave }: Props) {
   return (
     <div className="asset-feld">
       <span className="asset-feld-label">CSV-Import</span>
-      <div className="csv-format-zeile">
-        <div className="csv-format-stand">
-          {format ? (
-            <>
-              <span>Datum: „{format.spalteDatum}“</span>
-              <span>Betrag: „{format.spalteBetrag}“</span>
-            </>
-          ) : (
-            <span>Noch nicht eingerichtet</span>
-          )}
-        </div>
+      <div className={`csv-format-zeile${format ? "" : " leer"}`}>
+        {format ? (
+          <dl className="csv-format-stand">
+            <dt>Datum</dt>
+            <dd>{format.spalteDatum}</dd>
+            <dt>Betrag</dt>
+            <dd>{format.spalteBetrag}</dd>
+          </dl>
+        ) : (
+          <span className="csv-format-fehlt">Noch nicht eingerichtet</span>
+        )}
         <button type="button" className="btn-secondary klein" onClick={() => setOffen(true)}>
           {format ? "Format ändern" : "Format einrichten"}
         </button>
