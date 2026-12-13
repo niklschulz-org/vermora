@@ -107,7 +107,7 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
               placeholder="https://"
               onSave={(link) => { if (link !== (k.link ?? "")) speichere({ link }); }}
             />
-            <CsvFormatFeld kontoName={k.name} format={k.csvFormat} onSave={(csvFormat) => speichere({ csvFormat })} />
+            <CsvFormatFeld format={k.csvFormat} onSave={(csvFormat) => speichere({ csvFormat })} />
           </>
         )}
         onNeu={async () => {

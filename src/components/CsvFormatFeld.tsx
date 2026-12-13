@@ -3,14 +3,13 @@ import type { CsvFormat } from "../lib/csvFormat.ts";
 import CsvKonfigurator from "./CsvKonfigurator.tsx";
 
 interface Props {
-  kontoName: string;
   format: CsvFormat | null | undefined;
   /** `null` = zurück zur automatischen Erkennung. */
   onSave: (format: CsvFormat | null) => void;
 }
 
 // Zeile „CSV-Import“ im Konto-Detail der Einstellungen; öffnet den Konfigurator (ADR 0013).
-export default function CsvFormatFeld({ kontoName, format, onSave }: Props) {
+export default function CsvFormatFeld({ format, onSave }: Props) {
   const [offen, setOffen] = useState(false);
   return (
     <div className="asset-feld">
@@ -30,7 +29,6 @@ export default function CsvFormatFeld({ kontoName, format, onSave }: Props) {
       </div>
       {offen && (
         <CsvKonfigurator
-          kontoName={kontoName}
           bisher={format ?? null}
           onClose={() => setOffen(false)}
           onSave={(neu) => { onSave(neu); setOffen(false); }}

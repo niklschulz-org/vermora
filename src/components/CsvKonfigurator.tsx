@@ -54,7 +54,6 @@ function Auswahl<T extends string>({ titel, wert, optionen, onChange }: AuswahlP
 }
 
 interface Props {
-  kontoName: string;
   bisher: CsvFormat | null;
   onClose: () => void;
   onSave: (format: CsvFormat) => void;
@@ -63,7 +62,7 @@ interface Props {
 // Konfigurator für das CSV-Format eines Kontos: Beispiel-Export wählen, Vorschlag prüfen, speichern.
 // Die Datei bleibt nur im Arbeitsspeicher, solange das Fenster offen ist; gespeichert werden allein
 // die Spaltennamen und die Schreibweise.
-export default function CsvKonfigurator({ kontoName, bisher, onClose, onSave }: Props) {
+export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
   const [text, setText] = useState<string | null>(null);
   const [format, setFormat] = useState<CsvFormat | null>(null);
   const [fehler, setFehler] = useState("");
@@ -126,7 +125,7 @@ export default function CsvKonfigurator({ kontoName, bisher, onClose, onSave }: 
 
   return (
     <Dialog
-      titel={`CSV-Format – ${kontoName}`}
+      titel="CSV-Format bearbeiten"
       onClose={onClose}
       breit
       aktionen={<>
@@ -158,8 +157,8 @@ export default function CsvKonfigurator({ kontoName, bisher, onClose, onSave }: 
       {format && text !== null && (
         <>
           <div className="field-grid">
-            <Auswahl titel="Spalte mit dem Datum" wert={format.spalteDatum} optionen={spalten} onChange={(spalteDatum) => aendere({ spalteDatum })} />
-            <Auswahl titel="Spalte mit dem Betrag" wert={format.spalteBetrag} optionen={spalten} onChange={(spalteBetrag) => aendere({ spalteBetrag })} />
+            <Auswahl titel="Spalte mit Datum" wert={format.spalteDatum} optionen={spalten} onChange={(spalteDatum) => aendere({ spalteDatum })} />
+            <Auswahl titel="Spalte mit Betrag" wert={format.spalteBetrag} optionen={spalten} onChange={(spalteBetrag) => aendere({ spalteBetrag })} />
             <Auswahl titel="Datum geschrieben als" wert={format.datumsfolge} optionen={DATUMSFOLGEN.map((w) => ({ wert: w, name: DATUM_NAMEN[w] }))} onChange={(datumsfolge) => aendere({ datumsfolge })} />
             <Auswahl titel="Dezimalzeichen" wert={format.dezimal} optionen={DEZIMALZEICHEN.map((w) => ({ wert: w, name: DEZIMAL_NAMEN[w] }))} onChange={(dezimal) => aendere({ dezimal })} />
             <Auswahl titel="Spalten getrennt durch" wert={format.trenner} optionen={TRENNER.map((w) => ({ wert: w, name: TRENNER_NAMEN[w] }))} onChange={setTrenner} />
@@ -168,7 +167,7 @@ export default function CsvKonfigurator({ kontoName, bisher, onClose, onSave }: 
           {gewaehlt && (
             <>
               <table className="csv-vorschau">
-                <caption>So liest Vermora die ersten Zeilen</caption>
+                <caption>Beispiel ausgelesener Zeilen</caption>
                 <thead>
                   <tr><th scope="col">Datum in der Datei</th><th scope="col">Betrag in der Datei</th><th scope="col">Gelesen als</th></tr>
                 </thead>
