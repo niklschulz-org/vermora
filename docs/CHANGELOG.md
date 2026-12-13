@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Schriftgrößen)
+
+### Changed
+- Nur noch sechs Schriftgrößen (12, 14, 16, 22, 28, 36 px): Kartentitel 16 statt 18 px, Dialogtitel 22 statt 18 px, Gesamtvermögen am Mac 36 statt 50 px, Cent-Stellen auf feste Stufen.
+
 ## 2026-12-13 (Schriftstärken)
 
 ### Changed

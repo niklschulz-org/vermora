@@ -32,13 +32,10 @@
   /* Schriftgrößen: nicht kleiner als 12 px; Eingabefelder mindestens 16 px (sonst zoomt das iPhone). */
   --schrift-klein: 12px;    /* Beschriftungen, Tabellenköpfe, Zusatzinfos */
   --schrift-text: 14px;     /* Fließtext, Tabellen, Knöpfe */
-  --schrift-betont: 16px;   /* Zwischenüberschriften in Dialogen */
-  --schrift-eingabe: 16px;  /* alle Eingabefelder und Auswahllisten */
-  --schrift-titel: 18px;    /* Abschnitts- und Dialogtitel */
-  --schrift-kennzahl: 22px; /* Werte in Karten */
+  --schrift-betont: 16px;   /* Karten- und Zwischenüberschriften, alle Eingabefelder und Auswahllisten */
+  --schrift-kennzahl: 22px; /* Werte in Karten, Dialogtitel */
   --schrift-seite: 28px;    /* Seitentitel in der Kopfzeile */
-  --schrift-gross: 36px;    /* Hauptzahl auf dem iPhone */
-  --schrift-haupt: 50px;    /* Hauptzahl (Gesamtvermögen) */
+  --schrift-haupt: 36px;    /* Hauptzahl (Gesamtvermögen) */
 
   /* Schriftstärken: nur diese drei. */
   --gewicht-normal: 400;    /* Fließtext */
@@ -210,7 +207,7 @@ h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
   gap: var(--abstand-25);
   padding: 0 var(--abstand-2);
   font-weight: var(--gewicht-stark);
-  font-size: var(--schrift-titel);
+  font-size: var(--schrift-betont);
   letter-spacing: -0.01em;
 }
 .sidebar-marke img { border-radius: var(--rundung-s); flex: none; }
@@ -300,7 +297,7 @@ h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
 }
 .karten-titel {
   margin: 0;
-  font-size: var(--schrift-titel);
+  font-size: var(--schrift-betont);
   font-weight: var(--gewicht-stark);
   letter-spacing: -0.005em;
 }
@@ -394,8 +391,8 @@ h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.nachkommastellen { font-size: 0.62em; }
-.headline-value .nachkommastellen { font-size: 0.5em; font-weight: var(--gewicht-normal); color: var(--ink-soft); }
+.nachkommastellen { font-size: var(--schrift-text); }
+.headline-value .nachkommastellen { font-size: var(--schrift-kennzahl); font-weight: var(--gewicht-normal); color: var(--ink-soft); }
 .headline-label {
   font-size: var(--schrift-text);
   color: var(--ink-soft);
@@ -789,7 +786,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   align-items: center;
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: var(--gewicht-stark);
-  font-size: var(--schrift-titel);
+  font-size: var(--schrift-kennzahl);
   letter-spacing: -0.005em;
   color: var(--ink);
   border-bottom: 1px solid var(--paper-line);
@@ -879,7 +876,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .field input, .field select {
   width: 100%;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
+  font-size: var(--schrift-betont);
   color: var(--ink);
   border: 1px solid var(--paper-line);
   border-radius: var(--rundung-m);
@@ -1070,7 +1067,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   width: 100%;
   box-sizing: border-box;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
+  font-size: var(--schrift-betont);
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--paper-line);
@@ -1083,7 +1080,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   flex: 1;
   min-width: 0;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
+  font-size: var(--schrift-betont);
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--paper-line);
@@ -1151,7 +1148,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   padding: 0 var(--abstand-3);
   box-sizing: border-box;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
+  font-size: var(--schrift-betont);
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--paper-line);
@@ -1214,7 +1211,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   outline: 0;
   background: transparent;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: var(--schrift-eingabe);
+  font-size: var(--schrift-betont);
   padding: var(--abstand-15) 0;
 }
 .icon-auswahl-raster {
@@ -1250,5 +1247,4 @@ table.ledger td.actions-cell { white-space: nowrap; }
   .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
     .karte, .account-card { padding: var(--abstand-4); }
   .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
-  .headline-value { font-size: var(--schrift-gross); }
 }
