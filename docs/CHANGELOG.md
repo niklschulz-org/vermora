@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Schriftstärken)
+
+### Changed
+- Nur noch drei Schriftstärken (400, 500, 650), als Werte `--gewicht-*` neben den Schriftgrößen.
+
 ## 2026-12-12 (Rechner: Anteile)
 
 ### Changed

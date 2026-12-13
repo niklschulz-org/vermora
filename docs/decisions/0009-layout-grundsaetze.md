@@ -11,6 +11,7 @@ Phase 7 baut das Layout um: zuerst der Mac (Sidebar links, Inhalt über die voll
 - **Design-Tokens:** Alle Abstände, Schriftgrößen, Rundungen und Schatten stehen als CSS-Variablen in `:root` am Anfang von `src/styles/global.css`. Das übrige CSS und die Inline-Stile verwenden nur diese Werte. Farben bleiben bei `.ledger-root`.
 - **Abstände** in festen Stufen von 2 bis 48 px; die Zahl im Namen mal 4 ergibt die Pixel (`--abstand-4` = 16 px).
 - **Schriftgrößen** in 8 Stufen; nicht kleiner als 12 px, Fließtext und Tabellen 14 px (Entscheidung „etwas größer“ vom 04.12.2026).
+- **Schriftstärken** in 3 Stufen (400, 500, 650), als `--gewicht-*` (Entscheidung vom 13.12.2026).
 - **Eingabefelder** immer `--schrift-eingabe` (16 px), auch auf dem Mac.
 - **Eine Breiten-Grenze:** unter 768 px gilt „iPhone“, darüber „Mac“. CSS-Variablen wirken in `@media` nicht, deshalb steht dort `(max-width: 767px)`. Kein iPad.
 - **Schmales Mac-Fenster:** unter 1100 px zeigt die Sidebar nur Symbole, automatisch und ohne eigenen Knopf (Entscheidung 04.12.2026). Der Name erscheint beim Darüberfahren und beim Ansteuern per Tastatur und bleibt für Vorleseprogramme im Text. In `@media` steht `(max-width: 1099px)`.

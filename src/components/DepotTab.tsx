@@ -135,7 +135,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                   </tr>
                 ))}
                 <tr className="num last">
-                  <td style={{ fontFamily: "IBM Plex Sans", fontWeight: 600 }}>Gesamt</td>
+                  <td style={{ fontFamily: "IBM Plex Sans", fontWeight: "var(--gewicht-stark)" }}>Gesamt</td>
                   <td></td>
                   <td></td>
                   <td>{fmtEURFull(gesamtInvestition)}</td>

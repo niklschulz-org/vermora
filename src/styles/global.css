@@ -40,6 +40,11 @@
   --schrift-gross: 36px;    /* Hauptzahl auf dem iPhone */
   --schrift-haupt: 50px;    /* Hauptzahl (Gesamtvermögen) */
 
+  /* Schriftstärken: nur diese drei. */
+  --gewicht-normal: 400;    /* Fließtext */
+  --gewicht-mittel: 500;    /* Seitenleiste, Tabellenköpfe, Auswahl */
+  --gewicht-stark: 650;     /* Titel, Beträge, Hauptknöpfe, Summen */
+
   /* Rundungen */
   --rundung-s: 8px;
   --rundung-m: 10px;
@@ -67,6 +72,9 @@ html, body {
   min-height: 100vh;
   background: #F8FAFC;
 }
+
+/* Überschriften und Hervorhebungen wären sonst von Haus aus 700. */
+h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
 
 .ledger-root, .ledger-root *, .ledger-root *::before, .ledger-root *::after {
   box-sizing: border-box;
@@ -129,7 +137,7 @@ html, body {
 .tab-btn {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   letter-spacing: 0.04em;
   padding: var(--abstand-2) var(--abstand-4);
   border: 1px solid var(--paper-line);
@@ -144,7 +152,7 @@ html, body {
   background: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);
   border-color: var(--btn-secondary-border);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 .add-menu-wrap { position: relative; }
 .add-menu {
@@ -171,7 +179,7 @@ html, body {
   color: var(--ink);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   text-align: left;
   cursor: pointer;
 }
@@ -201,7 +209,7 @@ html, body {
   align-items: center;
   gap: var(--abstand-25);
   padding: 0 var(--abstand-2);
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   font-size: var(--schrift-titel);
   letter-spacing: -0.01em;
 }
@@ -228,7 +236,7 @@ html, body {
   color: var(--ink-soft);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   text-align: left;
   cursor: pointer;
 }
@@ -238,10 +246,10 @@ html, body {
   background: var(--btn-secondary-bg);
   border-color: var(--btn-secondary-border);
   color: var(--btn-secondary-text);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 .sidebar-item:focus-visible { outline: 2px solid var(--btn-primary-focus); outline-offset: 2px; }
-.sidebar-item.sidebar-neu { background: var(--btn-primary-bg); color: #fff; font-weight: 600; }
+.sidebar-item.sidebar-neu { background: var(--btn-primary-bg); color: #fff; font-weight: var(--gewicht-stark); }
 .sidebar-item.sidebar-neu:hover { background: var(--btn-primary-hover); }
 .sidebar-item.sidebar-neu:active { background: var(--btn-primary-active); }
 .add-menu.sidebar-menu { left: 0; right: auto; }
@@ -263,7 +271,7 @@ html, body {
 .seiten-kopf h1 {
   margin: 0;
   font-size: var(--schrift-seite);
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   letter-spacing: -0.015em;
   line-height: 1.1;
 }
@@ -293,7 +301,7 @@ html, body {
 .karten-titel {
   margin: 0;
   font-size: var(--schrift-titel);
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   letter-spacing: -0.005em;
 }
 .karte > .karten-titel { margin-bottom: var(--abstand-3); }
@@ -360,7 +368,7 @@ html, body {
     background: var(--ink);
     color: var(--paper);
     font-size: var(--schrift-klein);
-    font-weight: 500;
+    font-weight: var(--gewicht-mittel);
     padding: var(--abstand-1) var(--abstand-2);
     border-radius: var(--rundung-s);
     white-space: nowrap;
@@ -380,14 +388,14 @@ html, body {
 }
 .headline-value {
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   font-size: var(--schrift-haupt);
   letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .nachkommastellen { font-size: 0.62em; }
-.headline-value .nachkommastellen { font-size: 0.5em; font-weight: 450; color: var(--ink-soft); }
+.headline-value .nachkommastellen { font-size: 0.5em; font-weight: var(--gewicht-normal); color: var(--ink-soft); }
 .headline-label {
   font-size: var(--schrift-text);
   color: var(--ink-soft);
@@ -405,7 +413,7 @@ html, body {
 }
 .liquiditaet-value {
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   font-size: var(--schrift-kennzahl);
   letter-spacing: -0.02em;
   line-height: 1;
@@ -453,7 +461,7 @@ html, body {
 }
 .account-value {
   font-size: var(--schrift-kennzahl);
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   margin-bottom: var(--abstand-1);
   font-variant-numeric: tabular-nums;
 }
@@ -485,7 +493,7 @@ html, body {
   font-size: var(--schrift-klein);
   color: var(--ink-soft);
 }
-.invest-kachel-value { font-size: var(--schrift-kennzahl); font-weight: 650; }
+.invest-kachel-value { font-size: var(--schrift-kennzahl); font-weight: var(--gewicht-stark); }
 .invest-kachel-value.invest-positiv { color: var(--tanne); }
 .invest-kachel-value.invest-negativ { color: var(--rose); }
 .invest-bar-track {
@@ -512,17 +520,17 @@ html, body {
   border-bottom: 1px solid var(--paper-line);
   padding-bottom: var(--abstand-25);
 }
-.symbol-name { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; font-size: var(--schrift-betont); font-weight: 650; color: var(--ink); }
+.symbol-name { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); }
 .depot-name { margin-bottom: var(--abstand-2); }
 /* Ohne eigene Rahmen: nur eine Trennlinie zwischen den Positionen. */
 .posten { padding: var(--abstand-3) 0; border-bottom: 1px solid var(--paper-line); }
 .posten:first-child { padding-top: 0; }
 .posten-name { margin-bottom: var(--abstand-25); }
 .posten-werte { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--abstand-2); margin-bottom: var(--abstand-25); }
-.posten-werte strong { font-size: var(--schrift-kennzahl); font-weight: 650; color: var(--ink-soft); }
+.posten-werte strong { font-size: var(--schrift-kennzahl); font-weight: var(--gewicht-stark); color: var(--ink-soft); }
 .posten.betont .posten-werte strong { color: var(--ink); }
 .posten-werte span { font-size: var(--schrift-text); color: var(--ink-soft); }
-.posten.betont .posten-werte span { font-size: var(--schrift-betont); font-weight: 600; color: var(--ink); }
+.posten.betont .posten-werte span { font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); }
 .alloc-track.posten-balken { height: 8px; border-radius: 4px; }
 .posten-balken .alloc-fill { position: absolute; left: 0; top: 0; border-radius: 4px; }
 .posten-balken .alloc-fill.zuwachs { opacity: 0.4; }
@@ -543,7 +551,7 @@ html, body {
 }
 .year-label {
   font-size: var(--schrift-text);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   min-width: 34px;
   text-align: center;
 }
@@ -596,7 +604,7 @@ html, body {
   margin-top: var(--abstand-1);
   padding-top: var(--abstand-15);
   border-top: 1px solid rgba(255, 255, 255, 0.2);
-  font-weight: 700;
+  font-weight: var(--gewicht-stark);
 }
 
 .table-scroll { overflow-x: auto; }
@@ -608,7 +616,7 @@ table.ledger {
 table.ledger th {
   text-align: right;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   font-size: var(--schrift-klein);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -624,7 +632,7 @@ table.ledger td {
   border-bottom: 1px solid var(--paper-line);
   white-space: nowrap;
 }
-table.ledger td.total { font-weight: 600; }
+table.ledger td.total { font-weight: var(--gewicht-stark); }
 table.ledger tr:hover td { background: #fff; }
 table.ledger tr.last td { border-bottom: 1px solid var(--ink); }
 table.ledger td.actions-cell { white-space: nowrap; }
@@ -645,7 +653,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .confirm-inline button {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-klein);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   padding: var(--abstand-15) var(--abstand-3);
   border: 1px solid var(--btn-secondary-border);
   border-radius: var(--rundung-s);
@@ -662,10 +670,10 @@ table.ledger td.actions-cell { white-space: nowrap; }
   line-height: 1.6;
   color: var(--ink-soft);
 }
-.import-ersetzt { margin-top: var(--abstand-3); color: var(--rose); font-weight: 500; }
+.import-ersetzt { margin-top: var(--abstand-3); color: var(--rose); font-weight: var(--gewicht-mittel); }
 .btn-primary.btn-gefahr { background: var(--rose); border-color: var(--rose); }
 .btn-primary.btn-gefahr:hover { background: #96322a; border-color: #96322a; }
-.import-vorschau-titel { font-weight: 600; color: var(--ink); }
+.import-vorschau-titel { font-weight: var(--gewicht-stark); color: var(--ink); }
 .import-warnung { margin: var(--abstand-2) 0 0; }
 .import-warnung-aktion { margin-top: var(--abstand-15); }
 .backup-hinweis {
@@ -746,7 +754,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .modal-card.arbeit .modal-head > span { flex: 1; }
 .modal-card.arbeit .modal-head > span span { flex: none; }
 .arbeit-titel { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: var(--abstand-3); margin-right: var(--abstand-4); }
-.monats-wahl { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-betont); font-weight: 500; }
+.monats-wahl { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-betont); font-weight: var(--gewicht-mittel); }
 .monats-wahl-text { min-width: 80px; text-align: center; }
 .monats-wahl .icon-btn:disabled { opacity: 0.3; cursor: default; }
 .arbeit-raster { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--abstand-4); min-height: 100%; }
@@ -780,7 +788,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   justify-content: space-between;
   align-items: center;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   font-size: var(--schrift-titel);
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -799,7 +807,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   align-items: center;
   gap: var(--abstand-2);
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   font-size: var(--schrift-betont);
   color: var(--ink);
   margin-bottom: var(--abstand-3);
@@ -843,8 +851,8 @@ table.ledger td.actions-cell { white-space: nowrap; }
 }
 .csv-ergebnis.fehler { background: var(--rose-soft); color: var(--rose); }
 .csv-ergebnis.hinweis { background: var(--btn-disabled-bg); color: var(--ink-soft); }
-.csv-saldo-positiv { color: var(--tanne); font-weight: 600; }
-.csv-saldo-negativ { color: var(--rose); font-weight: 600; }
+.csv-saldo-positiv { color: var(--tanne); font-weight: var(--gewicht-stark); }
+.csv-saldo-negativ { color: var(--rose); font-weight: var(--gewicht-stark); }
 
 /* Tertiary/Ghost Button: reine Icon-Aktionen (Bearbeiten, Schließen, Link öffnen) */
 .icon-btn {
@@ -935,7 +943,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .btn-primary, .btn-secondary {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   padding: var(--abstand-25) var(--abstand-5);
   border: 1px solid transparent;
   border-radius: var(--rundung-l);
@@ -1046,7 +1054,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   cursor: pointer;
   text-align: left;
 }
-.asset-neu { color: var(--btn-secondary-text); font-weight: 500; }
+.asset-neu { color: var(--btn-secondary-text); font-weight: var(--gewicht-mittel); }
 .asset-neu svg { width: 36px; flex: none; }
 .asset-neu:hover, .asset-inaktiv-kopf:hover { background: var(--btn-secondary-bg); }
 .asset-liste > :last-child { border-bottom: 0; }
@@ -1056,7 +1064,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .asset-detail { display: flex; flex-direction: column; gap: var(--abstand-4); }
 .asset-detail.leer { color: var(--ink-soft); font-size: var(--schrift-text); }
 .asset-detail-kopf { display: flex; align-items: center; gap: var(--abstand-3); }
-.asset-detail-titel { font-size: var(--schrift-betont); font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-detail-titel { font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .asset-feld { display: flex; flex-direction: column; min-width: 0; }
 .asset-feld > input, .asset-kopf-feld input {
   width: 100%;
@@ -1119,7 +1127,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
 .btn-gefahr {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: var(--schrift-text);
-  font-weight: 500;
+  font-weight: var(--gewicht-mittel);
   min-height: 40px;
   padding: 0 var(--abstand-4);
   border: 1px solid var(--rose);
@@ -1185,7 +1193,7 @@ table.ledger td.actions-cell { white-space: nowrap; }
   text-align: left;
 }
 .farb-eintrag:hover { background: var(--btn-secondary-bg); }
-.farb-eintrag.active { font-weight: 500; }
+.farb-eintrag.active { font-weight: var(--gewicht-mittel); }
 .farb-eintrag-name { flex: 1; }
 .icon-auswahl-suche {
   display: flex;
