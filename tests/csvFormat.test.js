@@ -1,4 +1,4 @@
-// Eigenes CSV-Format je Konto (nur erfundene Umsätze).
+// CSV-Format je Konto (nur erfundene Umsätze).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -76,4 +76,39 @@ test('Gespeichertes Format wird geprüft', () => {
   for (const falsch of [null, 'x', {}, format({ trenner: '|' }), format({ spalteDatum: ' ' })]) {
     assert.equal(normalisiereCsvFormat(falsch), null);
   }
+});
+
+// Bank-Export mit Vorspann und Anführungszeichen (früher fest eingebaute Erkennung).
+const CSV_SEMIKOLON = [
+  '"Konto:";"Girokonto Test";',
+  '"Zeitraum:";"01.01.2026 - 31.01.2026";',
+  '',
+  '"Buchungsdatum";"Wertstellung";"Status";"Zahlungspflichtige*r";"Verwendungszweck";"Betrag (€)"',
+  '"15.01.26";"15.01.26";"Gebucht";"Test GmbH";"Gehalt Test";"2.500,00 €"',
+  '"20.01.26";"20.01.2026";"Gebucht";"Testmarkt";"Einkauf";"-45,90 €"',
+  '"31.01.26";"01.02.26";"Gebucht";"Testbank";"Gebühr";"-10,00 €"',
+  '"31.12.25";"31.01.25";"Gebucht";"Testbank";"anderes Jahr";"-1,00 €"',
+  '"xx";"kein Datum";"Gebucht";"Test";"kaputt";"-5,00 €"',
+  '"21.01.26";"21.01.26";"Gebucht";"Test";"ohne Betrag";""',
+  '"zu";"kurz"',
+].join('\r\n');
+
+test('Bank-Export mit Anführungszeichen: Vorschlag passt, nur Zielmonat zählt', () => {
+  const vorschlag = schlageFormatVor(findeTabelle(CSV_SEMIKOLON));
+  assert.deepEqual(vorschlag, format({ spalteDatum: 'Wertstellung', spalteBetrag: 'Betrag (€)' }));
+  assert.deepEqual(parseCsvMitFormat(CSV_SEMIKOLON, vorschlag, 0, 2026), { fehler: null, anzahl: 2, saldo: 2454.1 });
+  assert.deepEqual(parseCsvMitFormat(CSV_SEMIKOLON, vorschlag, 0, 2025), { fehler: null, anzahl: 1, saldo: -1 });
+});
+
+test('Komma als Trenner und Semikolon im Text verschieben keine Spalten', () => {
+  const komma = 'Wertstellung,Text,Betrag (€)\n"03.03.26","Test, mit Komma","12,50"\n"04.03.26",Test,"-1.000,25"\n';
+  const f = format({ spalteDatum: 'Wertstellung', spalteBetrag: 'Betrag (€)', trenner: ',' });
+  assert.deepEqual(parseCsvMitFormat(komma, f, 2, 2026), { fehler: null, anzahl: 2, saldo: -987.75 });
+  const semikolon = '"Wertstellung";"Zweck";"Betrag (€)"\n"05.03.26";"Miete; März ""Test""";"-500,00 €"\n';
+  assert.deepEqual(parseCsvMitFormat(semikolon, { ...f, trenner: ';' }, 2, 2026), { fehler: null, anzahl: 1, saldo: -500 });
+});
+
+test('Saldo wird auf Cent gerundet', () => {
+  const csv = 'Buchungstag;Umsatz\n01.05.26;0,10\n02.05.26;0,20\n';
+  assert.deepEqual(parseCsvMitFormat(csv, format(), 4, 2026), { fehler: null, anzahl: 2, saldo: 0.3 });
 });

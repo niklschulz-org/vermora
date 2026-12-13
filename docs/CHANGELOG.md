@@ -10,7 +10,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ## 2026-12-13 (CSV-Format je Konto)
 
 ### Added
-- CSV-Import für andere Banken: Unter „Einstellungen“ lässt sich je Konto ein eigenes Format einrichten ([ADR 0013](decisions/0013-csv-format-je-konto.md)). Ohne eigenes Format bleibt alles wie bisher.
+- CSV-Import für andere Banken: Unter „Einstellungen“ wird je Konto das Format eingerichtet ([ADR 0013](decisions/0013-csv-format-je-konto.md)).
+
+### Removed
+- Die automatische Erkennung eines bestimmten Bank-Exports. Jedes Konto braucht einmal ein Format.
 
 ### Changed
 - CSV-Dateien, die nicht in UTF-8 gespeichert sind, werden richtig gelesen.

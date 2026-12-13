@@ -20,7 +20,7 @@ export interface KontoZeile extends Zeitstempel {
   icon: string;
   farbe: string;
   link: string;
-  /** Fehlt = automatische Erkennung. Kein Suchfeld, daher ohne neue Schema-Version. */
+  /** Fehlt = noch nicht eingerichtet. Kein Suchfeld, daher ohne neue Schema-Version. */
   csvFormat?: CsvFormat;
 }
 

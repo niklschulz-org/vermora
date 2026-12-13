@@ -1,10 +1,8 @@
-// Eigenes CSV-Format je Konto (ADR 0013): Welche Spalte ist das Datum, welche der Betrag, und wie
-// sind beide geschrieben. Reine Funktionen ohne DOM- und Speicherzugriff, wie csvUmsatz.ts.
+// CSV-Format je Konto (ADR 0013): Welche Spalte ist das Datum, welche der Betrag, und wie
+// sind beide geschrieben. Reine Funktionen ohne DOM- und Speicherzugriff.
 //
 // Grundsatz: lieber abbrechen als falsch rechnen. Kann eine Buchung des Zielmonats nicht gelesen
 // werden, gibt es eine Fehlermeldung statt einer unvollständigen Summe.
-
-import { zeileTeilen, zelleBereinigen, parseCsvUmsatz, type CsvErgebnis } from "./csvUmsatz.ts";
 
 export const TRENNER = [";", ",", "\t"] as const;
 export const DATUMSFOLGEN = ["TMJ", "MTJ", "JMT"] as const;
@@ -24,6 +22,50 @@ export interface CsvFormat {
   dezimal: Dezimalzeichen;
 }
 
+export interface CsvErgebnis {
+  fehler: string | null;
+  anzahl: number;
+  /** Auf Cent gerundet. */
+  saldo: number;
+}
+
+// Teilt eine CSV-Zeile in Zellen. Ein Trennzeichen innerhalb von Anführungszeichen gehört zum
+// Zellinhalt – so bleibt z. B. "12,50" in einer Datei mit Komma als Trenner ein Betrag, und ein
+// Semikolon im Verwendungszweck verschiebt die Spalten nicht. "" in Anführungszeichen steht für ".
+function zeileTeilen(zeile: string, trenner: string): string[] {
+  const zellen: string[] = [];
+  let zelle = "";
+  let inAnfuehrung = false;
+  for (let i = 0; i < zeile.length; i += 1) {
+    const zeichen = zeile[i];
+    if (inAnfuehrung) {
+      if (zeichen === '"' && zeile[i + 1] === '"') {
+        zelle += '"';
+        i += 1;
+      } else if (zeichen === '"') {
+        inAnfuehrung = false;
+      } else {
+        zelle += zeichen;
+      }
+    } else if (zeichen === trenner) {
+      zellen.push(zelle);
+      zelle = "";
+    } else if (zeichen === '"' && zelle.trim() === "") {
+      // Anführungszeichen zählen nur am Anfang einer Zelle als Beginn eines Textfelds.
+      zelle = "";
+      inAnfuehrung = true;
+    } else {
+      zelle += zeichen;
+    }
+  }
+  zellen.push(zelle);
+  return zellen;
+}
+
+function zelleBereinigen(zelle: string): string {
+  return zelle.trim().replace(/^"|"$/g, "").trim();
+}
+
 const istEinerVon = <T extends string>(liste: readonly T[], wert: unknown): wert is T =>
   liste.some((x) => x === wert);
 
@@ -35,11 +77,6 @@ export function normalisiereCsvFormat(wert: unknown): CsvFormat | null {
   if (typeof spalteBetrag !== "string" || !spalteBetrag.trim()) return null;
   if (!istEinerVon(TRENNER, trenner) || !istEinerVon(DATUMSFOLGEN, datumsfolge) || !istEinerVon(DEZIMALZEICHEN, dezimal)) return null;
   return { spalteDatum: spalteDatum.trim(), spalteBetrag: spalteBetrag.trim(), trenner, datumsfolge, dezimal };
-}
-
-/** Ein Konto mit eigenem Format rechnet danach, sonst gilt die automatische Erkennung. */
-export function werteCsvAus(text: string, format: CsvFormat | null | undefined, monatIndex: number, jahr: number): CsvErgebnis {
-  return format ? parseCsvMitFormat(text, format, monatIndex, jahr) : parseCsvUmsatz(text, monatIndex, jahr);
 }
 
 /** Viele Banken liefern Windows-1252 oder UTF-16 statt UTF-8. */
@@ -115,7 +152,7 @@ const spaltenStelle = (spalten: readonly string[], name: string): number =>
 
 const fehlerErgebnis = (fehler: string): CsvErgebnis => ({ fehler, anzahl: 0, saldo: 0 });
 
-// monatIndex: 0-11, jahr: vierstellig – wie parseCsvUmsatz.
+// monatIndex: 0-11, jahr: vierstellig.
 export function parseCsvMitFormat(text: string, format: CsvFormat, monatIndex: number, jahr: number): CsvErgebnis {
   const tabelle = tabelleFuer(text, format);
   if (!tabelle) {

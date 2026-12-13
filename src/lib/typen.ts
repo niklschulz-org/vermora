@@ -35,7 +35,7 @@ export interface Konto {
   icon: string;
   farbe: string;
   link?: string | null;
-  /** Eigenes CSV-Format (ADR 0013); fehlt = automatische Erkennung. */
+  /** CSV-Format (ADR 0013); fehlt = noch nicht eingerichtet. */
   csvFormat?: CsvFormat | null;
 }
 

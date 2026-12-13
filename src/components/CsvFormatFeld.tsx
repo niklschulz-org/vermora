@@ -4,8 +4,7 @@ import CsvKonfigurator from "./CsvKonfigurator.tsx";
 
 interface Props {
   format: CsvFormat | null | undefined;
-  /** `null` = zurück zur automatischen Erkennung. */
-  onSave: (format: CsvFormat | null) => void;
+  onSave: (format: CsvFormat) => void;
 }
 
 // Zeile „CSV-Import“ im Konto-Detail der Einstellungen; öffnet den Konfigurator (ADR 0013).
@@ -14,18 +13,20 @@ export default function CsvFormatFeld({ format, onSave }: Props) {
   return (
     <div className="asset-feld">
       <span className="asset-feld-label">CSV-Import</span>
-      <span className="csv-format-stand">
-        {format ? `Eigenes Format: Datum „${format.spalteDatum}“, Betrag „${format.spalteBetrag}“` : "Automatisch (DKB)"}
-      </span>
-      <div className="csv-format-knoepfe">
+      <div className="csv-format-zeile">
+        <div className="csv-format-stand">
+          {format ? (
+            <>
+              <span>Datum: „{format.spalteDatum}“</span>
+              <span>Betrag: „{format.spalteBetrag}“</span>
+            </>
+          ) : (
+            <span>Noch nicht eingerichtet</span>
+          )}
+        </div>
         <button type="button" className="btn-secondary klein" onClick={() => setOffen(true)}>
           {format ? "Format ändern" : "Format einrichten"}
         </button>
-        {format && (
-          <button type="button" className="btn-secondary klein" onClick={() => onSave(null)}>
-            Auf automatisch zurücksetzen
-          </button>
-        )}
       </div>
       {offen && (
         <CsvKonfigurator

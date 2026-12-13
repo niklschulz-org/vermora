@@ -9,7 +9,7 @@ Der CSV-Abgleich kannte nur die Spalten eines Bank-Exports („Wertstellung“, 
 ## Entscheidung
 
 - Jedes Konto kann ein eigenes Format speichern: Datumsspalte, Betragsspalte, Trennzeichen, Reihenfolge im Datum, Dezimalzeichen. Eingerichtet wird es unter „Einstellungen“ beim Konto anhand eines Beispiel-Exports.
-- Ohne eigenes Format gilt die bisherige Erkennung unverändert.
+- Es gibt keine automatische Erkennung mehr: Ohne eingerichtetes Format rechnet der Import nicht, sondern verweist auf die Einstellungen. Beim Einrichten schlägt die App die Werte vor.
 - Das Format liegt am Konto, steht damit in der Sicherung und braucht weder eine neue Datenbank-Version noch eine neue Backup-Formatversion.
 - Aus der Beispieldatei werden nur die Spaltennamen gespeichert, keine Umsätze.
 - Lieber abbrechen als falsch rechnen: Ist ein Betrag des Zielmonats nicht lesbar oder passt kein Datum zum Format, wird nichts berechnet.
