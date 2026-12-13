@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-// Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Einstellungen, Werkzeuge).
+// Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Karten, Einstellungen, Werkzeuge).
 export default function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: string; gross?: boolean }) {
   return (
     <span
@@ -13,7 +13,7 @@ export default function Avatar({ Symbol, farbe, gross = false }: { Symbol: Lucid
   );
 }
 
-/** Kästchen mit fettem Namen daneben, wie in den Einstellungen. */
+/** Kästchen mit Namen daneben, Schrift wie in den Karten der Übersicht. */
 export function SymbolName({ Symbol, farbe, name }: { Symbol: LucideIcon; farbe: string; name: string }) {
   return (
     <span className="symbol-name">

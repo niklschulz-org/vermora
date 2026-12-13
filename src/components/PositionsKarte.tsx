@@ -1,5 +1,6 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { PositionMitAnteil } from "../lib/depotKennzahlen.ts";
+import Avatar from "./Avatar.tsx";
 import Geldbetrag from "./Geldbetrag.tsx";
 
 // Karte für eine Depot-Position (Plan 7.5): Wert, Anteile, Kurs und Anteil am Depot mit Zielmarke.
@@ -10,7 +11,7 @@ export default function PositionsKarte({ p }: { p: PositionMitAnteil }) {
   return (
     <div className="account-card">
       <div className="account-head">
-        <Symbol size={14} color={p.color} />
+        <Avatar Symbol={Symbol} farbe={p.color} />
         {p.name}
       </div>
       <div className="account-value num"><Geldbetrag value={p.wert} /></div>

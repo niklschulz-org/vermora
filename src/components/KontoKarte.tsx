@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { fmtEURFull } from "../lib/format.ts";
+import Avatar from "./Avatar.tsx";
 import Geldbetrag from "./Geldbetrag.tsx";
 
 // Karte für ein Konto (bzw. das Depot in der Übersicht): Name mit Symbol, Wert und Veränderung zum
@@ -18,7 +19,7 @@ export default function KontoKarte({ label, Symbol, farbe, wert, vormonat }: Pro
   return (
     <div className="account-card">
       <div className="account-head">
-        <Symbol size={14} color={farbe} />
+        <Avatar Symbol={Symbol} farbe={farbe} />
         {label}
       </div>
       <div className="account-value num"><Geldbetrag value={wert} /></div>

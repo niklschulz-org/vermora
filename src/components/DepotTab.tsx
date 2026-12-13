@@ -122,7 +122,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                 {positionenMitInvestition.map((p) => (
                   <tr key={p.id} className="num">
                     <td style={{ fontFamily: "IBM Plex Sans" }}>
-                      {p.name}
+                      <strong>{p.name}</strong>
                       {p.kuerzel && <div style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)" }}>{p.kuerzel}</div>}
                     </td>
                     <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>

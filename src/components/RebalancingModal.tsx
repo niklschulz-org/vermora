@@ -115,7 +115,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
           {/* Gleicher Aufbau wie die Kurs-Zeilen darunter. */}
           <div className="modal-section">
             <label className="field zeilen-feld">
-              <span className="symbol-name">Verfügbarer Betrag</span>
+              <span className="zeilen-titel">Verfügbarer Betrag</span>
               <MitEinheit einheit="€">
                 <input
                   id="rebalancing-einzahlung"
