@@ -35,6 +35,16 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 - Nennenswerte Entscheidung → neue Notiz in `docs/decisions/`, fortlaufend nummeriert. Direkt unter der Überschrift: `**Status:** Gültig | Überholt durch ADR NNNN | Teilweise überholt durch ADR NNNN` (Zusatz in Klammern erlaubt). Löst eine neue Notiz eine ältere ab, deren Statuszeile im selben Zug anpassen.
 - Jede Änderung → kurzer Eintrag in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
+## Versionsnummer
+
+Erhöht wird nur beim Veröffentlichen (Änderung an `main`), in `package.json` und `package-lock.json` (`npm version X.Y.Z --no-git-tag-version`):
+
+- **mittlere Stelle** (0.6.0 → 0.7.0): neue Funktion oder etwas verhält sich anders,
+- **letzte Stelle** (0.6.0 → 0.6.1): Fehler behoben, Gestaltung, Paket-Updates,
+- **erste Stelle** (1.0.0): Umzug mit den echten Daten, die App ist im richtigen Gebrauch.
+
+Reine Änderungen an Doku oder Tests erhöhen nichts.
+
 ## Fachliche Regeln, die erhalten bleiben müssen
 
 - „Kein Wert“ ist etwas anderes als „0“.

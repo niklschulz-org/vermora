@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Version 0.6.0)
+
+### Changed
+- Version 0.6.0 (CSV-Format je Konto und Paket-Updates); Regel für die Versionsnummer in `CLAUDE.md` festgehalten.
+
 ## 2026-12-13 (Paket-Updates)
 
 ### Changed
