@@ -5,7 +5,7 @@
 // Teilt eine CSV-Zeile in Zellen. Ein Trennzeichen innerhalb von Anführungszeichen gehört zum
 // Zellinhalt – so bleibt z. B. "12,50" in einer Datei mit Komma als Trenner ein Betrag, und ein
 // Semikolon im Verwendungszweck verschiebt die Spalten nicht. "" in Anführungszeichen steht für ".
-function zeileTeilen(zeile: string, trenner: string): string[] {
+export function zeileTeilen(zeile: string, trenner: string): string[] {
   const zellen: string[] = [];
   let zelle = "";
   let inAnfuehrung = false;
@@ -35,7 +35,7 @@ function zeileTeilen(zeile: string, trenner: string): string[] {
   return zellen;
 }
 
-function zelleBereinigen(zelle: string): string {
+export function zelleBereinigen(zelle: string): string {
   return zelle.trim().replace(/^"|"$/g, "").trim();
 }
 

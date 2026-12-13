@@ -74,6 +74,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 | `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `KontoAuswahl`, `FarbAuswahl`, `IconAuswahl` |
 | `MitEinheit` | Eingabefeld mit „€“, „Stk.“ oder „%“ im Feld |
 | `LinkFeld` | Adresse mit Knopf zum Öffnen |
+| `CsvFormatFeld`, `CsvKonfigurator` | CSV-Format eines Kontos anzeigen und einrichten |
 | `BlaetterKnopf` | Pfeil für Jahr und Monat |
 | `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |
 | `Avatar`, `SymbolName` | Symbol im farbigen Kästchen, mit Namen |

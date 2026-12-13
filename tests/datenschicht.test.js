@@ -324,3 +324,30 @@ test('Gesamtstand ist zugleich der Export im bisherigen Format und lässt sich w
   const export2 = await b.schicht.importState(JSON.parse(JSON.stringify(export1)));
   assert.deepEqual(export2, export1);
 });
+
+// ---- CSV-Format je Konto
+
+const CSV_FORMAT = { spalteDatum: 'Buchungstag', spalteBetrag: 'Umsatz', trenner: ';', datumsfolge: 'TMJ', dezimal: ',' };
+
+test('CSV-Format je Konto: speichern, behalten, zurücksetzen', async () => {
+  const { schicht } = await mitGrunddaten();
+  await schicht.updateKonto('giro', { csvFormat: CSV_FORMAT });
+  await schicht.updateKonto('giro', { name: 'Giro neu Test' });
+  let [giro, tagesgeld] = (await schicht.getState()).konten;
+  assert.deepEqual(giro.csvFormat, CSV_FORMAT);
+  assert.equal('csvFormat' in tagesgeld, false);
+
+  await schicht.updateKonto('giro', { csvFormat: null });
+  [giro] = (await schicht.getState()).konten;
+  assert.equal('csvFormat' in giro, false);
+});
+
+test('CSV-Format steht in der Sicherung und kommt beim Import zurück; Unbrauchbares nicht', async () => {
+  const { schicht } = await mitGrunddaten();
+  await schicht.updateKonto('giro', { csvFormat: CSV_FORMAT });
+  const stand = await schicht.getState();
+  const ziel = neueSchicht();
+  const s = await ziel.schicht.importState({ ...stand, konten: [stand.konten[0], { ...stand.konten[1], csvFormat: { trenner: '|' } }] });
+  assert.deepEqual(s.konten[0].csvFormat, CSV_FORMAT);
+  assert.equal('csvFormat' in s.konten[1], false);
+});

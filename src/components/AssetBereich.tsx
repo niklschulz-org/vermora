@@ -6,6 +6,7 @@ import { ChevronRight, GripVertical, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FARB_OPTIONEN } from "../lib/farben.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
+import type { CsvFormat } from "../lib/csvFormat.ts";
 import Dialog from "./Dialog.tsx";
 import Avatar from "./Avatar.tsx";
 import IconAuswahl from "./IconAuswahl.tsx";
@@ -26,13 +27,14 @@ export interface AssetEintrag {
   aktiv: boolean;
 }
 
-/** Änderung an einem Eintrag; `link` gilt nur für Konten, `zielAnteil` (Text, leer = kein Ziel) nur für Positionen. */
+/** Änderung an einem Eintrag; `link` und `csvFormat` gelten nur für Konten, `zielAnteil` (Text, leer = kein Ziel) nur für Positionen. */
 export interface Aenderung {
   name?: string;
   icon?: string;
   farbe?: string;
   aktiv?: boolean;
   link?: string;
+  csvFormat?: CsvFormat | null;
   zielAnteil?: string;
 }
 

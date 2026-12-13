@@ -25,6 +25,8 @@ export interface Eintrag {
   updatedAt?: string;
 }
 
+import type { CsvFormat } from "./csvFormat.ts";
+
 export interface Konto {
   id: string;
   name: string;
@@ -33,6 +35,8 @@ export interface Konto {
   icon: string;
   farbe: string;
   link?: string | null;
+  /** Eigenes CSV-Format (ADR 0013); fehlt = automatische Erkennung. */
+  csvFormat?: CsvFormat | null;
 }
 
 export interface Position {

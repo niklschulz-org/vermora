@@ -136,3 +136,13 @@
 .csv-ergebnis.hinweis { background: var(--btn-disabled-bg); color: var(--ink-soft); }
 .csv-saldo-positiv { color: var(--tanne); font-weight: var(--gewicht-stark); }
 .csv-saldo-negativ { color: var(--rose); font-weight: var(--gewicht-stark); }
+
+/* --- CSV-Format je Konto: Zeile in den Einstellungen und Konfigurator --- */
+.csv-format-stand { font-size: var(--schrift-text); color: var(--ink); }
+.csv-format-knoepfe { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin-top: var(--abstand-2); }
+button.csv-dropzone { width: 100%; }
+.csv-format-hinweis { margin: var(--abstand-2) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--ink-soft); }
+.csv-vorschau { width: 100%; border-collapse: collapse; font-size: var(--schrift-text); color: var(--ink); }
+.csv-vorschau caption { text-align: left; font-weight: var(--gewicht-stark); padding-bottom: var(--abstand-2); }
+.csv-vorschau th, .csv-vorschau td { text-align: left; padding: var(--abstand-15) var(--abstand-2) var(--abstand-15) 0; border-bottom: 1px solid var(--paper-line); }
+.csv-vorschau th { font-size: var(--schrift-klein); font-weight: var(--gewicht-mittel); color: var(--ink-soft); }

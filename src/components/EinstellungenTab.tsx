@@ -13,6 +13,7 @@ import AssetBereich, { type Aenderung } from "./AssetBereich.tsx";
 import Karte from "./Karte.tsx";
 import MitEinheit from "./MitEinheit.tsx";
 import LinkFeld from "./LinkFeld.tsx";
+import CsvFormatFeld from "./CsvFormatFeld.tsx";
 
 const NAME_NEUES_KONTO = "Neues Konto";
 const NAME_NEUE_POSITION = "Neue Position";
@@ -99,12 +100,15 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         iconOptionen={KONTO_ICON_OPTIONEN}
         getIcon={getKontoIcon}
         detailFelder={(k, speichere) => (
-          <LinkFeld
-            label="Link zum Online-Banking"
-            value={k.link}
-            placeholder="https://"
-            onSave={(link) => { if (link !== (k.link ?? "")) speichere({ link }); }}
-          />
+          <>
+            <LinkFeld
+              label="Link zum Online-Banking"
+              value={k.link}
+              placeholder="https://"
+              onSave={(link) => { if (link !== (k.link ?? "")) speichere({ link }); }}
+            />
+            <CsvFormatFeld kontoName={k.name} format={k.csvFormat} onSave={(csvFormat) => speichere({ csvFormat })} />
+          </>
         )}
         onNeu={async () => {
           const k = await createKonto(NAME_NEUES_KONTO);

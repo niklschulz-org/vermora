@@ -1,4 +1,5 @@
 import { Dexie, type Table } from "dexie";
+import type { CsvFormat } from "../lib/csvFormat.ts";
 
 // Aufbau der Datenbank im Browser (IndexedDB über Dexie), nach ADR 0004 und ADR 0006:
 // eine Zeile je Wert, Monate als "JJJJ-MM", Zeitstempel und Löschmarke in allen fachlichen Tabellen.
@@ -19,6 +20,8 @@ export interface KontoZeile extends Zeitstempel {
   icon: string;
   farbe: string;
   link: string;
+  /** Fehlt = automatische Erkennung. Kein Suchfeld, daher ohne neue Schema-Version. */
+  csvFormat?: CsvFormat;
 }
 
 export interface PositionZeile extends Zeitstempel {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
-import { parseCsvUmsatz } from "../lib/csvUmsatz.ts";
+import { dekodiereCsv, werteCsvAus } from "../lib/csvFormat.ts";
 import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull } from "../lib/format.ts";
 import { MONAT_NAMEN } from "../lib/monat.ts";
@@ -45,18 +45,20 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
     if (!file) return;
     let inhalt: string | null;
     try {
-      inhalt = await file.text();
+      inhalt = dekodiereCsv(new Uint8Array(await file.arrayBuffer()));
     } catch {
       setErgebnis({ art: "fehler", fehler: "Datei konnte nicht gelesen werden." });
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
-    const res = parseCsvUmsatz(inhalt, monatIndex, jahrVoll);
+    const format = konten.find((k) => k.id === kontoId)?.csvFormat;
+    const res = werteCsvAus(inhalt, format, monatIndex, jahrVoll);
     inhalt = null; // Dateiinhalt diente nur der Berechnung, wird nicht weiter gehalten.
 
     if (res.fehler) {
-      setErgebnis({ art: "fehler", fehler: res.fehler });
+      const hilfe = format ? "Prüfe das CSV-Format" : "Richte das CSV-Format ein";
+      setErgebnis({ art: "fehler", fehler: `${res.fehler} ${hilfe} unter „Einstellungen“ beim Konto.` });
     } else if (res.anzahl === 0) {
       setErgebnis({ art: "leer" });
     } else {

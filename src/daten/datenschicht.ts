@@ -2,6 +2,7 @@ import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
 import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIconKeys.ts";
 import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIconKeys.ts";
 import { normalizeFarbe } from "../lib/farbKeys.ts";
+import { normalisiereCsvFormat, type CsvFormat } from "../lib/csvFormat.ts";
 import type { Eintrag, Konto, Kontostand, Position, PositionsWert } from "../lib/typen.ts";
 import {
   SCHEMA_STAND,
@@ -38,9 +39,11 @@ export interface KontoAenderung {
   link?: unknown;
   farbe?: unknown;
   reihenfolge?: unknown;
+  /** `null` = eigenes Format entfernen. */
+  csvFormat?: unknown;
 }
 
-export interface PositionAenderung extends Omit<KontoAenderung, "link"> {
+export interface PositionAenderung extends Omit<KontoAenderung, "link" | "csvFormat"> {
   kuerzel?: unknown;
   zielAnteil?: unknown;
 }
@@ -82,6 +85,12 @@ function normalizeZielAnteil(v: unknown): number | null {
 }
 
 // Der alte Server speicherte Werte als JSON; dabei wurden NaN und Unendlich zu null. Genauso hier.
+// Ein Konto ohne (brauchbares) Format bekommt den Schlüssel gar nicht erst.
+function mitCsvFormat(wert: unknown): { csvFormat?: CsvFormat } {
+  const csvFormat = normalisiereCsvFormat(wert);
+  return csvFormat ? { csvFormat } : {};
+}
+
 function zahlOderNull(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
@@ -111,6 +120,7 @@ function zuKonto(z: KontoZeile): Konto {
     icon: normalizeKontoIcon(z.icon),
     link: z.link,
     farbe: normalizeFarbe(z.farbe),
+    ...mitCsvFormat(z.csvFormat),
   };
 }
 
@@ -398,8 +408,10 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         const alt = await db.konten.get(id);
         if (!alt || !nichtGeloescht(alt)) throw new Error("Konto nicht gefunden.");
         const zeit = jetzt();
+        const { csvFormat: bisherigesFormat, ...rest } = alt;
         const neu: KontoZeile = {
-          ...alt,
+          ...rest,
+          ...mitCsvFormat("csvFormat" in aenderung ? aenderung.csvFormat : bisherigesFormat),
           name: nichtLeererName(aenderung.name) ?? alt.name,
           aktiv: typeof aenderung.aktiv === "boolean" ? aenderung.aktiv : alt.aktiv,
           icon: typeof aenderung.icon === "string" ? normalizeKontoIcon(aenderung.icon) : alt.icon,
@@ -573,6 +585,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
           await db.konten.put({
             id: k.id, name: k.name, aktiv: !!k.aktiv, reihenfolge: i,
             icon: normalizeKontoIcon(k.icon), link: bereinigeLink(k.link), farbe: normalizeFarbe(k.farbe),
+            ...mitCsvFormat(k.csvFormat),
             createdAt: zeit, updatedAt: zeit, deletedAt: null,
           });
         }
