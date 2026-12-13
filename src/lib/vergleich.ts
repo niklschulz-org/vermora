@@ -11,3 +11,6 @@ export function vergleichMitVormonat(aktuell: number, vorher: number): Vergleich
   const deltaPct = vorher ? (delta / vorher) * 100 : 0;
   return { delta, deltaPct, isUp: delta >= 0 };
 }
+
+/** Auf den Cent gerundet keine Veränderung: wird neutral dargestellt, weder Gewinn noch Verlust. */
+export const istUnveraendert = (delta: number): boolean => Math.round(delta * 100) === 0;

@@ -45,14 +45,14 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
   return (
     <>
       <div className="year-nav">
-        <button className="icon-btn bordered" disabled={jahrIndex <= 0}
+        <button type="button" className="icon-btn blaettern" disabled={jahrIndex <= 0}
           onClick={() => setJahrIndex((i) => Math.max(0, i - 1))} aria-label="Vorheriges Jahr">
-          <ChevronLeft size={15} />
+          <ChevronLeft size={18} />
         </button>
         <span className="year-label num">20{aktuellesJahr}</span>
-        <button className="icon-btn bordered" disabled={jahrIndex >= jahre.length - 1}
+        <button type="button" className="icon-btn blaettern" disabled={jahrIndex >= jahre.length - 1}
           onClick={() => setJahrIndex((i) => Math.min(jahre.length - 1, i + 1))} aria-label="Nächstes Jahr">
-          <ChevronRight size={15} />
+          <ChevronRight size={18} />
         </button>
       </div>
       <div className="table-scroll">
@@ -76,8 +76,8 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
                     {confirmDeleteMonat === entry.monat ? (
                       <div className="confirm-inline">
                         <span>Löschen?</span>
-                        <button className="confirm-yes" onClick={() => { onDelete?.(entry.monat); setConfirmDeleteMonat(null); }}>Ja</button>
-                        <button onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
+                        <button type="button" className="btn-gefahr gefuellt klein" onClick={() => { onDelete?.(entry.monat); setConfirmDeleteMonat(null); }}>Löschen</button>
+                        <button type="button" className="btn-secondary klein" onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
                       </div>
                     ) : (
                       <div className="row-actions">

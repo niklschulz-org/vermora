@@ -1,6 +1,7 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import { depotWert } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
+import { istUnveraendert } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
 import KopfKarte from "./KopfKarte.tsx";
 import PositionsKarte from "./PositionsKarte.tsx";
@@ -17,10 +18,18 @@ interface Props {
   onDeleteEntry: (monat: string) => void;
 }
 
+// Darstellung eines Gewinns oder Verlusts; auf den Cent null ist er grau und ohne Plus.
+function gewinnAnzeige(betrag: number) {
+  if (istUnveraendert(betrag)) return { wert: 0, vorzeichen: "", klasse: "invest-gleich", farbe: "var(--ink-soft)" };
+  return betrag > 0
+    ? { wert: betrag, vorzeichen: "+", klasse: "invest-positiv", farbe: "var(--tanne)" }
+    : { wert: betrag, vorzeichen: "", klasse: "invest-negativ", farbe: "var(--rose)" };
+}
+
 export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte headline-label">
+      <div className="panel-card karte leer-hinweis">
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
       </div>
     );
@@ -33,7 +42,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     // Monatsübersicht zeigt also nur die Konto-Monate, damit sich darüber Depot-Werte nachtragen lassen.
     return (
       <div className="seiten-raster">
-        <div className="panel-card karte headline-label">
+        <div className="panel-card karte leer-hinweis">
           Noch keine Depot-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </div>
         <section className="panel-card karte">
@@ -57,6 +66,8 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     wert: (e) => positionsWertImMonat(e, id),
   }));
 
+  const gesamtGewinn = gewinnAnzeige(gesamtKursgewinn);
+
   return (
     <div className="seiten-raster">
       <KopfKarte betrag={gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Depotwert" />
@@ -74,15 +85,15 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
               <div className="invest-kachel-label">Kapitaleinsatz</div>
             </div>
             <div className="kennzahl-box">
-              <div className={`invest-kachel-value num ${gesamtKursgewinn >= 0 ? "invest-positiv" : "invest-negativ"}`}>
-                {gesamtKursgewinn >= 0 ? "+" : ""}<Geldbetrag value={gesamtKursgewinn} />
+              <div className={`invest-kachel-value num ${gesamtGewinn.klasse}`}>
+                {gesamtGewinn.vorzeichen}<Geldbetrag value={gesamtGewinn.wert} />
               </div>
               <div className="invest-kachel-label">Kursgewinn</div>
             </div>
             {gesamtRendite !== null && (
               <div className="kennzahl-box">
-                <div className={`invest-kachel-value num ${gesamtRendite >= 0 ? "invest-positiv" : "invest-negativ"}`}>
-                  {gesamtRendite >= 0 ? "+" : ""}{fmtPct(gesamtRendite)}
+                <div className={`invest-kachel-value num ${gesamtGewinn.klasse}`}>
+                  {gesamtGewinn.vorzeichen}{fmtPct(istUnveraendert(gesamtKursgewinn) ? 0 : gesamtRendite)}
                 </div>
                 <div className="invest-kachel-label">Gesamtrendite</div>
               </div>
@@ -128,8 +139,8 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                     <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>
                     <td>{fmtEURFull(p.kurs ?? 0)}</td>
                     <td>{fmtEURFull(p.kumInvestition)}</td>
-                    <td style={{ color: p.kumKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" }}>
-                      {p.kumKursgewinn >= 0 ? "+" : ""}{fmtEURFull(p.kumKursgewinn)}
+                    <td style={{ color: gewinnAnzeige(p.kumKursgewinn).farbe }}>
+                      {gewinnAnzeige(p.kumKursgewinn).vorzeichen}{fmtEURFull(gewinnAnzeige(p.kumKursgewinn).wert)}
                     </td>
                     <td>{fmtEURFull(p.wert)}</td>
                   </tr>
@@ -139,8 +150,8 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                   <td></td>
                   <td></td>
                   <td>{fmtEURFull(gesamtInvestition)}</td>
-                  <td style={{ color: gesamtKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" }}>
-                    {gesamtKursgewinn >= 0 ? "+" : ""}{fmtEURFull(gesamtKursgewinn)}
+                  <td style={{ color: gesamtGewinn.farbe }}>
+                    {gesamtGewinn.vorzeichen}{fmtEURFull(gesamtGewinn.wert)}
                   </td>
                   <td className="total">{fmtEURFull(gesamt)}</td>
                 </tr>

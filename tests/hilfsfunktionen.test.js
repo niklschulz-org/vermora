@@ -6,6 +6,7 @@ import { normalizeFarbe } from '../src/lib/farbKeys.ts';
 import { normalizeKontoIcon } from '../src/lib/kontoIconKeys.ts';
 import { normalizePositionIcon } from '../src/lib/positionIconKeys.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
+import { istUnveraendert } from '../src/lib/vergleich.ts';
 import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
@@ -66,6 +67,12 @@ test('Anteile ganzzahlig, Prozent mit einer Nachkommastelle', () => {
   assert.equal(fmtAnteileGanz(2.5), '3');
   assert.equal(fmtPct(12.34), '12,3 %');
   assert.equal(fmtPct(0), '0,0 %');
+  assert.equal(fmtPct(3150), '3.150,0 %');
+  assert.equal(fmtPct(-12.34), '-12,3 %');
+  assert.equal(istUnveraendert(0), true);
+  assert.equal(istUnveraendert(-0.001), true);
+  assert.equal(istUnveraendert(0.01), false);
+  assert.equal(istUnveraendert(-0.01), false);
 });
 
 test('Zeitpunkt und Datum (deutsche Zeit)', () => {

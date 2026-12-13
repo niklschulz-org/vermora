@@ -150,7 +150,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
           </div>
         ) : (
           <div className="form-error">
-            Keine aktiven Depot-Positionen. Lege zuerst welche über die Verwaltung an.
+            Keine aktiven Depot-Positionen. Lege zuerst welche unter „Einstellungen“ an.
           </div>
         )}
     </Arbeitsfenster>

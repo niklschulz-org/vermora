@@ -69,13 +69,13 @@ export function MonatsWahl({ monatName, jahr, gesperrt, onChange }: MonatsWahlPr
   return (
     <span className="monats-wahl">
       {!gesperrt && (
-        <button type="button" className="icon-btn" onClick={() => gehe(-1)} disabled={stelle <= 0} aria-label="Monat zurück">
+        <button type="button" className="icon-btn blaettern" onClick={() => gehe(-1)} disabled={stelle <= 0} aria-label="Monat zurück">
           <ChevronLeft size={18} />
         </button>
       )}
       <span className="monats-wahl-text" aria-live="polite">{monatName} 20{jahr}</span>
       {!gesperrt && (
-        <button type="button" className="icon-btn" onClick={() => gehe(1)} disabled={stelle >= jahre.length * 12 - 1} aria-label="Monat vor">
+        <button type="button" className="icon-btn blaettern" onClick={() => gehe(1)} disabled={stelle >= jahre.length * 12 - 1} aria-label="Monat vor">
           <ChevronRight size={18} />
         </button>
       )}

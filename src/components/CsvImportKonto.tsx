@@ -5,6 +5,7 @@ import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull } from "../lib/format.ts";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
+import KontoAuswahl from "./KontoAuswahl.tsx";
 
 type Ergebnis =
   | { art: "fehler"; fehler: string }
@@ -78,14 +79,10 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
   return (
     <div className="csv-import">
       {konten.length > 1 && (
-        <label className="field csv-import-konto-feld">
+        <div className="field csv-import-konto-feld">
           <span>Konto für CSV-Import</span>
-          <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
-            {konten.map((k) => (
-              <option key={k.id} value={k.id}>{k.name}</option>
-            ))}
-          </select>
-        </label>
+          <KontoAuswahl titel="Konto für CSV-Import" konten={konten} value={kontoId} onChange={setKontoId} />
+        </div>
       )}
 
       <div

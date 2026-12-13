@@ -2,6 +2,38 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Texte und Aufräumen)
+
+### Changed
+- Hinweise ohne aktive Konten oder Positionen nennen „Einstellungen“ statt „Verwaltung“.
+- Hinweiskarten ohne Daten haben denselben Abstand wie alle Karten.
+- Ein Kursgewinn von genau 0 € ist grau und ohne Plus.
+- Farben stehen nur noch als Variablen im Stylesheet (ohne sichtbare Änderung).
+
+## 2026-12-13 (Anzeige von Zahlen und Tabellen)
+
+### Changed
+- Balken für Anteil und Ziel überall 8 px hoch und rund (Depot-Karten wie im Rechner).
+- Kennzahl-Beschriftungen überall 14 px.
+- Prozentwerte überall mit Leerzeichen und Tausenderpunkt („3.150,0 %“).
+- Keine Veränderung zum Vormonat erscheint grau, ohne Pfeil und ohne Plus.
+- Tabellen: Unter der letzten Zeile eine helle Linie; dunkel bleibt nur die Linie unter den Überschriften.
+
+## 2026-12-13 (Eingaben und Blättern)
+
+### Changed
+- Alle Eingabefelder und Auswahlknöpfe sehen aus wie in den Werkzeugen (Höhe, Rundung, Fokusrahmen).
+- Beschriftungen über den Feldern überall 14 px (Einstellungen vorher 12 px).
+- „Konto für CSV-Import“ ist eine eigene Auswahlliste mit Kontosymbolen wie „Symbol“ und „Farbe“. Escape schließt zuerst nur die Liste.
+- Jahres- und Monatswahl haben dieselben schlichten Pfeile.
+
+## 2026-12-13 (Knöpfe und Löschen)
+
+### Changed
+- Löschen und Ersetzen sehen überall gleich aus: ein Gefahr-Knopf mit derselben Form und Schrift wie die übrigen Knöpfe, mit Rahmen (fragt erst nach) oder gefüllt (führt aus).
+- Monatstabelle: Die Nachfrage heißt „Löschen“ statt „Ja“.
+- Kleine Dialoge sind etwas breiter (520 statt 420 px), damit drei Knöpfe in eine Zeile passen.
+
 ## 2026-12-13 (Symbol-Kästchen)
 
 ### Changed

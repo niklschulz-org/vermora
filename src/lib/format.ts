@@ -12,7 +12,8 @@ export const fmtOrDash = (n: number | null | undefined): string => (n === undefi
 export const fmtAnteileGanz = (n: number): string =>
   new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(Math.round(n));
 
-export const fmtPct = (n: number): string => n.toFixed(1).replace(".", ",") + " %";
+export const fmtPct = (n: number): string =>
+  new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
 
 export const fmtZeitpunkt = (iso: string | null | undefined): string | null => {
   if (!iso) return null;

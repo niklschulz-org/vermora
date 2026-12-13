@@ -114,7 +114,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte headline-label">
+      <div className="panel-card karte leer-hinweis">
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
       </div>
     );
@@ -124,7 +124,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (kopf === null) {
     return (
-      <div className="panel-card karte headline-label">
+      <div className="panel-card karte leer-hinweis">
         Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
         Gesamtvermögen berechnet werden kann.
       </div>

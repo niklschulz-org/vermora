@@ -50,6 +50,8 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
 
     const beiTaste = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") {
+        // Eine offene Auswahlliste schließt der Browser selbst; der Dialog bleibt dann stehen.
+        if (karte?.querySelector(":popover-open")) return;
         ev.preventDefault();
         schliessen.current();
         return;

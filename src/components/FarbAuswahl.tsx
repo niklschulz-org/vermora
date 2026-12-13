@@ -20,17 +20,17 @@ export default function FarbAuswahl({ value, onChange }: Props) {
       knopf={<><span className="farb-punkt" style={{ background: aktuell.css }} /><span className="popup-knopf-text">{aktuell.label}</span><ChevronDown size={14} aria-hidden="true" /></>}
     >
       {(schliessen) => (
-        <div className="farb-liste">
+        <div className="auswahl-liste">
           {FARB_OPTIONEN.map((f) => (
             <button
               key={f.key}
               type="button"
-              className={`farb-eintrag${f.key === value ? " active" : ""}`}
+              className={`auswahl-eintrag${f.key === value ? " active" : ""}`}
               aria-pressed={f.key === value}
               onClick={() => { onChange(f.key); schliessen(); }}
             >
               <span className="farb-punkt" style={{ background: f.css }} />
-              <span className="farb-eintrag-name">{f.label}</span>
+              <span className="auswahl-eintrag-name">{f.label}</span>
               {f.key === value && <Check size={14} aria-hidden="true" />}
             </button>
           ))}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { fmtEURFull } from "../lib/format.ts";
+import { fmtEURFull, fmtPct } from "../lib/format.ts";
+import { istUnveraendert } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
 
 // Kopfkarte einer Seite (Plan 7.4): großer Betrag, Veränderung zum Vormonat, Beschriftung und
@@ -16,13 +17,14 @@ interface Props {
 }
 
 export default function KopfKarte({ betrag, delta, deltaPct, isUp, label, children }: Props) {
+  const gleich = istUnveraendert(delta);
   return (
     <section className="panel-card karte">
       <div className="headline">
         <div className="headline-value num"><Geldbetrag value={betrag} /></div>
-        <div className={`delta-pill ${isUp ? "delta-up" : "delta-down"}`}>
-          {isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
-          {fmtEURFull(Math.abs(delta))} ({deltaPct.toFixed(1).replace(".", ",")}%) ggü. Vormonat
+        <div className={`delta-pill ${gleich ? "delta-gleich" : isUp ? "delta-up" : "delta-down"}`}>
+          {!gleich && (isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />)}
+          {fmtEURFull(gleich ? 0 : Math.abs(delta))} ({fmtPct(gleich ? 0 : deltaPct)}) ggü. Vormonat
         </div>
       </div>
       <div className="headline-label">{label}</div>

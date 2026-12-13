@@ -247,7 +247,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
 
         {fieldKonten.length === 0 && fieldPositionen.length === 0 && (
           <div className="form-error">
-            Keine aktiven Konten oder Positionen. Lege zuerst welche über die Verwaltung an.
+            Keine aktiven Konten oder Positionen. Lege zuerst welche unter „Einstellungen“ an.
           </div>
         )}
     </Arbeitsfenster>

@@ -19,7 +19,7 @@ interface Props {
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte headline-label">
+      <div className="panel-card karte leer-hinweis">
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
       </div>
     );
@@ -30,7 +30,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
   if (kennzahlen === null) {
     return (
       <div className="seiten-raster">
-        <div className="panel-card karte headline-label">
+        <div className="panel-card karte leer-hinweis">
           Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </div>
         <section className="panel-card karte">
