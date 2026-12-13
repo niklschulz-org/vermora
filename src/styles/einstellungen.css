@@ -95,7 +95,7 @@
 .ziel-input::-webkit-outer-spin-button,
 .ziel-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .asset-feld-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--abstand-3); }
-.asset-schalter-zeile { display: flex; align-items: center; justify-content: space-between; font-size: var(--schrift-text); color: var(--ink); }
+.asset-schalter-zeile { display: flex; align-items: center; justify-content: space-between; padding: var(--abstand-25) var(--abstand-3); border: 1px solid var(--paper-line); border-radius: var(--rundung-m); font-size: var(--schrift-text); color: var(--ink); }
 .schalter {
   position: relative;
   flex: none;
