@@ -94,7 +94,6 @@
 .asset-feld-zeile .ziel-input { flex: none; width: 120px; appearance: textfield; -moz-appearance: textfield; }
 .ziel-input::-webkit-outer-spin-button,
 .ziel-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.asset-einheit { color: var(--ink-soft); font-size: var(--schrift-text); }
 .asset-feld-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--abstand-3); }
 .asset-schalter-zeile { display: flex; align-items: center; justify-content: space-between; font-size: var(--schrift-text); color: var(--ink); }
 .schalter {

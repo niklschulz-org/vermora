@@ -72,7 +72,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 | `Dialog` | Jedes Fenster: Kopf und Knöpfe fest, Escape, Fokus bleibt drin |
 | `Arbeitsfenster` | Erfassen und Rechnen ([ADR 0010](decisions/0010-arbeitsfenster.md)) |
 | `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `KontoAuswahl`, `FarbAuswahl`, `IconAuswahl` |
-| `MitEinheit` | Eingabefeld mit „€“ oder „Stk.“ |
+| `MitEinheit` | Eingabefeld mit „€“, „Stk.“ oder „%“ im Feld |
 | `LinkFeld` | Adresse mit Knopf zum Öffnen |
 | `BlaetterKnopf` | Pfeil für Jahr und Monat |
 | `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |

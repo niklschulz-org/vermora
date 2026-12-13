@@ -36,8 +36,8 @@
   border-color: var(--btn-primary-focus);
 }
 .feld-mit-einheit { position: relative; display: block; flex: none; }
-.field .feld-mit-einheit input { padding-right: var(--abstand-8); }
-.feld-einheit { position: absolute; right: var(--abstand-25); top: 50%; transform: translateY(-50%); pointer-events: none; }
+.field .feld-mit-einheit input, .asset-feld .feld-mit-einheit input { padding-right: var(--abstand-8); }
+.feld-einheit { position: absolute; right: var(--abstand-25); top: 50%; transform: translateY(-50%); font-size: var(--schrift-text); color: var(--ink-soft); pointer-events: none; }
 .field-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -11,6 +11,7 @@ import { useState } from "react";
 import type { Konto, Position } from "../lib/typen.ts";
 import AssetBereich, { type Aenderung } from "./AssetBereich.tsx";
 import Karte from "./Karte.tsx";
+import MitEinheit from "./MitEinheit.tsx";
 import LinkFeld from "./LinkFeld.tsx";
 
 const NAME_NEUES_KONTO = "Neues Konto";
@@ -22,18 +23,19 @@ function ZielAnteilFeld({ value, onSave }: { value: number | null; onSave: (ziel
     <div className="asset-feld">
       <label htmlFor={id}>Zielanteil am Depot</label>
       <div className="asset-feld-zeile">
-        <input
-          id={id}
-          type="number"
-          min="0"
-          max="100"
-          step="0.1"
-          className="ziel-input"
-          placeholder="Kein Ziel"
-          defaultValue={value ?? ""}
-          onBlur={(e) => onSave(e.target.value)}
-        />
-        <span className="num asset-einheit">%</span>
+        <MitEinheit einheit="%">
+          <input
+            id={id}
+            type="number"
+            min="0"
+            max="100"
+            step="0.1"
+            className="ziel-input"
+            placeholder="Kein Ziel"
+            defaultValue={value ?? ""}
+            onBlur={(e) => onSave(e.target.value)}
+          />
+        </MitEinheit>
       </div>
     </div>
   );

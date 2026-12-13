@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Zielanteil)
+
+### Changed
+- Das „%“ beim Zielanteil steht jetzt im Eingabefeld, wie „€“ und „Stk.“ in den Werkzeugen.
+
 ## 2026-12-13 (Symbolname)
 
 ### Changed
