@@ -101,6 +101,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Changed
 - Nur noch drei Schriftstärken (400, 500, 650), als Werte `--gewicht-*` neben den Schriftgrößen.
 
+## 2026-12-12 (Testkonzept)
+
+### Added
+- [Testkonzept](testkonzept.md) (Entwurf): automatische Prüfungen, Checkliste von Hand und Geräteprüfung.
+- Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit.
+
 ## 2026-12-12 (Rechner: Anteile)
 
 ### Changed
