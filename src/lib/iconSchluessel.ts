@@ -32,7 +32,7 @@ export const ICON_EINTRAEGE = [
   { key: "candlestick-chart", label: "Kerzenchart", suche: "börse aktien" },
   { key: "target", label: "Ziel", suche: "" },
   { key: "globe", label: "Welt", suche: "global weltweit" },
-  { key: "sparkles", label: "Schwellenländer", suche: "funkeln neu" },
+  { key: "sparkles", label: "Sterne", suche: "funkeln neu schwellenländer" },
   { key: "earth", label: "Erde", suche: "welt planet" },
   { key: "map", label: "Karte", suche: "region" },
   { key: "map-pin", label: "Standort", suche: "ort" },

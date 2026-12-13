@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Symbolname)
+
+### Changed
+- Das Symbol „Schwellenländer“ heißt jetzt „Sterne“. Die Suche findet es auch weiter unter dem alten Namen.
+
 ## 2026-12-13 (Design-System)
 
 ### Added
