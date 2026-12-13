@@ -8,6 +8,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 - Konto- und Positionskarten zeigen die Symbole im farbigen Kästchen wie Rechner und Einstellungen.
 - Namen neben den Symbolen in den Werkzeugen in derselben Schrift wie in den Karten der Übersicht (14 px).
 - Namen von Konten und Positionen überall fett und dunkel (Karten, Werkzeuge, Einstellungen, Positionstabelle).
+- Einstellungen: Auch das Symbol über den Feldern ist so groß wie alle anderen.
 
 ## 2026-12-13 (Schriftgrößen)
 

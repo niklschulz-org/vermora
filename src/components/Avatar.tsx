@@ -1,14 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 
 // Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Karten, Einstellungen, Werkzeuge).
-export default function Avatar({ Symbol, farbe, gross = false }: { Symbol: LucideIcon; farbe: string; gross?: boolean }) {
+export default function Avatar({ Symbol, farbe }: { Symbol: LucideIcon; farbe: string }) {
   return (
     <span
-      className={`asset-avatar${gross ? " gross" : ""}`}
+      className="asset-avatar"
       style={{ background: `color-mix(in srgb, ${farbe} 16%, transparent)`, color: farbe }}
       aria-hidden="true"
     >
-      <Symbol size={gross ? 22 : 16} />
+      <Symbol size={16} />
     </span>
   );
 }

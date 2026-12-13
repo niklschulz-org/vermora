@@ -1034,7 +1034,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   height: 30px;
   border-radius: var(--rundung-s);
 }
-.asset-avatar.gross { width: 44px; height: 44px; border-radius: var(--rundung-m); }
 .asset-zeile-text { display: flex; flex-direction: column; min-width: 0; }
 .asset-zeile-name { font-size: var(--schrift-text); font-weight: var(--gewicht-stark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .asset-zeile-sub { font-size: var(--schrift-klein); color: var(--ink-soft); }

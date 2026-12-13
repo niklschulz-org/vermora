@@ -231,7 +231,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
         {gewaehlt && Symbol ? (
           <div className="asset-detail" id={detailId} key={gewaehlt.id}>
             <div className="asset-detail-kopf">
-              <Avatar Symbol={Symbol} farbe={farbeCss(gewaehlt.farbe)} gross />
+              <Avatar Symbol={Symbol} farbe={farbeCss(gewaehlt.farbe)} />
               <span className="asset-detail-titel">{gewaehlt.name}</span>
             </div>
 
