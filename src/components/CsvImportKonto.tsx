@@ -1,41 +1,43 @@
-import { useEffect, useRef, useState } from "react";
-import { Upload, CheckCircle2, AlertTriangle } from "lucide-react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { Upload, AlertTriangle } from "lucide-react";
 import { dekodiereCsv, werteCsvAus } from "../lib/csvFormat.ts";
 import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull } from "../lib/format.ts";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
-import KontoAuswahl from "./KontoAuswahl.tsx";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 type Ergebnis =
   | { art: "fehler"; fehler: string }
   | { art: "leer" }
-  | { art: "ok"; anzahl: number; saldo: number; neuerKontostand: number };
+  | { art: "ok"; anzahl: number; saldo: number };
 
 interface Props {
-  konten: Konto[];
+  konto: Konto;
   entries: Eintrag[];
   monatName: string;
   jahrKurz: string;
   /** Neuer Kontostand als Eingabetext, z. B. "1234,50". */
-  onErgebnis: (kontoId: string, wert: string) => void;
+  onErgebnis: (wert: string) => void;
+  /** Ohne Import (Bearbeiten) bleibt nur die Zeile. */
+  mitImport: boolean;
+  /** Name und Eingabefeld der Kontozeile; die Ablagefläche steht dazwischen. */
+  name: ReactNode;
+  feld: ReactNode;
 }
 
 // Lädt die CSV nur clientseitig (File API) und wertet sie direkt im Speicher aus — kein
 // Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-
 // inhalt noch das File-Objekt weiter referenziert; der <input>-Wert wird zurückgesetzt.
-export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, onErgebnis }: Props) {
-  const [kontoId, setKontoId] = useState(konten[0]?.id ?? "");
+export default function CsvImportKonto({ konto, entries, monatName, jahrKurz, onErgebnis, mitImport, name, feld }: Props) {
+  const kontoId = konto.id;
   const [dragActive, setDragActive] = useState(false);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setErgebnis(null);
-  }, [monatName, jahrKurz, kontoId]);
-
-  if (konten.length === 0) return null;
+  }, [monatName, jahrKurz]);
 
   const zielMonat = `${monatName} ${jahrKurz}`;
   const monatIndex = MONAT_NAMEN.findIndex((n) => n === monatName);
@@ -52,7 +54,7 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
       return;
     }
 
-    const format = konten.find((k) => k.id === kontoId)?.csvFormat;
+    const format = konto.csvFormat;
     const res = werteCsvAus(inhalt, format, monatIndex, jahrVoll);
     inhalt = null; // Dateiinhalt diente nur der Berechnung, wird nicht weiter gehalten.
 
@@ -71,72 +73,67 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
         });
       } else {
         const neu = basis + res.saldo;
-        setErgebnis({ art: "ok", anzahl: res.anzahl, saldo: res.saldo, neuerKontostand: neu });
-        onErgebnis(kontoId, neu.toFixed(2).replace(".", ","));
+        setErgebnis({ art: "ok", anzahl: res.anzahl, saldo: res.saldo });
+        onErgebnis(neu.toFixed(2).replace(".", ","));
       }
     }
 
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  return (
-    <div className="csv-import">
-      {konten.length > 1 && (
-        <div className="field csv-import-konto-feld">
-          <span>Konto für CSV-Import</span>
-          <KontoAuswahl titel="Konto für CSV-Import" konten={konten} value={kontoId} onChange={setKontoId} />
-        </div>
-      )}
-
-      <div
-        className={`csv-dropzone${dragActive ? " active" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
-        onDragLeave={() => setDragActive(false)}
-        onDrop={(e) => {
+  // Die ganze Zeile nimmt die Datei an: Knapp daneben losgelassen, würde der Browser sie sonst
+  // öffnen und die Eingaben wären weg.
+  const ziehen = mitImport
+    ? {
+        onDragOver: (e: DragEvent) => { e.preventDefault(); setDragActive(true); },
+        onDragLeave: (e: DragEvent<HTMLDivElement>) => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setDragActive(false);
+        },
+        onDrop: (e: DragEvent) => {
           e.preventDefault();
           setDragActive(false);
           verarbeiteDatei(e.dataTransfer.files?.[0]);
-        }}
-        onClick={() => inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-      >
-        <Upload size={SYMBOL.normal} />
-        <span>CSV-Datei hierher ziehen oder klicken zum Auswählen</span>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".csv"
-          hidden
-          onChange={(e) => verarbeiteDatei(e.target.files?.[0])}
-        />
-      </div>
+        },
+      }
+    : {};
 
-      {ergebnis && (
-        <div className={`csv-ergebnis${ergebnis.art === "fehler" ? " fehler" : ergebnis.art === "leer" ? " hinweis" : ""}`}>
-          {ergebnis.art === "fehler" ? (
-            <>
-              <AlertTriangle size={SYMBOL.klein} />
-              <span>{ergebnis.fehler}</span>
-            </>
-          ) : ergebnis.art === "leer" ? (
-            <>
-              <AlertTriangle size={SYMBOL.klein} />
-              <span>Keine Umsätze für {zielMonat} gefunden.</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 size={SYMBOL.klein} />
-              <span>
-                {ergebnis.anzahl} Buchung{ergebnis.anzahl === 1 ? "" : "en"} für {zielMonat} gefunden ·{" "}
-                <span className={ergebnis.saldo >= 0 ? "csv-saldo-positiv" : "csv-saldo-negativ"}>
-                  {ergebnis.saldo >= 0 ? "+ " : ""}{fmtEURFull(ergebnis.saldo)}
-                </span>
-                {" · Neuer Kontostand: "}
-                <strong>{fmtEURFull(ergebnis.neuerKontostand)}</strong>
-              </span>
-            </>
-          )}
+  return (
+    <div className="csv-zeile" {...ziehen}>
+      <div className="field zeilen-feld">
+        {name}
+        {mitImport && (
+          <button
+            type="button"
+            className={`csv-ablage${dragActive ? " active" : ""}`}
+            aria-label={`CSV-Datei für ${konto.name} wählen oder hierher ziehen`}
+            onClick={() => inputRef.current?.click()}
+          >
+            <Upload size={SYMBOL.klein} />
+            <span>{dragActive ? "Loslassen" : "CSV"}</span>
+          </button>
+        )}
+        {feld}
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".csv"
+        hidden
+        onChange={(e) => verarbeiteDatei(e.target.files?.[0])}
+      />
+
+      {ergebnis?.art === "ok" && (
+        <div className="csv-summe" role="status">
+          {ergebnis.anzahl} Buchung{ergebnis.anzahl === 1 ? "" : "en"} ·{" "}
+          <span className={ergebnis.saldo >= 0 ? "csv-saldo-positiv" : "csv-saldo-negativ"}>
+            {ergebnis.saldo >= 0 ? "+ " : ""}{fmtEURFull(ergebnis.saldo)}
+          </span>
+        </div>
+      )}
+      {ergebnis && ergebnis.art !== "ok" && (
+        <div className={`csv-ergebnis${ergebnis.art === "fehler" ? " fehler" : " hinweis"}`} role="status">
+          <AlertTriangle size={SYMBOL.klein} />
+          <span>{ergebnis.art === "fehler" ? ergebnis.fehler : `Keine Umsätze für ${zielMonat} gefunden.`}</span>
         </div>
       )}
     </div>

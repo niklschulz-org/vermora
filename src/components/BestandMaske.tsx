@@ -193,22 +193,22 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
         {fieldKonten.length > 0 && (
           <div className="modal-section">
             <div className="modal-section-head">Konten</div>
-            {!istGesperrt && (
+            {fieldKonten.map((k) => (
               <CsvImportKonto
-                konten={fieldKonten}
+                key={k.id}
+                konto={k}
                 entries={entries}
                 monatName={monatName}
                 jahrKurz={jahr}
-                onErgebnis={(id, wert) => setKontoWerte((w) => ({ ...w, [id]: wert }))}
+                mitImport={!istGesperrt}
+                onErgebnis={(wert) => setKontoWerte((w) => ({ ...w, [k.id]: wert }))}
+                name={<SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />}
+                feld={
+                  <MitEinheit einheit="€">
+                    <input aria-label={`Kontostand ${k.name}`} inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
+                  </MitEinheit>
+                }
               />
-            )}
-            {fieldKonten.map((k) => (
-              <label key={k.id} className="field zeilen-feld">
-                <SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />
-                <MitEinheit einheit="€">
-                  <input inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
-                </MitEinheit>
-              </label>
             ))}
           </div>
         )}

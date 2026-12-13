@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Schlankerer CSV-Import)
+
+### Changed
+- „Neuer Bestand“: Jedes Konto hat eine kleine Ablagefläche für CSV-Dateien direkt in seiner Zeile. Die Kontoauswahl und die große Fläche entfallen; nach dem Import stehen nur Anzahl und Summe der Buchungen darunter.
+
 ## 2026-12-13 (CSV-Format je Konto)
 
 ### Added

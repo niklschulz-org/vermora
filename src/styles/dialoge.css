@@ -98,8 +98,41 @@
   margin-bottom: var(--abstand-3);
 }
 
-.csv-import { margin-bottom: var(--abstand-4); }
-.csv-import-konto-feld { margin-bottom: var(--abstand-2); }
+/* Kontozeile in „Neuer Bestand“ mit kleiner Ablagefläche zwischen Name und Betrag. */
+.csv-zeile .zeilen-feld > :first-child { flex: 1; min-width: 0; }
+.csv-ablage {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-15);
+  width: 104px;
+  align-self: stretch; /* so hoch wie das Betragsfeld daneben */
+  border: 1.5px dashed var(--paper-line);
+  border-radius: var(--rundung-m);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-klein);
+  cursor: pointer;
+}
+.csv-ablage:hover, .csv-ablage.active {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+/* iPhone: nichts zu ziehen, daher nur das Symbol als gut tippbarer Knopf. Der Name bekommt eine
+   eigene Zeile, sonst reicht die Breite nicht. */
+@media (max-width: 767px) {
+  .csv-ablage { width: var(--hoehe-touch); }
+  .csv-ablage span { display: none; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) { flex-wrap: wrap; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) > :first-child { flex-basis: 100%; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) .feld-mit-einheit { flex: 1; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) input { width: 100%; }
+}
+.csv-summe { text-align: right; font-size: var(--schrift-klein); color: var(--ink-soft); margin-bottom: var(--abstand-2); }
+.csv-zeile .csv-ergebnis { margin: 0 0 var(--abstand-3); }
 .csv-dropzone {
   display: flex;
   flex-direction: column;

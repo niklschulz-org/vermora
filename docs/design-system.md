@@ -74,6 +74,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 | `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `KontoAuswahl`, `FarbAuswahl`, `IconAuswahl` |
 | `MitEinheit` | Eingabefeld mit „€“, „Stk.“ oder „%“ im Feld |
 | `LinkFeld` | Adresse mit Knopf zum Öffnen |
+| `CsvImportKonto` | Kontozeile mit kleiner CSV-Ablagefläche (`.csv-ablage`); unter 768 px nur das Symbol |
 | `CsvFormatFeld`, `CsvKonfigurator` | CSV-Format eines Kontos anzeigen und einrichten |
 | `BlaetterKnopf` | Pfeil für Jahr und Monat |
 | `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |
@@ -97,7 +98,7 @@ In Nachfragen heißt der Knopf wie die Aktion („Löschen“, nicht „Ja“).
 
 ## Meldungen
 
-Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Erinnerung und Update, weiß), `csv-ergebnis` (Ergebnis eines Imports), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
+Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Erinnerung und Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
 
 ## Zahlen und Texte
 
