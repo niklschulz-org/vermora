@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Paket-Updates)
+
+### Changed
+- lucide-react 1.89.0, vite 8.4.2, fake-indexeddb 6.2.9 (Vorschlag von Dependabot).
+
 ## 2026-12-13 (Schlankerer CSV-Import)
 
 ### Changed
