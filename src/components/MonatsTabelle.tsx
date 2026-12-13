@@ -1,8 +1,10 @@
 import { useState, useLayoutEffect } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { fmtEURFull, fmtOrDash } from "../lib/format.ts";
 import { jahrVon } from "../lib/berechnungen.ts";
 import type { Eintrag } from "../lib/typen.ts";
+import BlaetterKnopf from "./BlaetterKnopf.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 export interface Spalte {
   id: string;
@@ -38,22 +40,17 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
 
   if (!letzterEintrag) return null;
 
-  const letzterMonat = letzterEintrag.monat;
   const aktuellesJahr = jahre[Math.min(jahrIndex, jahre.length - 1)];
   const tableData = entries.filter((e) => jahrVon(e.monat) === aktuellesJahr);
 
   return (
     <>
       <div className="year-nav">
-        <button type="button" className="icon-btn blaettern" disabled={jahrIndex <= 0}
-          onClick={() => setJahrIndex((i) => Math.max(0, i - 1))} aria-label="Vorheriges Jahr">
-          <ChevronLeft size={18} />
-        </button>
+        <BlaetterKnopf richtung="zurueck" label="Vorheriges Jahr" disabled={jahrIndex <= 0}
+          onClick={() => setJahrIndex((i) => Math.max(0, i - 1))} />
         <span className="year-label num">20{aktuellesJahr}</span>
-        <button type="button" className="icon-btn blaettern" disabled={jahrIndex >= jahre.length - 1}
-          onClick={() => setJahrIndex((i) => Math.min(jahre.length - 1, i + 1))} aria-label="Nächstes Jahr">
-          <ChevronRight size={18} />
-        </button>
+        <BlaetterKnopf richtung="vor" label="Nächstes Jahr" disabled={jahrIndex >= jahre.length - 1}
+          onClick={() => setJahrIndex((i) => Math.min(jahre.length - 1, i + 1))} />
       </div>
       <div className="table-scroll">
         <table className="ledger">
@@ -67,8 +64,8 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
           </thead>
           <tbody>
             {tableData.map((entry) => (
-              <tr key={entry.monat} className={`num ${entry.monat === letzterMonat ? "last" : ""}`}>
-                <td style={{ fontFamily: "IBM Plex Sans" }}>{entry.monat}</td>
+              <tr key={entry.monat} className="num">
+                <td>{entry.monat}</td>
                 {spalten.map((s) => <td key={s.id}>{fmtOrDash(s.wert(entry))}</td>)}
                 <td className="total">{fmtEURFull(gesamtFn(entry))}</td>
                 {editable && (
@@ -82,10 +79,10 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
                     ) : (
                       <div className="row-actions">
                         <button className="icon-btn" aria-label="Bearbeiten" onClick={() => onEdit?.(entry)}>
-                          <Pencil size={14} />
+                          <Pencil size={SYMBOL.text} />
                         </button>
                         <button className="icon-btn danger" aria-label="Löschen" onClick={() => setConfirmDeleteMonat(entry.monat)}>
-                          <Trash2 size={14} />
+                          <Trash2 size={SYMBOL.text} />
                         </button>
                       </div>
                     )}

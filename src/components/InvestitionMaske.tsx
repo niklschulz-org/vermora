@@ -1,5 +1,4 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
@@ -8,6 +7,7 @@ import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
 import { SymbolName } from "./Avatar.tsx";
 import { getPositionIcon } from "../lib/positionIcons.ts";
 import { round, farbeFuerPosition } from "../lib/berechnungen.ts";
+import Warnung from "./Warnung.tsx";
 
 interface Props {
   positionen: Position[];
@@ -128,10 +128,9 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
       hinweise={<>
         {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rechner sind zum bereits Erfassten addiert.</div>}
         {confirmUeberschreiben && (
-          <div className="warn-box">
-            <AlertTriangle size={14} />
+          <Warnung>
             Für {monat} ist bereits eine Investition hinterlegt. Speichern überschreibt diese.
-          </div>
+          </Warnung>
         )}
         {error && <div className="form-error">{error}</div>}
       </>}

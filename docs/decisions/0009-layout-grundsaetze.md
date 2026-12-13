@@ -1,6 +1,6 @@
 # 0009 – Layout-Grundsätze: Design-Tokens, eine Breiten-Grenze, nichts nur per Maus
 
-**Status:** Gültig (Fundament umgesetzt in Plan 7.1, Gerüst in 7.2, Dialoge in 7.6)
+**Status:** Teilweise überholt durch ADR 0012 (Tokens liegen jetzt in `src/styles/tokens.css`; Fundament umgesetzt in Plan 7.1, Gerüst in 7.2, Dialoge in 7.6)
 
 ## Kontext
 

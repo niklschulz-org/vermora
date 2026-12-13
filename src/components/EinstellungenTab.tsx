@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { ExternalLink } from "lucide-react";
 import {
   createKonto, updateKonto, deleteKonto,
   createPosition, updatePosition, deletePosition,
@@ -11,39 +10,11 @@ import { fehlertext } from "../lib/eingabeHelpers.ts";
 import { useState } from "react";
 import type { Konto, Position } from "../lib/typen.ts";
 import AssetBereich, { type Aenderung } from "./AssetBereich.tsx";
+import Karte from "./Karte.tsx";
+import LinkFeld from "./LinkFeld.tsx";
 
 const NAME_NEUES_KONTO = "Neues Konto";
 const NAME_NEUE_POSITION = "Neue Position";
-
-interface LinkFeldProps {
-  label: string;
-  value: string | null | undefined;
-  placeholder: string;
-  onSave: (link: string) => void;
-}
-
-function LinkFeld({ label, value, placeholder, onSave }: LinkFeldProps) {
-  const id = useId();
-  return (
-    <div className="asset-feld">
-      <label htmlFor={id}>{label}</label>
-      <div className="asset-feld-zeile">
-        <input
-          id={id}
-          type="url"
-          placeholder={placeholder}
-          defaultValue={value ?? ""}
-          onBlur={(e) => onSave(e.target.value)}
-        />
-        {value && (
-          <a className="icon-btn" href={value} target="_blank" rel="noopener noreferrer" aria-label="Link öffnen">
-            <ExternalLink size={14} />
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function ZielAnteilFeld({ value, onSave }: { value: number | null; onSave: (zielAnteil: string) => void }) {
   const id = useId();
@@ -96,7 +67,6 @@ interface Props {
 // Konten und Positionen nutzen denselben Baustein (AssetBereich) mit Liste links und Detail rechts.
 export default function EinstellungenTab({ konten, positionen, depotLink, appInfo, onChanged }: Props) {
   const [depotFehler, setDepotFehler] = useState("");
-  const depotLinkId = useId();
 
   const kontoAendern = async (k: Konto, a: Aenderung) => {
     await updateKonto(k.id, a);
@@ -157,24 +127,9 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         iconOptionen={POSITION_ICON_OPTIONEN}
         getIcon={getPositionIcon}
         kopf={
-          <div className="asset-kopf-feld">
-            <label htmlFor={depotLinkId}>Link zum Broker</label>
-            <div className="asset-feld-zeile">
-              <input
-                id={depotLinkId}
-                type="url"
-                placeholder="https://"
-                defaultValue={depotLink}
-                onBlur={(e) => changeDepotLink(e.target.value)}
-              />
-              {depotLink && (
-                <a className="icon-btn" href={depotLink} target="_blank" rel="noopener noreferrer" aria-label="Link öffnen">
-                  <ExternalLink size={14} />
-                </a>
-              )}
-            </div>
+          <LinkFeld className="asset-kopf-feld" label="Link zum Broker" value={depotLink} placeholder="https://" onSave={changeDepotLink}>
             {depotFehler && <div className="form-error">{depotFehler}</div>}
-          </div>
+          </LinkFeld>
         }
         detailFelder={(p, speichere) => (
           <ZielAnteilFeld value={p.zielAnteil} onSave={(zielAnteil) => { if (zielAnteil !== String(p.zielAnteil ?? "")) speichere({ zielAnteil }); }} />
@@ -195,10 +150,9 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         }}
       />
 
-      <section className="panel-card karte">
-        <h2 className="karten-titel">App</h2>
+      <Karte titel="App">
         <AppBereich info={appInfo} />
-      </section>
+      </Karte>
     </div>
   );
 }

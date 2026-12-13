@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Gemeinsamer Baustein für alle Dialoge (Plan 7.6, ADR 0009):
 // - Kopf fest oben, Knöpfe fest unten, nur der Inhalt scrollt („Speichern“ bleibt sichtbar).
@@ -88,7 +89,7 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       <div className="modal-head">
         <span id={titelId}>{titel}</span>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
-          <X size={16} />
+          <X size={SYMBOL.normal} />
         </button>
       </div>
       <div className="dialog-inhalt" ref={inhaltRef}>{children}</div>

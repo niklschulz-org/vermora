@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Symbol im farbig hinterlegten Kästchen, für Konten und Positionen (Karten, Einstellungen, Werkzeuge).
 export default function Avatar({ Symbol, farbe }: { Symbol: LucideIcon; farbe: string }) {
@@ -8,7 +9,7 @@ export default function Avatar({ Symbol, farbe }: { Symbol: LucideIcon; farbe: s
       style={{ background: `color-mix(in srgb, ${farbe} 16%, transparent)`, color: farbe }}
       aria-hidden="true"
     >
-      <Symbol size={16} />
+      <Symbol size={SYMBOL.normal} />
     </span>
   );
 }

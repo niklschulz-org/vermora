@@ -1,0 +1,288 @@
+.headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--abstand-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--abstand-1);
+}
+.headline-value {
+  font-family: var(--schrift-art);
+  font-weight: var(--gewicht-stark);
+  font-size: var(--schrift-haupt);
+  letter-spacing: var(--enge-zahl);
+  line-height: var(--zeile-zahl);
+  font-variant-numeric: tabular-nums;
+}
+.nachkommastellen { font-size: var(--schrift-text); }
+.headline-value .nachkommastellen { font-size: var(--schrift-kennzahl); }
+/* Karte mit einem Hinweis, solange noch Daten fehlen. */
+.leer-hinweis { font-size: var(--schrift-text); color: var(--ink-soft); }
+.headline-label {
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+  margin-bottom: var(--abstand-6);
+}
+/* Gemeinsame Form aller Meldungskästen; Farben und Abstände nach außen stehen bei jedem selbst. */
+.headline-hinweis, .backup-hinweis, .save-error, .csv-ergebnis, .warn-box {
+  border-radius: var(--rundung-m);
+  padding: var(--abstand-25) var(--abstand-3);
+}
+.headline-hinweis {
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+  background: var(--hinweis-flaeche);
+  border: 1px solid var(--hinweis-rand);
+  margin-top: calc(-1 * var(--abstand-4));
+  margin-bottom: var(--abstand-6);
+}
+.kennzahl-wert {
+  font-family: var(--schrift-art);
+  font-weight: var(--gewicht-stark);
+  font-size: var(--schrift-kennzahl);
+  letter-spacing: var(--enge-zahl);
+  line-height: var(--zeile-zahl);
+  margin-bottom: var(--abstand-15);
+  font-variant-numeric: tabular-nums;
+}
+.kennzahl-label {
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+}
+.delta-pill {
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  padding: var(--abstand-1) var(--abstand-25);
+  border-radius: var(--rundung-voll);
+}
+.delta-up { background: var(--tanne-soft); color: var(--tanne); }
+.delta-down { background: var(--rose-soft); color: var(--rose); }
+.delta-gleich { background: var(--btn-disabled-bg); color: var(--ink-soft); }
+
+.accounts-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--abstand-4);
+  margin: var(--abstand-6) 0 var(--abstand-8);
+}
+.account-card {
+  padding: var(--abstand-5) var(--abstand-6);
+  min-width: 0;
+}
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  font-size: var(--schrift-text); font-weight: var(--gewicht-stark);
+  color: var(--ink);
+  margin-bottom: var(--abstand-2);
+}
+.account-value {
+  font-size: var(--schrift-kennzahl);
+  font-weight: var(--gewicht-stark);
+  margin-bottom: var(--abstand-1);
+  font-variant-numeric: tabular-nums;
+}
+.konto-veraenderung { font-size: var(--schrift-klein); }
+.pos-anteil { font-size: var(--schrift-klein); color: var(--ink-soft); margin-top: var(--abstand-1); }
+.pos-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--schrift-klein);
+  color: var(--ink-soft);
+  margin: var(--abstand-15) 0 var(--abstand-25);
+}
+/* Balken für Anteil und Ziel (Depot-Karten und Rechner). */
+.alloc-track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--rundung-balken);
+  background: var(--paper-line);
+  overflow: visible;
+}
+.alloc-fill { height: 100%; border-radius: var(--rundung-balken); }
+.alloc-ziel {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--rose);
+  transform: translateX(-1px);
+}
+
+.invest-bar-track {
+  display: flex;
+  height: 8px;
+  border-radius: var(--rundung-balken);
+  overflow: hidden;
+  background: var(--paper-line);
+  margin-bottom: var(--abstand-25);
+}
+.invest-bar-invest { height: 100%; background: var(--blau); }
+.invest-bar-gain { height: 100%; }
+.invest-bar-gain.positiv { background: var(--tanne); }
+.invest-bar-gain.negativ { background: var(--rose); }
+
+.rebalancing-status {
+  font-size: var(--schrift-text);
+  line-height: var(--zeile-hinweis);
+  color: var(--rose);
+  margin-bottom: var(--abstand-3);
+}
+.rebalancing-status:empty { margin: 0; }
+/* Name neben dem Symbol-Kästchen: gleiche Schrift wie in den Karten der Übersicht (.account-head). */
+.symbol-name { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; font-size: var(--schrift-text); font-weight: var(--gewicht-stark); color: var(--ink); }
+.zeilen-titel { font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); }
+.depot-name { margin-bottom: var(--abstand-2); }
+/* Ohne eigene Rahmen: nur eine Trennlinie zwischen den Positionen. */
+.posten { padding: var(--abstand-3) 0; border-bottom: 1px solid var(--paper-line); }
+.posten:first-child { padding-top: 0; }
+.posten-name { margin-bottom: var(--abstand-25); }
+.posten-werte { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--abstand-2); margin-bottom: var(--abstand-25); }
+.posten-werte strong { font-size: var(--schrift-kennzahl); font-weight: var(--gewicht-stark); color: var(--ink-soft); }
+.posten.betont .posten-werte strong { color: var(--ink); }
+.posten-werte span { font-size: var(--schrift-text); color: var(--ink-soft); }
+.posten.betont .posten-werte span { font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); }
+.posten-balken .alloc-fill { position: absolute; left: 0; top: 0; }
+.posten-balken .alloc-fill.zuwachs { opacity: 0.4; }
+.posten-fuss { display: flex; justify-content: space-between; gap: var(--abstand-2); margin-top: var(--abstand-15); font-size: var(--schrift-klein); color: var(--ink-soft); }
+.posten-summen { color: var(--ink-soft); }
+
+.range-row {
+  display: flex;
+  gap: var(--abstand-15);
+  margin-bottom: var(--abstand-4);
+}
+
+.year-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  margin-bottom: var(--abstand-25);
+}
+.year-label {
+  font-size: var(--schrift-text);
+  font-weight: var(--gewicht-mittel);
+  min-width: 34px;
+  text-align: center;
+}
+/* Pfeile zum Blättern (Jahr in der Monatsübersicht, Monat in den Werkzeugen). */
+.icon-btn.blaettern { width: 32px; height: 32px; align-items: center; justify-content: center; }
+.icon-btn.blaettern:disabled { opacity: 0.3; cursor: default; color: var(--ink-soft); background: none; }
+
+.legend-row {
+  display: flex;
+  gap: var(--abstand-5);
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+  margin-top: var(--abstand-2);
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: var(--abstand-15); }
+.legend-dot { width: 8px; height: 8px; border-radius: var(--rundung-punkt); flex-shrink: 0; }
+
+.tooltip-box {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--rundung-m);
+  padding: var(--abstand-25) var(--abstand-3);
+  font-size: var(--schrift-text);
+  min-width: 150px;
+}
+.tooltip-month { font-family: var(--schrift-art); opacity: 0.65; margin-bottom: var(--abstand-15); }
+.tooltip-row { display: flex; align-items: center; gap: var(--abstand-15); padding: var(--abstand-05) 0; }
+.tooltip-dot { width: 7px; height: 7px; border-radius: var(--rundung-punkt); flex-shrink: 0; }
+.tooltip-label { flex: 1; }
+.tooltip-value { font-family: var(--schrift-art); }
+.tooltip-summe {
+  margin-top: var(--abstand-1);
+  padding-top: var(--abstand-15);
+  border-top: 1px solid var(--auf-farbe-linie);
+  font-weight: var(--gewicht-stark);
+}
+
+.table-scroll { overflow-x: auto; }
+table.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--schrift-text);
+}
+table.ledger th {
+  text-align: right;
+  font-family: var(--schrift-art);
+  font-weight: var(--gewicht-mittel);
+  font-size: var(--schrift-klein);
+  letter-spacing: var(--sperrung-versal);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: var(--abstand-2) var(--abstand-25);
+  border-bottom: 1px solid var(--ink);
+  white-space: nowrap;
+}
+table.ledger th:first-child, table.ledger td:first-child { text-align: left; padding-left: 0; }
+table.ledger td {
+  text-align: right;
+  padding: var(--abstand-2) var(--abstand-25);
+  border-bottom: 1px solid var(--paper-line);
+  white-space: nowrap;
+}
+table.ledger td.total { font-weight: var(--gewicht-stark); }
+table.ledger tr:hover td { background: var(--paper); }
+table.ledger td.actions-cell { white-space: nowrap; }
+
+.row-actions { display: flex; gap: var(--abstand-1); justify-content: flex-end; }
+/* Bearbeiten/Löschen: Klickfläche mindestens 32 px (später auch mit dem Finger gut treffbar). */
+.row-actions .icon-btn { min-width: 32px; min-height: var(--hoehe-klein); align-items: center; justify-content: center; }
+.row-actions .icon-btn.danger:hover { color: var(--rose); background: var(--rose-soft); }
+
+.confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  font-family: var(--schrift-art);
+  justify-content: flex-end;
+}
+.confirm-inline span { color: var(--rose); }
+
+.import-vorschau {
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  line-height: var(--zeile-luftig);
+  color: var(--ink-soft);
+}
+.import-ersetzt { margin-top: var(--abstand-3); color: var(--rose); font-weight: var(--gewicht-mittel); }
+.import-vorschau-titel { font-weight: var(--gewicht-stark); color: var(--ink); }
+.import-warnung { margin: var(--abstand-2) 0 0; }
+.import-warnung-aktion { margin-top: var(--abstand-15); }
+.backup-hinweis {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  margin-bottom: var(--abstand-4);
+  border: 1px solid var(--paper-line);
+  background: var(--paper);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+}
+.backup-hinweis span { flex: 1; }
+
+/* Bereich „App“ in den Einstellungen: Version, Fenster, Speicher (Plan 6.2/6.3). */
+.app-info dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--abstand-2) var(--abstand-4);
+  margin: var(--abstand-1) 0 0;
+  font-size: var(--schrift-text);
+}
+.app-info dt { color: var(--ink-soft); }
+.app-info dd { margin: 0; color: var(--ink); }
+
+.save-error {
+  margin-top: var(--abstand-4);
+  font-size: var(--schrift-text);
+  color: var(--rose);
+  background: var(--rose-soft);
+}

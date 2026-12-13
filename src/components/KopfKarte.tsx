@@ -3,6 +3,7 @@ import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { fmtEURFull, fmtPct } from "../lib/format.ts";
 import { istUnveraendert } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Kopfkarte einer Seite (Plan 7.4): großer Betrag, Veränderung zum Vormonat, Beschriftung und
 // optional ein Hinweis darunter. Gemeinsamer Baustein für Übersicht, Konten und Depot.
@@ -23,7 +24,7 @@ export default function KopfKarte({ betrag, delta, deltaPct, isUp, label, childr
       <div className="headline">
         <div className="headline-value num"><Geldbetrag value={betrag} /></div>
         <div className={`delta-pill ${gleich ? "delta-gleich" : isUp ? "delta-up" : "delta-down"}`}>
-          {!gleich && (isUp ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />)}
+          {!gleich && (isUp ? <ArrowUpRight size={SYMBOL.klein} /> : <ArrowDownRight size={SYMBOL.klein} />)}
           {fmtEURFull(gleich ? 0 : Math.abs(delta))} ({fmtPct(gleich ? 0 : deltaPct)}) ggü. Vormonat
         </div>
       </div>

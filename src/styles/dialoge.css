@@ -1,0 +1,138 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--abdunkeln);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--ebene-dialog);
+  padding: var(--abstand-5);
+}
+.modal-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--abstand-6) var(--abstand-6) var(--abstand-5);
+  font-family: var(--schrift-art);
+}
+.modal-card:focus { outline: none; }
+/* Nur der Inhalt scrollt; Kopf und Knopfleiste bleiben stehen (Plan 7.6). Der kleine Innenrand
+   verhindert, dass Fokusrahmen der Felder abgeschnitten werden. */
+.dialog-inhalt {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--abstand-1));
+  padding: var(--abstand-1);
+}
+.modal-card .modal-actions { flex: none; padding-top: var(--abstand-3); border-top: 1px solid var(--paper-line); margin-top: var(--abstand-2); }
+.modal-card .modal-head { flex: none; }
+.modal-card.wide { max-width: 620px; }
+/* Arbeitsfenster (ADR 0010): feste Größe, Eingabe links, Ergebnis rechts. */
+.modal-card.arbeit { max-width: 880px; height: min(680px, 90vh); max-height: 90vh; }
+.arbeit-hinweise { position: sticky; bottom: 0; background: var(--paper); }
+.modal-card.arbeit .modal-head > span { flex: 1; }
+.modal-card.arbeit .modal-head > span span { flex: none; }
+.arbeit-titel { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: var(--abstand-3); margin-right: var(--abstand-4); }
+.monats-wahl { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-betont); font-weight: var(--gewicht-mittel); }
+.monats-wahl-text { min-width: 80px; text-align: center; }
+.arbeit-raster { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--abstand-4); min-height: 100%; }
+.arbeit-ergebnis { background: var(--btn-disabled-bg); border-radius: var(--rundung-l); padding: var(--abstand-4); }
+/* Das Ergebnis bleibt stehen, während man links durch lange Listen scrollt. */
+.arbeit-ergebnis { position: sticky; top: 0; align-self: start; min-height: 100%; }
+.field.zeilen-feld { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
+.field.zeilen-feld input { width: 140px; flex: none; text-align: right; }
+.ergebnis-zeile {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  padding: var(--abstand-2) 0;
+  border-bottom: 1px solid var(--paper-line);
+  font-size: var(--schrift-text);
+}
+.ergebnis-zeile .num { text-align: right; }
+.zusatzzeile { display: block; font-size: var(--schrift-klein); color: var(--ink-soft); }
+.ergebnis-hinweis { font-size: var(--schrift-klein); color: var(--ink-soft); line-height: var(--zeile-hinweis); margin-top: var(--abstand-3); }
+/* iPhone: ganzer Bildschirm, Ergebnis unter den Eingaben. */
+@media (max-width: 767px) {
+  .modal-overlay.arbeit-overlay { padding: 0; }
+  .modal-card.arbeit { height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .arbeit-raster { grid-template-columns: minmax(0, 1fr); min-height: 0; align-content: start; }
+  .arbeit-ergebnis { position: static; min-height: 0; }
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--schrift-art);
+  font-weight: var(--gewicht-stark);
+  font-size: var(--schrift-kennzahl);
+  letter-spacing: var(--enge-titel);
+  color: var(--ink);
+  border-bottom: 1px solid var(--paper-line);
+  padding-bottom: var(--abstand-3);
+  margin-bottom: var(--abstand-4);
+}
+.modal-section {
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-l);
+  padding: var(--abstand-4) var(--abstand-4) var(--abstand-1);
+  margin-bottom: var(--abstand-4);
+}
+.modal-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  font-family: var(--schrift-art);
+  font-weight: var(--gewicht-stark);
+  font-size: var(--schrift-betont);
+  color: var(--ink);
+  margin-bottom: var(--abstand-3);
+}
+
+.csv-import { margin-bottom: var(--abstand-4); }
+.csv-import-konto-feld { margin-bottom: var(--abstand-2); }
+.csv-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-15);
+  padding: var(--abstand-4) var(--abstand-3);
+  border: 1.5px dashed var(--paper-line);
+  border-radius: var(--rundung-l);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  text-align: center;
+  cursor: pointer;
+}
+.csv-dropzone:hover, .csv-dropzone.active {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+.csv-ergebnis {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--abstand-15);
+  margin-top: var(--abstand-2);
+  background: var(--btn-disabled-bg);
+  color: var(--ink-soft);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  line-height: var(--zeile-hinweis);
+}
+.csv-ergebnis.fehler { background: var(--rose-soft); color: var(--rose); }
+.csv-ergebnis.hinweis { background: var(--btn-disabled-bg); color: var(--ink-soft); }
+.csv-saldo-positiv { color: var(--tanne); font-weight: var(--gewicht-stark); }
+.csv-saldo-negativ { color: var(--rose); font-weight: var(--gewicht-stark); }

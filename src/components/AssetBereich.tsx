@@ -10,11 +10,13 @@ import Dialog from "./Dialog.tsx";
 import Avatar from "./Avatar.tsx";
 import IconAuswahl from "./IconAuswahl.tsx";
 import FarbAuswahl from "./FarbAuswahl.tsx";
+import Karte from "./Karte.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Liste und Detail für Konten bzw. Positionen (Einstellungen). Links die Einträge mit Griff zum
 // Sortieren (Maus, Finger und Tastatur über dnd-kit), rechts alles zum gewählten Eintrag. Die Zeile
 // „Neu“ legt sofort einen Eintrag an. Löschen steht nur im Detail und fragt nach. Auf schmalen
-// Karten stehen Liste und Detail untereinander (Container Query, src/styles/global.css).
+// Karten stehen Liste und Detail untereinander (Container Query, src/styles/einstellungen.css).
 
 export interface AssetEintrag {
   id: string;
@@ -88,7 +90,7 @@ function Zeile({ item, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
           {...attributes}
           {...listeners}
         >
-          <GripVertical size={16} aria-hidden="true" />
+          <GripVertical size={SYMBOL.normal} aria-hidden="true" />
         </button>
       ) : (
         <span className="asset-griff leer" aria-hidden="true" />
@@ -180,8 +182,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   const Symbol = gewaehlt ? getIcon(gewaehlt.icon) : null;
 
   return (
-    <section className="panel-card karte asset-karte">
-      <h2 className="karten-titel">{titel}</h2>
+    <Karte titel={titel} className="asset-karte">
       {kopf}
       <div className="asset-raster">
         <div className="asset-liste" role="group" aria-label={titel}>
@@ -200,7 +201,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
             </SortableContext>
           </DndContext>
           <button type="button" className="asset-neu" onClick={neu} aria-label={`Neue${art === "Konto" ? "s" : ""} ${art} anlegen`}>
-            <Plus size={14} aria-hidden="true" />
+            <Plus size={SYMBOL.text} aria-hidden="true" />
             <span className="asset-neu-text">Neu</span>
           </button>
           {inaktive.length > 0 && (
@@ -211,7 +212,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
                 aria-expanded={inaktivSichtbar}
                 onClick={() => setInaktivOffen(!inaktivSichtbar)}
               >
-                <ChevronRight size={14} aria-hidden="true" className={inaktivSichtbar ? "offen" : undefined} />
+                <ChevronRight size={SYMBOL.text} aria-hidden="true" className={inaktivSichtbar ? "offen" : undefined} />
                 <span>Inaktiv ({inaktive.length})</span>
               </button>
               {inaktivSichtbar && inaktive.map((item) => (
@@ -320,6 +321,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           </p>
         </Dialog>
       )}
-    </section>
+    </Karte>
   );
 }

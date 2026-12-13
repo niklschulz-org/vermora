@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
 import type { GeleseneSicherung, ImportWarnung } from "../daten/backup.ts";
 import { fmtZeitpunkt } from "../lib/format.ts";
 import Dialog from "./Dialog.tsx";
+import Warnung from "./Warnung.tsx";
 
 interface Props {
   dateiname: string;
@@ -61,8 +61,7 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
       <div>Konten: {vorschau.konten.join(", ") || "keine"}</div>
       <div>Positionen: {vorschau.positionen.join(", ") || "keine"}</div>
       {warnung && (
-        <div className="warn-box import-warnung">
-          <AlertTriangle size={14} />
+        <Warnung className="import-warnung">
           <div>
             {warntext(warnung)}
             <div className="import-warnung-aktion">
@@ -73,7 +72,7 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
               )}
             </div>
           </div>
-        </div>
+        </Warnung>
       )}
       <div className="import-ersetzt">Der Import ersetzt alle aktuellen Daten auf diesem Gerät.</div>
     </div>

@@ -1,10 +1,10 @@
 import type { FormEvent, ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Dialog from "./Dialog.tsx";
 import { SymbolName } from "./Avatar.tsx";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import { jahreOptionen } from "../lib/eingabeHelpers.ts";
+import BlaetterKnopf from "./BlaetterKnopf.tsx";
 
 // Gemeinsamer Rahmen für „Neuer Bestand“, „Neue Investition“ und den Rebalancing-Rechner
 // (ADR 0010): Eingabe, Knöpfe unten; der Rechner zeigt zusätzlich rechts laufend das Ergebnis.
@@ -69,15 +69,11 @@ export function MonatsWahl({ monatName, jahr, gesperrt, onChange }: MonatsWahlPr
   return (
     <span className="monats-wahl">
       {!gesperrt && (
-        <button type="button" className="icon-btn blaettern" onClick={() => gehe(-1)} disabled={stelle <= 0} aria-label="Monat zurück">
-          <ChevronLeft size={18} />
-        </button>
+        <BlaetterKnopf richtung="zurueck" label="Monat zurück" disabled={stelle <= 0} onClick={() => gehe(-1)} />
       )}
       <span className="monats-wahl-text" aria-live="polite">{monatName} 20{jahr}</span>
       {!gesperrt && (
-        <button type="button" className="icon-btn blaettern" onClick={() => gehe(1)} disabled={stelle >= jahre.length * 12 - 1} aria-label="Monat vor">
-          <ChevronRight size={18} />
-        </button>
+        <BlaetterKnopf richtung="vor" label="Monat vor" disabled={stelle >= jahre.length * 12 - 1} onClick={() => gehe(1)} />
       )}
     </span>
   );

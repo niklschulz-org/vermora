@@ -1,5 +1,4 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { AlertTriangle } from "lucide-react";
 import { createEntry, updateEntry } from "../daten/api.ts";
 import { parseNum, positionenOhneKurs, anteileEingabeErlaubt, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
@@ -10,6 +9,7 @@ import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
 import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
+import Warnung from "./Warnung.tsx";
 
 interface Props {
   konten: Konto[];
@@ -177,16 +177,14 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       </>}
       hinweise={<>
         {confirmUeberschreiben && (
-          <div className="warn-box">
-            <AlertTriangle size={14} />
+          <Warnung>
             Für {monat} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
-          </div>
+          </Warnung>
         )}
         {kursWarnung && (
-          <div className="warn-box">
-            <AlertTriangle size={14} />
+          <Warnung>
             Bei {kursWarnung.join(", ")} fehlt der Kurs. Ohne Kurs zählt die Position im Depotwert als 0 €.
-          </div>
+          </Warnung>
         )}
         {error && <div className="form-error">{error}</div>}
       </>}

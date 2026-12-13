@@ -20,6 +20,7 @@ import { positionenFuerRebalancing } from "./lib/aktuellePositionen.ts";
 import { SEITEN_TITEL, seiteAusAdresse, adresseFuerSeite, type Seite } from "./lib/seiten.ts";
 import type { Zustand } from "./daten/datenschicht.ts";
 import type { Eintrag } from "./lib/typen.ts";
+import { SYMBOL } from "./lib/symbolGroessen.ts";
 
 interface EintragsMaske {
   open: boolean;
@@ -178,7 +179,7 @@ export default function App() {
         ref={fileInputRef}
         type="file"
         accept="application/json"
-        style={{ display: "none" }}
+        hidden
         onChange={handleImportPick}
       />
 
@@ -200,7 +201,7 @@ export default function App() {
             <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
             <button type="button" className="btn-secondary" onClick={sichern}>Jetzt sichern</button>
             <button type="button" className="icon-btn" onClick={() => setBackupHinweis(false)} aria-label="Hinweis schließen">
-              <X size={14} />
+              <X size={SYMBOL.text} />
             </button>
           </div>
         )}

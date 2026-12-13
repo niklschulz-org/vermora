@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, LayoutDashboard, Wallet, TrendingUp, Scale, Settings, Download, Upload, type LucideIcon } from "lucide-react";
 import { HAUPTSEITEN, SEITEN_TITEL, type Seite } from "../lib/seiten.ts";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Sidebar links mit dem Hauptmenü (Plan 7.2, ADR 0009). Im schmalen Mac-Fenster zeigt sie nur die
 // Symbole; der Name erscheint dann beim Darüberfahren oder beim Ansteuern mit der Tastatur
-// (`data-label`, src/styles/global.css) und bleibt für Vorleseprogramme lesbar.
+// (`data-label`, src/styles/geruest.css) und bleibt für Vorleseprogramme lesbar.
 // Die Hauptseiten kommen aus src/lib/seiten.ts – dieselbe Liste speist später die Tab-Leiste am iPhone.
 
 const SEITEN_SYMBOL: Record<Seite, LucideIcon> = {
@@ -40,7 +41,7 @@ function SidebarEintrag({ label, Symbol, onClick, aktiv = false }: EintragProps)
       aria-current={aktiv ? "page" : undefined}
       onClick={onClick}
     >
-      <Symbol size={18} aria-hidden="true" />
+      <Symbol size={SYMBOL.gross} aria-hidden="true" />
       <span className="sidebar-text">{label}</span>
     </button>
   );
@@ -89,16 +90,16 @@ export default function Sidebar(props: Props) {
           aria-expanded={neuOffen}
           onClick={() => setNeuOffen((o) => !o)}
         >
-          <Plus size={18} aria-hidden="true" />
+          <Plus size={SYMBOL.gross} aria-hidden="true" />
           <span className="sidebar-text">Neuer Eintrag</span>
         </button>
         {neuOffen && (
           <div className="add-menu sidebar-menu">
             <button type="button" className="add-menu-item" onClick={waehle(props.onNeuerBestand)}>
-              <Wallet size={14} aria-hidden="true" /> Neuer Bestand
+              <Wallet size={SYMBOL.text} aria-hidden="true" /> Neuer Bestand
             </button>
             <button type="button" className="add-menu-item" onClick={waehle(props.onNeueInvestition)}>
-              <TrendingUp size={14} aria-hidden="true" /> Neue Investition
+              <TrendingUp size={SYMBOL.text} aria-hidden="true" /> Neue Investition
             </button>
           </div>
         )}

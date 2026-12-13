@@ -1,0 +1,153 @@
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-variable.woff2') format('woff2');
+}
+/* ------------------------------------------------------------------------------------------
+   Design-Tokens (Plan 7.1, ADR 0009): alle Abstände, Schriftgrößen, Rundungen und Schatten der
+   App stehen hier. Im übrigen CSS nur diese Werte verwenden, keine eigenen Pixelzahlen.
+   Die Farben stehen weiter unten in dieser Datei bei .ledger-root.
+
+   Breiten-Grenzen: unter 768 px gilt die Darstellung „iPhone“, darüber „Mac“. Im schmalen
+   Mac-Fenster (unter 1100 px) zeigt die Sidebar nur Symbole. CSS-Variablen funktionieren in
+   @media-Regeln nicht, darum stehen die Zahlen dort direkt: (max-width: 767px) und (max-width: 1099px).
+   ------------------------------------------------------------------------------------------ */
+:root {
+  /* Abstände: die Zahl im Namen mal 4 ergibt die Pixel (05 = 2 px, 15 = 6 px, 25 = 10 px). */
+  --abstand-05: 2px;
+  --abstand-1: 4px;
+  --abstand-15: 6px;
+  --abstand-2: 8px;
+  --abstand-25: 10px;
+  --abstand-3: 12px;
+  --abstand-4: 16px;
+  --abstand-5: 20px;
+  --abstand-6: 24px;
+  --abstand-8: 32px;
+  --abstand-10: 40px;
+  --abstand-12: 48px;
+
+  /* Schriftgrößen: nicht kleiner als 12 px; Eingabefelder mindestens 16 px (sonst zoomt das iPhone). */
+  --schrift-klein: 12px;    /* Beschriftungen, Tabellenköpfe, Zusatzinfos */
+  --schrift-text: 14px;     /* Fließtext, Tabellen, Knöpfe */
+  --schrift-betont: 16px;   /* Karten- und Zwischenüberschriften, alle Eingabefelder und Auswahllisten */
+  --schrift-kennzahl: 22px; /* Werte in Karten, Dialogtitel */
+  --schrift-seite: 28px;    /* Seitentitel in der Kopfzeile */
+  --schrift-haupt: 36px;    /* Hauptzahl (Gesamtvermögen) */
+
+  /* Schriftstärken: nur diese drei. */
+  --gewicht-normal: 400;    /* Fließtext */
+  --gewicht-mittel: 500;    /* Seitenleiste, Tabellenköpfe, Auswahl */
+  --gewicht-stark: 650;     /* Titel, Beträge, Hauptknöpfe, Summen */
+
+  /* Schriftart (die Datei dazu steht oben bei @font-face) */
+  --schrift-art: 'IBM Plex Sans', sans-serif;
+
+  /* Zeilenhöhen */
+  --zeile-zahl: 1;          /* große Zahlen */
+  --zeile-titel: 1.1;       /* Seitentitel */
+  --zeile-hinweis: 1.4;     /* kurze Hinweise */
+  --zeile-text: 1.5;        /* erklärender Text */
+  --zeile-luftig: 1.6;      /* Import-Vorschau */
+
+  /* Buchstabenabstand: weiter bei Großbuchstaben, enger bei großen Titeln und Zahlen */
+  --sperrung-versal: 0.06em;
+  --sperrung-knopf: 0.04em;
+  --enge-titel: -0.005em;
+  --enge-marke: -0.01em;
+  --enge-seite: -0.015em;
+  --enge-zahl: -0.02em;
+
+  /* Ebenen: was liegt über wem */
+  --ebene-gezogen: 2;
+  --ebene-sidebar: 30;
+  --ebene-menue: 40;
+  --ebene-dialog: 50;
+  --ebene-tooltip: 60;
+
+  /* Höhen von Bedienelementen */
+  --hoehe-zeile: 48px;      /* Listenzeile in den Einstellungen */
+  --hoehe-touch: 44px;      /* gut mit dem Finger treffbar */
+  --hoehe-klein: 32px;      /* kleine Symbolknöpfe */
+
+  --dauer-kurz: 0.12s;
+
+  /* Rundungen */
+  --rundung-punkt: 2px;     /* Legendenpunkte */
+  --rundung-balken: 4px;
+  --rundung-xs: 6px;        /* Symbolknöpfe */
+  --rundung-s: 8px;
+  --rundung-m: 10px;
+  --rundung-l: 12px;
+  --rundung-xl: 16px;
+  --rundung-voll: 999px;
+
+  /* Schatten */
+  --schatten-karte: 0 1px 3px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(15, 23, 42, 0.14);
+  --schatten-menue: 0 4px 12px rgba(15, 23, 42, 0.1), 0 12px 24px -8px rgba(15, 23, 42, 0.16);
+
+  /* Gerüst */
+  --sidebar-breite: 232px;
+  --sidebar-breite-schmal: 68px;
+
+  /* Seitenhintergrund: steht hier, weil html und body außerhalb von .ledger-root liegen. */
+  --hintergrund: #F8FAFC;
+}
+
+.ledger-root {
+  /* Basis (Gemini-Spec) */
+  --paper: #FFFFFF;
+  --paper-line: #E2E8F0;
+  --ink: #0F172A;
+  --ink-soft: #475569;
+  --ink-muted: #94A3B8;
+
+  /* Schrift und Linien auf farbigem oder dunklem Grund, Abdunkeln hinter Dialogen */
+  --auf-farbe: #FFFFFF;
+  --auf-farbe-linie: rgba(255, 255, 255, 0.2);
+  --abdunkeln: rgba(15, 23, 42, 0.5);
+
+  /* Warnungen und Hinweise (gelb) */
+  --warn-text: #8A6510;
+  --warn-flaeche: rgba(241, 191, 66, 0.15);
+  --hinweis-flaeche: rgba(241, 191, 66, 0.12);
+  --hinweis-rand: rgba(241, 191, 66, 0.4);
+
+  /* Semantische Statusfarben (Gewinn/Verlust) — unverändert, nicht Teil der Button-Spec */
+  --tanne: #2e6e5c;
+  --tanne-soft: #dceae4;
+  --rose: #b23f3f;
+  --rose-soft: #f4dedc;
+  --rose-hover: #96322a;
+
+  /* Button-Hierarchie */
+  --btn-primary-bg: #1E40AF;
+  --btn-primary-hover: #1E3A8A;
+  --btn-primary-active: #172554;
+  --btn-primary-focus: #60A5FA;
+
+  --btn-secondary-bg: #EFF6FF;
+  --btn-secondary-text: #1E40AF;
+  --btn-secondary-border: #BFDBFE;
+  --btn-secondary-hover: #DBEAFE;
+  --btn-secondary-active: #BFDBFE;
+
+  --btn-ghost-hover-bg: #F1F5F9;
+  --btn-ghost-hover-text: #1D4ED8;
+  --btn-ghost-active-bg: #E2E8F0;
+
+  --btn-disabled-bg: #F1F5F9;
+
+  /* Auswählbare Konto-/Positionsfarben (Einstellungen) — unverändert */
+  --rot: rgb(216, 81, 64);
+  --violett: rgb(160, 43, 147);
+  --blau: rgb(83, 131, 236);
+  --gelb: rgb(241, 191, 66);
+  --gruen: rgb(88, 166, 92);
+
+  font-family: var(--schrift-art);
+  color: var(--ink);
+  position: relative;
+}

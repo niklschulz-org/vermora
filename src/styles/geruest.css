@@ -1,0 +1,192 @@
+/* --- Gerüst (Plan 7.2): Sidebar links, Inhalt über die volle Breite --- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-breite) minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-4);
+  padding: var(--abstand-5) var(--abstand-3);
+  background: var(--paper);
+  border-right: 1px solid var(--paper-line);
+  z-index: var(--ebene-sidebar);
+}
+.sidebar-marke {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  padding: 0 var(--abstand-2);
+  font-weight: var(--gewicht-stark);
+  font-size: var(--schrift-betont);
+  letter-spacing: var(--enge-marke);
+}
+.sidebar-marke img { border-radius: var(--rundung-s); flex: none; }
+.sidebar-gruppe { display: flex; flex-direction: column; gap: var(--abstand-05); }
+.sidebar-gruppe-titel {
+  font-size: var(--schrift-klein);
+  letter-spacing: var(--sperrung-versal);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0 var(--abstand-3) var(--abstand-1);
+}
+.sidebar-fuss { margin-top: auto; }
+.sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  width: 100%;
+  padding: var(--abstand-25) var(--abstand-3);
+  border: 1px solid transparent;
+  border-radius: var(--rundung-m);
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  font-weight: var(--gewicht-mittel);
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-item svg { flex: none; }
+.sidebar-item:hover { background: var(--btn-ghost-hover-bg); color: var(--ink); }
+.sidebar-item[aria-current="page"] {
+  background: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-border);
+  color: var(--btn-secondary-text);
+  font-weight: var(--gewicht-stark);
+}
+.sidebar-item:focus-visible { outline: 2px solid var(--btn-primary-focus); outline-offset: 2px; }
+.sidebar-item.sidebar-neu { background: var(--btn-primary-bg); color: var(--auf-farbe); font-weight: var(--gewicht-stark); }
+.sidebar-item.sidebar-neu:hover { background: var(--btn-primary-hover); }
+.sidebar-item.sidebar-neu:active { background: var(--btn-primary-active); }
+.add-menu.sidebar-menu { left: 0; right: auto; }
+
+.app-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-5);
+  padding: var(--abstand-8) var(--abstand-10) var(--abstand-12);
+  min-width: 0;
+}
+.seiten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--abstand-4);
+  flex-wrap: wrap;
+}
+.seiten-kopf h1 {
+  margin: 0;
+  font-size: var(--schrift-seite);
+  font-weight: var(--gewicht-stark);
+  letter-spacing: var(--enge-seite);
+  line-height: var(--zeile-titel);
+}
+.seiten-stand {
+  font-size: var(--schrift-klein);
+  letter-spacing: var(--sperrung-versal);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.seiten-stand .zeitpunkt { display: block; opacity: 0.75; margin-top: var(--abstand-05); }
+/* Hinweise oberhalb des Inhalts: Abstand kommt vom Gerüst (gap). */
+.app-inhalt > .backup-hinweis, .app-inhalt > .save-error { margin: 0; }
+
+/* --- Seiten aus einzelnen Karten (Plan 7.3, zuerst die Übersicht) --- */
+.seiten-raster { display: flex; flex-direction: column; gap: var(--abstand-3); min-width: 0; }
+.karte { padding: var(--abstand-5) var(--abstand-6); min-width: 0; }
+.karte > :last-child { margin-bottom: 0; }
+.karten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--abstand-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--abstand-3);
+}
+.karten-titel {
+  margin: 0;
+  font-size: var(--schrift-betont);
+  font-weight: var(--gewicht-stark);
+  letter-spacing: var(--enge-titel);
+}
+.karte > .karten-titel { margin-bottom: var(--abstand-3); }
+.karten-kopf .range-row { margin: 0; }
+.seiten-raster > .accounts-row { margin: 0; gap: var(--abstand-3); }
+/* Zwei Diagramme nebeneinander, sobald jedes mindestens 520 px Platz hat (Fenster ab ca. 1.350 px). */
+.diagramm-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: var(--abstand-3);
+}
+/* Regel (ADR 0009): Stehen zwei Diagramme nebeneinander, liegen ihre x-Achsen auf einer Höhe und
+   die Achse bzw. Legende schließt unten an der Karte ab. Dafür teilen sich beide Karten dieselben
+   vier Zeilen (Kopf, Kennzahlen, Diagramm, Legende); ohne Kennzahlen wächst das Diagramm in die
+   freie Zeile. */
+.diagramm-karte {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.diagramm-karte > .karten-kopf { grid-row: 1; }
+.diagramm-karte > .kennzahl-reihe { grid-row: 2; }
+.diagramm-flaeche { grid-row: 3; position: relative; min-height: 260px; min-width: 0; }
+.diagramm-flaeche-hoch { grid-row: 2 / 4; }
+.diagramm-innen { position: absolute; inset: 0; }
+.diagramm-karte > .legend-row { grid-row: 4; align-self: start; }
+.seiten-raster > .positionen-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+/* Depot: „Rendite“ und „Positionen“ stehen untereinander, jeweils über die volle Breite. */
+.depot-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }
+/* Kennzahlen rücken nach ihrer Breite zusammen, statt sich über die ganze Karte zu verteilen. */
+.kennzahl-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-3) var(--abstand-10);
+  margin-bottom: var(--abstand-4);
+}
+/* Kennzahlen stehen ohne eigenen Rahmen direkt in der Karte. */
+.kennzahl-box { min-width: 0; }
+.kennzahl-box .kennzahl-wert { margin-bottom: var(--abstand-1); }
+
+/* Schmales Mac-Fenster: Sidebar nur mit Symbolen. Der Name erscheint beim Darüberfahren oder
+   beim Ansteuern per Tastatur; für Vorleseprogramme bleibt er im Text erhalten. */
+@media (max-width: 1099px) {
+  .app-shell { grid-template-columns: var(--sidebar-breite-schmal) minmax(0, 1fr); }
+  .sidebar { padding: var(--abstand-5) var(--abstand-2); align-items: stretch; }
+  .sidebar-marke { justify-content: center; padding: 0; }
+  .sidebar-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sidebar-gruppe-titel { padding: 0; border-top: 1px solid var(--paper-line); margin: 0 var(--abstand-2) var(--abstand-1); }
+  .sidebar-item { justify-content: center; padding: var(--abstand-25) 0; }
+  .sidebar-item:hover::after, .sidebar-item:focus-visible::after {
+    content: attr(data-label);
+    position: absolute;
+    left: calc(100% + var(--abstand-2));
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--schrift-klein);
+    font-weight: var(--gewicht-mittel);
+    padding: var(--abstand-1) var(--abstand-2);
+    border-radius: var(--rundung-s);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: var(--ebene-tooltip);
+  }
+  .sidebar-item[aria-expanded="true"]::after { content: none; }
+  .app-inhalt { padding: var(--abstand-6) var(--abstand-6) var(--abstand-10); }
+}

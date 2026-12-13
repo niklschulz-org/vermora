@@ -15,11 +15,24 @@ import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { ChartZeile } from "../lib/uebersicht.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
+import Karte from "./Karte.tsx";
+import LeerHinweis from "./LeerHinweis.tsx";
+import Legende from "./Legende.tsx";
+import Kennzahl from "./Kennzahl.tsx";
 
 // Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
 // Achsenbeschriftung der Diagramme. Recharts setzt sie als SVG-Attribut, dort wirkt keine
-// CSS-Variable – Wert entspricht --schrift-klein (src/styles/global.css).
+// CSS-Variable – Wert entspricht --schrift-klein (src/styles/tokens.css).
 const DIAGRAMM_SCHRIFT = 12;
+const DIAGRAMM_SCHRIFTART = "IBM Plex Sans";
+// Wertachse beider Diagramme: Tausender als „T“, die Null bleibt leer.
+const WERT_ACHSE = {
+  tick: { fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: DIAGRAMM_SCHRIFTART },
+  axisLine: false,
+  tickLine: false,
+  tickFormatter: (v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`),
+  width: 34,
+};
 
 const kontoWert = (zeile: ChartZeile, id: string): number => {
   const wert = zeile[id];
@@ -56,7 +69,7 @@ function AchsenTick({ x = 0, y = 0, payload, sichtbareTicks, monate }: AchsenTic
   const lage = payload && monate.length > 1 ? monate.indexOf(payload.value) / (monate.length - 1) : 0;
   const mitte = x + BESCHRIFTUNG_BREITE * (0.5 - lage);
   return (
-    <text x={mitte} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily="IBM Plex Sans">
+    <text x={mitte} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily={DIAGRAMM_SCHRIFTART}>
       {text}
     </text>
   );
@@ -114,9 +127,9 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte leer-hinweis">
+      <LeerHinweis>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
-      </div>
+      </LeerHinweis>
     );
   }
 
@@ -124,10 +137,10 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   if (kopf === null) {
     return (
-      <div className="panel-card karte leer-hinweis">
+      <LeerHinweis>
         Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
         Gesamtvermögen berechnet werden kann.
-      </div>
+      </LeerHinweis>
     );
   }
 
@@ -201,8 +214,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksEntwicklung} monate={datenEntwicklung.map((d) => d.monat)} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
-            axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
+          <YAxis {...WERT_ACHSE} />
           <Tooltip content={<CustomTooltip mitSumme />} />
           <Area type="linear" dataKey="Depot" stackId="1" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
           {kontoIdsUsed.map((id, i) => (
@@ -212,12 +224,10 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         </AreaChart>
       </ResponsiveContainer>
       </div></div>
-      <div className="legend-row">
-        <span className="legend-item"><span className="legend-dot" style={{ background: depotFarbe() }} />Depot</span>
-        {kontoIdsUsed.map((id, i) => (
-          <span key={id} className="legend-item"><span className="legend-dot" style={{ background: farbeFuerId(id) }} />{kontoNameById[id]}</span>
-        ))}
-      </div>
+      <Legende eintraege={[
+        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+        ...kontoIdsUsed.map((id) => ({ id, name: kontoNameById[id], farbe: farbeFuerId(id) })),
+      ]} />
       </section>
 
       <section className="panel-card karte diagramm-karte">
@@ -226,14 +236,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <ZeitraumSchalter name="Kapitalbindung" wert={zeitraumAufteilung} onWahl={setZeitraumAufteilung} />
       </div>
       <div className="kennzahl-reihe">
-        <div className="kennzahl-box">
-          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Konten ?? 0, last.Gesamt))}</div>
-          <div className="liquiditaet-label">Liquiditätsquote</div>
-        </div>
-        <div className="kennzahl-box">
-          <div className="liquiditaet-value">{fmtPct(anteilAmGesamt(last.Depot ?? 0, last.Gesamt))}</div>
-          <div className="liquiditaet-label">Investitionsquote</div>
-        </div>
+        <Kennzahl wert={fmtPct(anteilAmGesamt(last.Konten ?? 0, last.Gesamt))} label="Liquiditätsquote" />
+        <Kennzahl wert={fmtPct(anteilAmGesamt(last.Depot ?? 0, last.Gesamt))} label="Investitionsquote" />
       </div>
       <div className="diagramm-flaeche"><div className="diagramm-innen" ref={refAufteilung}>
       <ResponsiveContainer width="100%" height="100%">
@@ -251,30 +255,28 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksAufteilung} monate={datenAufteilung.map((d) => d.monat)} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis tick={{ fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: "IBM Plex Sans" }}
-            axisLine={false} tickLine={false} tickFormatter={(v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`)} width={34} />
+          <YAxis {...WERT_ACHSE} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="linear" dataKey="Konten" stroke="var(--blau)" strokeWidth={1.5} fill="url(#g-vgl-konten)" connectNulls={false} isAnimationActive={false} />
           <Area type="linear" dataKey="Depot" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
       </div></div>
-      <div className="legend-row">
-        <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Konten gesamt</span>
-        <span className="legend-item"><span className="legend-dot" style={{ background: depotFarbe() }} />Depot</span>
-      </div>
+      <Legende eintraege={[
+        { id: "Konten", name: "Konten gesamt", farbe: "var(--blau)" },
+        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+      ]} />
       </section>
       </div>
 
-      <section className="panel-card karte">
-      <h2 className="karten-titel">Monatsübersicht</h2>
+      <Karte titel="Monatsübersicht">
       <MonatsTabelle
         entries={entries}
         spalten={tabellenSpalten}
         gesamtFn={gesamtWert}
         editable={false}
       />
-      </section>
+      </Karte>
     </div>
   );
 }

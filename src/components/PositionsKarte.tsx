@@ -26,7 +26,7 @@ export default function PositionsKarte({ p }: { p: PositionMitAnteil }) {
           <div className="alloc-ziel" style={{ left: `${p.zielAnteil}%` }} title={`Ziel: ${fmtPct(p.zielAnteil)}`} />
         )}
       </div>
-      <div className="num" style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)", marginTop: "var(--abstand-1)" }}>
+      <div className="num pos-anteil">
         {fmtPct(p.anteilAmDepot)} des Depots
         {p.zielAnteil !== null && ` · Ziel ${fmtPct(p.zielAnteil)}`}
       </div>

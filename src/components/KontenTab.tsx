@@ -6,6 +6,8 @@ import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Konto } from "../lib/typen.ts";
+import Karte from "./Karte.tsx";
+import LeerHinweis from "./LeerHinweis.tsx";
 
 // Seite „Konten“ als Karten-Raster (Plan 7.4): Kopfkarte, Kontokarten, Monatsübersicht.
 
@@ -19,9 +21,9 @@ interface Props {
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte leer-hinweis">
+      <LeerHinweis>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
-      </div>
+      </LeerHinweis>
     );
   }
 
@@ -30,13 +32,12 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
   if (kennzahlen === null) {
     return (
       <div className="seiten-raster">
-        <div className="panel-card karte leer-hinweis">
+        <LeerHinweis>
           Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
-        </div>
-        <section className="panel-card karte">
-          <h2 className="karten-titel">Monatsübersicht</h2>
+        </LeerHinweis>
+        <Karte titel="Monatsübersicht">
           <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamt} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
-        </section>
+        </Karte>
       </div>
     );
   }
@@ -70,8 +71,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
           ))}
       </div>
 
-      <section className="panel-card karte">
-        <h2 className="karten-titel">Monatsübersicht</h2>
+      <Karte titel="Monatsübersicht">
         <MonatsTabelle
           entries={entries}
           spalten={tabellenSpalten}
@@ -80,7 +80,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
           onEdit={onEditEntry}
           onDelete={onDeleteEntry}
         />
-      </section>
+      </Karte>
     </div>
   );
 }

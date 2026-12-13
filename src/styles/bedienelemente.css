@@ -1,0 +1,116 @@
+/* Tertiary/Ghost Button: reine Icon-Aktionen (Bearbeiten, Schließen, Link öffnen) */
+.icon-btn {
+  background: none;
+  border: none;
+  border-radius: var(--rundung-xs);
+  cursor: pointer;
+  color: var(--ink-soft);
+  display: flex;
+  padding: var(--abstand-05);
+}
+.icon-btn:hover { color: var(--btn-ghost-hover-text); background: var(--btn-ghost-hover-bg); }
+.icon-btn:active { background: var(--btn-ghost-active-bg); }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-1);
+  font-size: var(--schrift-text);
+  color: var(--ink-soft);
+  margin-bottom: var(--abstand-3);
+  min-width: 0;
+}
+.field input, .asset-feld > input, .asset-feld-zeile input, .asset-kopf-feld input, .popup-knopf {
+  width: 100%;
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-betont);
+  color: var(--ink);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-m);
+  background: var(--paper);
+  padding: var(--abstand-2) var(--abstand-25);
+}
+.field input:focus, .asset-feld > input:focus, .asset-feld-zeile input:focus, .asset-kopf-feld input:focus, .popup-knopf:focus-visible {
+  outline: 2px solid var(--btn-primary-focus);
+  outline-offset: 2px;
+  border-color: var(--btn-primary-focus);
+}
+.feld-mit-einheit { position: relative; display: block; flex: none; }
+.field .feld-mit-einheit input { padding-right: var(--abstand-8); }
+.feld-einheit { position: absolute; right: var(--abstand-25); top: 50%; transform: translateY(-50%); pointer-events: none; }
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--abstand-25);
+  margin-bottom: var(--abstand-1);
+}
+.form-error {
+  font-size: var(--schrift-text);
+  color: var(--rose);
+  margin-bottom: var(--abstand-25);
+}
+.warn-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--abstand-2);
+  font-size: var(--schrift-text);
+  color: var(--warn-text);
+  background: var(--warn-flaeche);
+  border: 1px solid var(--gelb);
+  margin-bottom: var(--abstand-25);
+}
+.warn-box svg { flex-shrink: 0; margin-top: 1px; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--abstand-2);
+  margin-top: var(--abstand-15);
+}
+
+/* Knöpfe mit Text: Primary, Secondary und Gefahr (Löschen, Ersetzen) teilen Form und Schrift. */
+.btn-primary, .btn-secondary, .btn-gefahr {
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  font-weight: var(--gewicht-stark);
+  padding: var(--abstand-25) var(--abstand-5);
+  border: 1px solid transparent;
+  border-radius: var(--rundung-l);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--auf-farbe);
+  border-color: var(--btn-primary-bg);
+}
+.btn-primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
+.btn-primary:active { background: var(--btn-primary-active); border-color: var(--btn-primary-active); }
+.btn-primary:disabled, .btn-primary:disabled:hover {
+  background: var(--btn-disabled-bg);
+  border-color: var(--paper-line);
+  color: var(--ink-soft);
+  cursor: default;
+}
+.btn-secondary {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  border-color: var(--btn-secondary-border);
+}
+.btn-secondary:hover { background: var(--btn-secondary-hover); }
+.btn-secondary:active { background: var(--btn-secondary-active); }
+/* Gefahr: mit Rahmen = öffnet erst eine Nachfrage, gefüllt = führt das Löschen/Ersetzen aus. */
+.btn-gefahr { background: transparent; color: var(--rose); border-color: var(--rose); }
+.btn-gefahr:hover { background: var(--rose-soft); }
+.btn-gefahr.gefuellt { background: var(--rose); color: var(--auf-farbe); }
+.btn-gefahr.gefuellt:hover { background: var(--rose-hover); border-color: var(--rose-hover); }
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-gefahr:focus-visible {
+  outline: 2px solid var(--btn-primary-focus);
+  outline-offset: 2px;
+}
+/* Kleine Ausführung für Nachfragen innerhalb einer Tabellenzeile. */
+.btn-primary.klein, .btn-secondary.klein, .btn-gefahr.klein {
+  font-size: var(--schrift-klein);
+  padding: var(--abstand-15) var(--abstand-3);
+  border-radius: var(--rundung-m);
+}

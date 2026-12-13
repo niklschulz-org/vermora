@@ -2,6 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Design-System)
+
+### Added
+- [Design-System](design-system.md): Tokens, Bausteine und Regeln an einer Stelle ([ADR 0012](decisions/0012-design-system.md)).
+- Automatische Prüfung, dass Gestaltungswerte nur als Tokens vorkommen.
+
+### Changed
+- Stylesheet in Dateien nach Themen geteilt, fehlende Tokens ergänzt, ungenutzte Regeln entfernt.
+- Gemeinsame Bausteine für Karte, Kennzahl, Legende, Hinweiskarte, Warnung, Link-Feld und Blätter-Pfeil. Am Aussehen ändert sich dadurch nichts.
+- Danach abgestimmt und sichtbar angeglichen: Kennzahlen wie in der Übersicht, eine Form für alle Meldungskästen, ein Buchstabenabstand für großgeschriebene Überschriften.
+
 ## 2026-12-13 (Texte und Aufräumen)
 
 ### Changed

@@ -6,6 +6,7 @@ import { fmtEURFull } from "../lib/format.ts";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 import KontoAuswahl from "./KontoAuswahl.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 type Ergebnis =
   | { art: "fehler"; fehler: string }
@@ -98,13 +99,13 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
         role="button"
         tabIndex={0}
       >
-        <Upload size={16} />
+        <Upload size={SYMBOL.normal} />
         <span>CSV-Datei hierher ziehen oder klicken zum Auswählen</span>
         <input
           ref={inputRef}
           type="file"
           accept=".csv"
-          style={{ display: "none" }}
+          hidden
           onChange={(e) => verarbeiteDatei(e.target.files?.[0])}
         />
       </div>
@@ -113,17 +114,17 @@ export default function CsvImportKonto({ konten, entries, monatName, jahrKurz, o
         <div className={`csv-ergebnis${ergebnis.art === "fehler" ? " fehler" : ergebnis.art === "leer" ? " hinweis" : ""}`}>
           {ergebnis.art === "fehler" ? (
             <>
-              <AlertTriangle size={13} />
+              <AlertTriangle size={SYMBOL.klein} />
               <span>{ergebnis.fehler}</span>
             </>
           ) : ergebnis.art === "leer" ? (
             <>
-              <AlertTriangle size={13} />
+              <AlertTriangle size={SYMBOL.klein} />
               <span>Keine Umsätze für {zielMonat} gefunden.</span>
             </>
           ) : (
             <>
-              <CheckCircle2 size={13} />
+              <CheckCircle2 size={SYMBOL.klein} />
               <span>
                 {ergebnis.anzahl} Buchung{ergebnis.anzahl === 1 ? "" : "en"} für {zielMonat} gefunden ·{" "}
                 <span className={ergebnis.saldo >= 0 ? "csv-saldo-positiv" : "csv-saldo-negativ"}>

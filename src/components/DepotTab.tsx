@@ -1,12 +1,16 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import { depotWert } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
-import { istUnveraendert } from "../lib/vergleich.ts";
+import { istUnveraendert, tonKlasse } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
 import KopfKarte from "./KopfKarte.tsx";
 import PositionsKarte from "./PositionsKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Position } from "../lib/typen.ts";
+import Karte from "./Karte.tsx";
+import LeerHinweis from "./LeerHinweis.tsx";
+import Legende from "./Legende.tsx";
+import Kennzahl from "./Kennzahl.tsx";
 
 // Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten,
 // „Rendite“ und „Positionen“ (je über die volle Breite), Monatsübersicht.
@@ -20,18 +24,17 @@ interface Props {
 
 // Darstellung eines Gewinns oder Verlusts; auf den Cent null ist er grau und ohne Plus.
 function gewinnAnzeige(betrag: number) {
-  if (istUnveraendert(betrag)) return { wert: 0, vorzeichen: "", klasse: "invest-gleich", farbe: "var(--ink-soft)" };
-  return betrag > 0
-    ? { wert: betrag, vorzeichen: "+", klasse: "invest-positiv", farbe: "var(--tanne)" }
-    : { wert: betrag, vorzeichen: "", klasse: "invest-negativ", farbe: "var(--rose)" };
+  const ton = tonKlasse(betrag);
+  if (istUnveraendert(betrag)) return { wert: 0, vorzeichen: "", ton };
+  return { wert: betrag, vorzeichen: betrag > 0 ? "+" : "", ton };
 }
 
 export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEntry }: Props) {
   if (entries.length === 0) {
     return (
-      <div className="panel-card karte leer-hinweis">
+      <LeerHinweis>
         Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
-      </div>
+      </LeerHinweis>
     );
   }
 
@@ -42,13 +45,12 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     // Monatsübersicht zeigt also nur die Konto-Monate, damit sich darüber Depot-Werte nachtragen lassen.
     return (
       <div className="seiten-raster">
-        <div className="panel-card karte leer-hinweis">
+        <LeerHinweis>
           Noch keine Depot-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
-        </div>
-        <section className="panel-card karte">
-          <h2 className="karten-titel">Monatsübersicht</h2>
+        </LeerHinweis>
+        <Karte titel="Monatsübersicht">
           <MonatsTabelle entries={entries} spalten={[]} gesamtFn={depotWert} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
-        </section>
+        </Karte>
       </div>
     );
   }
@@ -77,26 +79,14 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
       </div>
 
       <div className="depot-raster">
-        <section className="panel-card karte">
-          <h2 className="karten-titel">Rendite</h2>
+        <Karte titel="Rendite">
           <div className="kennzahl-reihe">
-            <div className="kennzahl-box">
-              <div className="invest-kachel-value num"><Geldbetrag value={gesamtInvestition} /></div>
-              <div className="invest-kachel-label">Kapitaleinsatz</div>
-            </div>
-            <div className="kennzahl-box">
-              <div className={`invest-kachel-value num ${gesamtGewinn.klasse}`}>
-                {gesamtGewinn.vorzeichen}<Geldbetrag value={gesamtGewinn.wert} />
-              </div>
-              <div className="invest-kachel-label">Kursgewinn</div>
-            </div>
+            <Kennzahl wert={<Geldbetrag value={gesamtInvestition} />} label="Kapitaleinsatz" />
+            <Kennzahl ton={gesamtGewinn.ton} label="Kursgewinn"
+              wert={<>{gesamtGewinn.vorzeichen}<Geldbetrag value={gesamtGewinn.wert} /></>} />
             {gesamtRendite !== null && (
-              <div className="kennzahl-box">
-                <div className={`invest-kachel-value num ${gesamtGewinn.klasse}`}>
-                  {gesamtGewinn.vorzeichen}{fmtPct(istUnveraendert(gesamtKursgewinn) ? 0 : gesamtRendite)}
-                </div>
-                <div className="invest-kachel-label">Gesamtrendite</div>
-              </div>
+              <Kennzahl ton={gesamtGewinn.ton} label="Gesamtrendite"
+                wert={<>{gesamtGewinn.vorzeichen}{fmtPct(istUnveraendert(gesamtKursgewinn) ? 0 : gesamtRendite)}</>} />
             )}
           </div>
           <div className="invest-bar-track">
@@ -106,17 +96,13 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
               style={{ width: `${100 - investitionAnteilProzent}%` }}
             />
           </div>
-          <div className="legend-row">
-            <span className="legend-item"><span className="legend-dot" style={{ background: "var(--blau)" }} />Kapitaleinsatz</span>
-            <span className="legend-item">
-              <span className="legend-dot" style={{ background: gesamtKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" }} />
-              Kursgewinn
-            </span>
-          </div>
-        </section>
+          <Legende eintraege={[
+            { id: "einsatz", name: "Kapitaleinsatz", farbe: "var(--blau)" },
+            { id: "gewinn", name: "Kursgewinn", farbe: gesamtKursgewinn >= 0 ? "var(--tanne)" : "var(--rose)" },
+          ]} />
+        </Karte>
 
-        <section className="panel-card karte">
-          <h2 className="karten-titel">Positionen</h2>
+        <Karte titel="Positionen">
           <div className="table-scroll">
             <table className="ledger">
               <thead>
@@ -132,25 +118,25 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
               <tbody>
                 {positionenMitInvestition.map((p) => (
                   <tr key={p.id} className="num">
-                    <td style={{ fontFamily: "IBM Plex Sans" }}>
+                    <td>
                       <strong>{p.name}</strong>
-                      {p.kuerzel && <div style={{ fontSize: "var(--schrift-klein)", color: "var(--ink-soft)" }}>{p.kuerzel}</div>}
+                      {p.kuerzel && <div className="zusatzzeile">{p.kuerzel}</div>}
                     </td>
                     <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>
                     <td>{fmtEURFull(p.kurs ?? 0)}</td>
                     <td>{fmtEURFull(p.kumInvestition)}</td>
-                    <td style={{ color: gewinnAnzeige(p.kumKursgewinn).farbe }}>
+                    <td className={gewinnAnzeige(p.kumKursgewinn).ton}>
                       {gewinnAnzeige(p.kumKursgewinn).vorzeichen}{fmtEURFull(gewinnAnzeige(p.kumKursgewinn).wert)}
                     </td>
                     <td>{fmtEURFull(p.wert)}</td>
                   </tr>
                 ))}
-                <tr className="num last">
-                  <td style={{ fontFamily: "IBM Plex Sans", fontWeight: "var(--gewicht-stark)" }}>Gesamt</td>
+                <tr className="num">
+                  <td className="total">Gesamt</td>
                   <td></td>
                   <td></td>
                   <td>{fmtEURFull(gesamtInvestition)}</td>
-                  <td style={{ color: gesamtGewinn.farbe }}>
+                  <td className={gesamtGewinn.ton}>
                     {gesamtGewinn.vorzeichen}{fmtEURFull(gesamtGewinn.wert)}
                   </td>
                   <td className="total">{fmtEURFull(gesamt)}</td>
@@ -158,11 +144,10 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
               </tbody>
             </table>
           </div>
-        </section>
+        </Karte>
       </div>
 
-      <section className="panel-card karte">
-        <h2 className="karten-titel">Monatsübersicht</h2>
+      <Karte titel="Monatsübersicht">
         <MonatsTabelle
           entries={entries}
           spalten={tabellenSpalten}
@@ -171,7 +156,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
           onEdit={onEditEntry}
           onDelete={onDeleteEntry}
         />
-      </section>
+      </Karte>
     </div>
   );
 }

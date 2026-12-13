@@ -4,6 +4,7 @@ import { getKontoIcon } from "../lib/kontoIcons.ts";
 import type { Konto } from "../lib/typen.ts";
 import { SymbolName } from "./Avatar.tsx";
 import PopupAuswahl from "./PopupAuswahl.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Auswahl eines Kontos im selben Stil wie Symbol und Farbe: Knopf mit Kontosymbol und Name,
 // darunter ein überlagerndes Feld mit allen Konten.
@@ -23,7 +24,7 @@ export default function KontoAuswahl({ titel, konten, value, onChange }: Props) 
   return (
     <PopupAuswahl
       beschriftung={`${titel}: ${aktuell.name}`}
-      knopf={<><Symbol size={16} color={farbeFuerKonto(aktuell)} aria-hidden="true" /><span className="popup-knopf-text">{aktuell.name}</span><ChevronDown size={14} aria-hidden="true" /></>}
+      knopf={<><Symbol size={SYMBOL.normal} color={farbeFuerKonto(aktuell)} aria-hidden="true" /><span className="popup-knopf-text">{aktuell.name}</span><ChevronDown size={SYMBOL.text} aria-hidden="true" /></>}
     >
       {(schliessen) => (
         <div className="auswahl-liste">
@@ -38,7 +39,7 @@ export default function KontoAuswahl({ titel, konten, value, onChange }: Props) 
               <span className="auswahl-eintrag-name">
                 <SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />
               </span>
-              {k.id === aktuell.id && <Check size={14} aria-hidden="true" />}
+              {k.id === aktuell.id && <Check size={SYMBOL.text} aria-hidden="true" />}
             </button>
           ))}
         </div>

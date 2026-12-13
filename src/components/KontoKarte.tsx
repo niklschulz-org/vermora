@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { fmtEURFull } from "../lib/format.ts";
-import { istUnveraendert } from "../lib/vergleich.ts";
+import { istUnveraendert, tonKlasse } from "../lib/vergleich.ts";
 import Avatar from "./Avatar.tsx";
 import Geldbetrag from "./Geldbetrag.tsx";
 
@@ -25,7 +25,7 @@ export default function KontoKarte({ label, Symbol, farbe, wert, vormonat }: Pro
         {label}
       </div>
       <div className="account-value num"><Geldbetrag value={wert} /></div>
-      <div className="num" style={{ fontSize: "var(--schrift-klein)", color: gleich ? "var(--ink-soft)" : d > 0 ? "var(--tanne)" : "var(--rose)" }}>
+      <div className={`num konto-veraenderung ${tonKlasse(d)}`}>
         {!gleich && d > 0 ? "+" : ""}{fmtEURFull(gleich ? 0 : d)} ggü. Vormonat
       </div>
     </div>

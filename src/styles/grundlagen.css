@@ -1,0 +1,84 @@
+/* Auch die äußerste Schicht bekommt den App-Hintergrund: Sonst ist beim Hochschieben (Überscrollen)
+   Weiß zu sehen, und Safari färbt die Titelleiste der installierten App nicht passend. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--hintergrund);
+}
+#root {
+  min-height: 100vh;
+  background: var(--hintergrund);
+}
+
+/* Überschriften und Hervorhebungen wären sonst von Haus aus 700. */
+h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
+
+.ledger-root, .ledger-root *, .ledger-root *::before, .ledger-root *::after {
+  box-sizing: border-box;
+}
+.num { font-family: var(--schrift-art); font-variant-numeric: tabular-nums; }
+
+/* Ton eines Werts: Grün und Rot nur für Gewinn und Verlust, null ist grau. */
+.ton-gut { color: var(--tanne); }
+.ton-schlecht { color: var(--rose); }
+.ton-neutral { color: var(--ink-soft); }
+
+/* Karte: Grundaussehen für Seitenkarten und Konto-/Positionskarten. */
+.panel-card, .account-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-xl);
+  box-shadow: var(--schatten-karte);
+}
+/* Segment-Knöpfe (z. B. Zeitraum 1J/YTD/MAX): unselektiert neutral, selektiert im Secondary-Stil */
+.tab-btn {
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  font-weight: var(--gewicht-mittel);
+  letter-spacing: var(--sperrung-knopf);
+  padding: var(--abstand-2) var(--abstand-4);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-m);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.tab-btn:hover:not(.active) { background: var(--btn-ghost-hover-bg); }
+.tab-btn.small { font-size: var(--schrift-klein); padding: var(--abstand-15) var(--abstand-3); }
+.tab-btn.active {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  border-color: var(--btn-secondary-border);
+  font-weight: var(--gewicht-stark);
+}
+.add-menu-wrap { position: relative; }
+.add-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--ebene-menue);
+  min-width: 190px;
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--rundung-l);
+  box-shadow: var(--schatten-menue);
+  padding: var(--abstand-15);
+}
+.add-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-25);
+  width: 100%;
+  padding: var(--abstand-25) var(--abstand-25);
+  border: none;
+  border-radius: var(--rundung-s);
+  background: none;
+  color: var(--ink);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-text);
+  font-weight: var(--gewicht-mittel);
+  text-align: left;
+  cursor: pointer;
+}
+.add-menu-item:hover { background: var(--btn-ghost-hover-bg); }
+.add-menu-item svg { color: var(--ink-soft); flex-shrink: 0; }

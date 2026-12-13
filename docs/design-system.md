@@ -1,0 +1,106 @@
+# Design-System
+
+Wie die Oberfläche von Vermora aussieht und woraus sie zusammengesetzt ist. Vor jeder Änderung an der Gestaltung hier nachsehen; neue Bausteine und Regeln hier eintragen. Hintergründe: [ADR 0009](decisions/0009-layout-grundsaetze.md), [ADR 0010](decisions/0010-arbeitsfenster.md), [ADR 0012](decisions/0012-design-system.md).
+
+## Grundregeln
+
+1. **Werte stehen nur als Tokens** (CSS-Variablen) in `src/styles/tokens.css`. Fehlt ein Wert, kommt dort ein Token dazu.
+2. **Erst vorhandene Bausteine nehmen**, dann erweitern, erst zuletzt neu bauen.
+3. **Grün und Rot heißen Gewinn und Verlust** (oder Löschen und Warnung). Keine Veränderung ist grau, ohne Pfeil und ohne Plus.
+4. **Nichts nur per Maus:** Was beim Darüberfahren erscheint, steht auch als Text da.
+5. **Eine Breiten-Grenze:** unter 768 px iPhone, darüber Mac. Unter 1100 px zeigt die Seitenleiste nur Symbole.
+6. **Sichtbare Änderungen** werden vorher einzeln mit der Nutzerperson abgestimmt.
+
+`tests/designSystem.test.js` prüft Regel 1 bei jedem Commit.
+
+## Tokens
+
+| Gruppe | Tokens | Werte |
+|---|---|---|
+| Abstände | `--abstand-05` bis `--abstand-12` | 2–48 px; Zahl im Namen mal 4 |
+| Schriftgrößen | `--schrift-klein`, `-text`, `-betont`, `-kennzahl`, `-seite`, `-haupt` | 12, 14, 16, 22, 28, 36 px |
+| Schriftstärken | `--gewicht-normal`, `-mittel`, `-stark` | 400, 500, 650 |
+| Schriftart | `--schrift-art` | IBM Plex Sans |
+| Zeilenhöhen | `--zeile-zahl`, `-titel`, `-hinweis`, `-text`, `-luftig` | 1 bis 1,6 |
+| Buchstabenabstand | `--sperrung-*` (weiter), `--enge-*` (enger) | siehe Datei |
+| Rundungen | `--rundung-punkt`, `-balken`, `-xs`, `-s`, `-m`, `-l`, `-xl`, `-voll` | 2, 4, 6, 8, 10, 12, 16 px, rund |
+| Höhen | `--hoehe-zeile`, `-touch`, `-klein` | 48, 44, 32 px |
+| Ebenen | `--ebene-gezogen`, `-sidebar`, `-menue`, `-dialog`, `-tooltip` | 2 bis 60 |
+| Schatten | `--schatten-karte`, `--schatten-menue` | |
+| Farben | bei `.ledger-root`: Grundfarben, Gewinn/Verlust, Knöpfe, Warnungen, Kontofarben | |
+| Symbolgrößen | `SYMBOL` in `src/lib/symbolGroessen.ts` | 13, 14, 16, 18 px |
+
+In `@media`-Regeln wirken CSS-Variablen nicht; dort stehen 767 px und 1099 px direkt. Die Diagrammbibliothek braucht Zahlen: Die Achsenschrift steht als Konstante in `src/components/UebersichtTab.tsx`.
+
+## Stildateien
+
+`src/styles/global.css` bindet alles ein. Die Reihenfolge zählt.
+
+| Datei | Inhalt |
+|---|---|
+| `tokens.css` | Schriftdatei, alle Tokens und Farben |
+| `grundlagen.css` | Grundstile, Karte, Segment-Knöpfe, Menü, Ton-Klassen |
+| `geruest.css` | Seitenleiste, Kopfzeile, Seiten- und Diagrammraster |
+| `anzeigen.css` | Zahlen, Karteninhalte, Balken, Legende, Tabellen, Hinweise |
+| `dialoge.css` | Dialog, Arbeitsfenster, CSV-Import |
+| `bedienelemente.css` | Symbolknöpfe, Felder, Warnung, Knöpfe mit Text |
+| `einstellungen.css` | Liste und Detail, Auswahllisten |
+| `abschluss.css` | Lade- und Fehlerbild, iPhone-Anpassungen |
+
+## Bausteine
+
+Alle in `src/components/`.
+
+### Seiten
+
+| Baustein | Wofür |
+|---|---|
+| `Karte` | Karte mit Überschrift – der Normalfall für jeden Seitenabschnitt |
+| `KopfKarte` | Große Zahl einer Seite mit Veränderung zum Vormonat |
+| `KontoKarte`, `PositionsKarte` | Ein Konto bzw. eine Position |
+| `Kennzahl` | Wert mit Beschriftung, in einer `.kennzahl-reihe` |
+| `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken |
+| `MonatsTabelle` | Monatswerte mit Jahreswahl |
+| `LeerHinweis` | Karte, solange Daten fehlen |
+
+Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer Höhe liegen.
+
+### Fenster und Eingaben
+
+| Baustein | Wofür |
+|---|---|
+| `Dialog` | Jedes Fenster: Kopf und Knöpfe fest, Escape, Fokus bleibt drin |
+| `Arbeitsfenster` | Erfassen und Rechnen ([ADR 0010](decisions/0010-arbeitsfenster.md)) |
+| `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `KontoAuswahl`, `FarbAuswahl`, `IconAuswahl` |
+| `MitEinheit` | Eingabefeld mit „€“ oder „Stk.“ |
+| `LinkFeld` | Adresse mit Knopf zum Öffnen |
+| `BlaetterKnopf` | Pfeil für Jahr und Monat |
+| `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |
+| `Avatar`, `SymbolName` | Symbol im farbigen Kästchen, mit Namen |
+
+Felder stehen in `.field` (Fenster) oder `.asset-feld` (Einstellungen) und sehen gleich aus. Beschriftung 14 px darüber.
+
+## Knöpfe
+
+| Klasse | Wofür |
+|---|---|
+| `btn-primary` | Die eine Hauptaktion (Speichern) |
+| `btn-secondary` | Abbrechen, Schließen, Nebenaktionen |
+| `btn-gefahr` | Löschen oder Ersetzen, das erst nachfragt (roter Rahmen) |
+| `btn-gefahr gefuellt` | Führt das Löschen oder Ersetzen aus |
+| Zusatz `klein` | Nachfrage innerhalb einer Tabellenzeile |
+| `tab-btn` | Umschalter, z. B. Zeitraum |
+| `icon-btn` | Nur Symbol; braucht immer eine Beschriftung (`aria-label`) |
+
+In Nachfragen heißt der Knopf wie die Aktion („Löschen“, nicht „Ja“).
+
+## Meldungen
+
+Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Erinnerung und Update, weiß), `csv-ergebnis` (Ergebnis eines Imports), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
+
+## Zahlen und Texte
+
+- Beträge mit `fmtEURFull` oder `Geldbetrag`, Prozente mit `fmtPct` („3.150,0 %“), Ziffern in gleicher Breite (Klasse `num`).
+- Ton eines Werts mit `tonKlasse` (`ton-gut`, `ton-schlecht`, `ton-neutral`).
+- „Kein Wert“ ist ein Strich, nicht 0.
+- Seiten und Bereiche heißen im Text so wie im Menü („Einstellungen“).

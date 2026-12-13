@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import PopupAuswahl from "./PopupAuswahl.tsx";
+import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Auswahl eines Symbols für Konten und Positionen: Knopf mit dem aktuellen Symbol, darunter ein
 // überlagerndes Feld mit Suche und Raster. Gleiche Liste für beide (src/lib/iconSchluessel.ts).
@@ -22,7 +23,7 @@ function Raster({ value, onChange, optionen, getIcon, schliessen }: Props & { sc
   return (
     <>
       <label className="icon-auswahl-suche">
-        <Search size={14} aria-hidden="true" />
+        <Search size={SYMBOL.text} aria-hidden="true" />
         <input
           type="text"
           placeholder="Symbol suchen"
@@ -47,7 +48,7 @@ function Raster({ value, onChange, optionen, getIcon, schliessen }: Props & { sc
                 aria-pressed={o.key === value}
                 onClick={() => { onChange(o.key); schliessen(); }}
               >
-                <Symbol size={18} />
+                <Symbol size={SYMBOL.gross} />
               </button>
             );
           })}
@@ -65,7 +66,7 @@ export default function IconAuswahl(props: Props) {
     <PopupAuswahl
       beschriftung={`Symbol: ${label}`}
       breite={340}
-      knopf={<><Aktuell size={16} /><span className="popup-knopf-text">{label}</span><ChevronDown size={14} aria-hidden="true" /></>}
+      knopf={<><Aktuell size={SYMBOL.normal} /><span className="popup-knopf-text">{label}</span><ChevronDown size={SYMBOL.text} aria-hidden="true" /></>}
     >
       {(schliessen) => <Raster {...props} schliessen={schliessen} />}
     </PopupAuswahl>

@@ -1,0 +1,12 @@
+.loading-screen, .error-screen {
+  padding: var(--abstand-10);
+  font-family: var(--schrift-art);
+  color: var(--ink-soft);
+}
+
+/* Breiten-Grenze iPhone: unter 768 px (siehe Tokens oben). */
+@media (max-width: 767px) {
+  .app-inhalt { padding: var(--abstand-4) var(--abstand-3) var(--abstand-8); }
+    .karte, .account-card { padding: var(--abstand-4); }
+  .field-grid { grid-template-columns: 1fr; }
+}
