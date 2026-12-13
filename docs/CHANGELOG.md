@@ -9,6 +9,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 - Namen neben den Symbolen in den Werkzeugen in derselben Schrift wie in den Karten der Übersicht (14 px).
 - Namen von Konten und Positionen überall fett und dunkel (Karten, Werkzeuge, Einstellungen, Positionstabelle).
 - Einstellungen: Auch das Symbol über den Feldern ist so groß wie alle anderen.
+- Übersicht: Unter der großen Zahl steht nur noch „Gesamtvermögen“.
 
 ## 2026-12-13 (Schriftgrößen)
 

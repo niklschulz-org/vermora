@@ -162,7 +162,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
   // (nebeneinander, sobald der Platz reicht), Monatsübersicht. Am iPhone später untereinander.
   return (
     <div className="seiten-raster">
-      <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen über Depot und Konten">
+      <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen">
       {unfertigerMonatVorhanden && (
         <div className="headline-hinweis">
           {neuesterMonat} ist schon teilweise erfasst, aber noch in Bearbeitung (Konten-Werte fehlen
