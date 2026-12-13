@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type Announcements, type DragEndEvent, type ScreenReaderInstructions } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -115,6 +115,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   // Reihenfolge direkt nach dem Loslassen, bis die gespeicherten Daten nachgezogen sind.
   const [lokaleReihenfolge, setLokaleReihenfolge] = useState<string[] | null>(null);
   const detailId = useId();
+  const rasterRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setLokaleReihenfolge(null); }, [items]);
 
@@ -131,6 +132,26 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   const gewaehlt = items.find((i) => i.id === auswahlId) ?? aktiveSortiert[0] ?? inaktive[0] ?? null;
   const inaktivSichtbar = inaktivOffen || (gewaehlt !== null && !gewaehlt.aktiv);
 
+  // Beim Wechsel wird das Detail neu aufgebaut. Safari berechnet dabei die Karte (Container Query)
+  // kurz zu niedrig und scrollt dann nach oben, deshalb behält sie solange ihre Höhe.
+  const karte = () => rasterRef.current?.closest<HTMLElement>(".asset-karte");
+  const halteHoehe = () => {
+    const element = karte();
+    if (element) element.style.minHeight = `${element.offsetHeight}px`;
+  };
+  const waehle = (id: string) => {
+    if (id === gewaehlt?.id) return;
+    halteHoehe();
+    setAuswahlId(id);
+  };
+  useLayoutEffect(() => {
+    const element = karte();
+    if (!element?.style.minHeight) return;
+    // Erst das neue Detail ausrechnen lassen, dann die Höhe freigeben.
+    void element.offsetHeight;
+    element.style.removeProperty("min-height");
+  }, [gewaehlt?.id]);
+
   const ausfuehren = async (aktion: () => Promise<void>) => {
     setFehler("");
     try {
@@ -142,6 +163,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
 
   const neu = () => ausfuehren(async () => {
     const id = await onNeu();
+    halteHoehe();
     setAuswahlId(id);
     setFrischId(id);
   });
@@ -176,6 +198,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
     if (!gewaehlt) return;
     await onLoeschen(gewaehlt);
     setLoeschenFrage(false);
+    halteHoehe();
     setAuswahlId(null);
   });
 
@@ -184,7 +207,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   return (
     <Karte titel={titel} className="asset-karte">
       {kopf}
-      <div className="asset-raster">
+      <div className="asset-raster" ref={rasterRef}>
         <div className="asset-liste" role="group" aria-label={titel}>
           <DndContext sensors={sensoren} collisionDetection={closestCenter} onDragEnd={nachDragEnde} accessibility={{ announcements: ansagen, screenReaderInstructions: ANWEISUNG }}>
             <SortableContext items={aktiveSortiert.map((i) => i.id)} strategy={verticalListSortingStrategy}>
@@ -194,7 +217,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
                   item={item}
                   Symbol={getIcon(item.icon)}
                   gewaehlt={gewaehlt?.id === item.id}
-                  onWaehlen={() => setAuswahlId(item.id)}
+                  onWaehlen={() => waehle(item.id)}
                   sortierbar
                 />
               ))}
@@ -221,7 +244,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
                   item={item}
                   Symbol={getIcon(item.icon)}
                   gewaehlt={gewaehlt?.id === item.id}
-                  onWaehlen={() => setAuswahlId(item.id)}
+                  onWaehlen={() => waehle(item.id)}
                   sortierbar={false}
                 />
               ))}

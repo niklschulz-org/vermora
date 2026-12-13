@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-13 (Sprung in den Einstellungen)
+
+### Fixed
+- Einstellungen in Safari: Beim Wählen eines Kontos oder einer Position springt die Ansicht nicht mehr nach oben.
+
 ## 2026-12-13 (Zielanteil)
 
 ### Changed
