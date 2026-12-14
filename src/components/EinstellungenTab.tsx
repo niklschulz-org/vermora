@@ -2,7 +2,7 @@ import { useId } from "react";
 import {
   createKonto, updateKonto, deleteKonto,
   createPosition, updatePosition, deletePosition,
-  updateDepotLink,
+  updateDepotLink, updateDepotFarbe,
 } from "../daten/api.ts";
 import { KONTO_ICON_OPTIONEN, getKontoIcon } from "../lib/kontoIcons.ts";
 import { POSITION_ICON_OPTIONEN, getPositionIcon } from "../lib/positionIcons.ts";
@@ -14,6 +14,7 @@ import Karte from "./Karte.tsx";
 import MitEinheit from "./MitEinheit.tsx";
 import LinkFeld from "./LinkFeld.tsx";
 import CsvFormatFeld from "./CsvFormatFeld.tsx";
+import FarbAuswahl from "./FarbAuswahl.tsx";
 
 const NAME_NEUES_KONTO = "Neues Konto";
 const NAME_NEUE_POSITION = "Neue Position";
@@ -62,13 +63,14 @@ interface Props {
   konten: Konto[];
   positionen: Position[];
   depotLink: string;
+  depotFarbe: string;
   appInfo: AppInfo;
   onChanged: () => void;
 }
 
 // Seite „Einstellungen“: Konten, Depot-Positionen und App-Angaben als eigene Karten untereinander.
 // Konten und Positionen nutzen denselben Baustein (AssetBereich) mit Liste links und Detail rechts.
-export default function EinstellungenTab({ konten, positionen, depotLink, appInfo, onChanged }: Props) {
+export default function EinstellungenTab({ konten, positionen, depotLink, depotFarbe, appInfo, onChanged }: Props) {
   const [depotFehler, setDepotFehler] = useState("");
 
   const kontoAendern = async (k: Konto, a: Aenderung) => {
@@ -85,6 +87,17 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
     try {
       setDepotFehler("");
       await updateDepotLink(link);
+      onChanged();
+    } catch (e) {
+      setDepotFehler(fehlertext(e));
+    }
+  };
+
+  const changeDepotFarbe = async (farbe: string) => {
+    if (farbe === depotFarbe) return;
+    try {
+      setDepotFehler("");
+      await updateDepotFarbe(farbe);
       onChanged();
     } catch (e) {
       setDepotFehler(fehlertext(e));
@@ -133,9 +146,14 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         iconOptionen={POSITION_ICON_OPTIONEN}
         getIcon={getPositionIcon}
         kopf={
-          <LinkFeld className="asset-kopf-feld" label="Link zum Broker" value={depotLink} placeholder="https://" onSave={changeDepotLink}>
-            {depotFehler && <div className="form-error">{depotFehler}</div>}
-          </LinkFeld>
+          <>
+            <LinkFeld className="asset-kopf-feld" label="Link zum Broker" value={depotLink} placeholder="https://" onSave={changeDepotLink} />
+            <div className="asset-feld asset-kopf-feld asset-kopf-farbe">
+              <span className="asset-feld-label">Farbe des Depots</span>
+              <FarbAuswahl value={depotFarbe} onChange={(farbe) => void changeDepotFarbe(farbe)} />
+              {depotFehler && <div className="form-error">{depotFehler}</div>}
+            </div>
+          </>
         }
         detailFelder={(p, speichere) => (
           <ZielAnteilFeld value={p.zielAnteil} onSave={(zielAnteil) => { if (zielAnteil !== String(p.zielAnteil ?? "")) speichere({ zielAnteil }); }} />

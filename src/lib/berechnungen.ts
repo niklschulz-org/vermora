@@ -1,4 +1,5 @@
 import { resolveFarbe } from "./farben.ts";
+import { normalizeDepotFarbe } from "./farbKeys.ts";
 import type { Eintrag } from "./typen.ts";
 
 export const round = (n: number, d: number): number => Math.round(n * 10 ** d) / 10 ** d;
@@ -25,8 +26,8 @@ export const gesamtWert = (entry: Partial<Pick<Eintrag, "konten" | "positionen">
 /** Zweistelliges Jahr eines Monats, z. B. "Jun 26" -> "26". */
 export const jahrVon = (monat: string): string | undefined => monat.split(" ")[1];
 
-export function depotFarbe(): string {
-  return "var(--gruen)";
+export function depotFarbe(farbe?: unknown): string {
+  return `var(--${normalizeDepotFarbe(farbe)})`;
 }
 
 // Farben werden ausschließlich in der Verwaltung vergeben (kein index-basiertes Auto-Fallback mehr).

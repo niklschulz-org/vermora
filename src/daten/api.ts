@@ -28,6 +28,7 @@ export const updateKonto = (id: string, patch: KontoAenderung) => schicht.update
 export const deleteKonto = (id: string) => schicht.deleteKonto(id);
 
 export const updateDepotLink = (link: unknown) => schicht.updateDepotLink(link);
+export const updateDepotFarbe = (farbe: unknown) => schicht.updateDepotFarbe(farbe);
 
 export const createPosition = (name: unknown, icon?: unknown) => schicht.createPosition(name, icon);
 export const updatePosition = (id: string, patch: PositionAenderung) => schicht.updatePosition(id, patch);

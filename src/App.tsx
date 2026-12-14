@@ -72,7 +72,7 @@ export default function App() {
     return <div className="ledger-root loading-screen">Lade Daten …</div>;
   }
 
-  const { konten, positionen, entries, updatedAt, depotLink } = state;
+  const { konten, positionen, entries, updatedAt, depotLink, depotFarbe } = state;
   const zeitpunkt = fmtZeitpunkt(updatedAt);
   // Der Rebalancing-Rechner hängt jetzt am globalen Menü statt am Depot-Tab, ist also
   // unabhängig vom aktuell aktiven Tab nutzbar — die Positionsdaten werden hier einmal
@@ -219,7 +219,7 @@ export default function App() {
         {actionError && <div className="save-error">{actionError}</div>}
 
         {/* Alle Seiten bestehen aus eigenen Karten (Plan 7.3–7.5). */}
-        {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} />}
+        {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} depotFarbe={depotFarbe} />}
         {seite === "konten" && (
           <KontenTab
             entries={sichtbareEntries}
@@ -241,6 +241,7 @@ export default function App() {
             konten={konten}
             positionen={positionen}
             depotLink={depotLink}
+            depotFarbe={depotFarbe}
             appInfo={{ version: __APP_VERSION__ }}
             onChanged={refresh}
           />

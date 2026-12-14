@@ -114,7 +114,8 @@ function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: st
   );
 }
 
-export default function UebersichtTab({ entries, konten }: { entries: Eintrag[]; konten: Konto[] }) {
+export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeKey }: { entries: Eintrag[]; konten: Konto[]; depotFarbe: string }) {
+  const farbeDepot = depotFarbe(depotFarbeKey);
   const [zeitraumEntwicklung, setZeitraumEntwicklung] = useState("MAX");
   const [zeitraumAufteilung, setZeitraumAufteilung] = useState("MAX");
   const [refEntwicklung, breiteEntwicklung] = useBreite();
@@ -155,7 +156,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
   const ticksAufteilung = new Set(berechneAchsenTicks(datenAufteilung.map((d) => d.monat), maxBeschriftungen(breiteAufteilung)));
 
   const accounts = [
-    { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
+    { key: "Depot", label: "Depot", icon: TrendingUp, color: farbeDepot, val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
     ...konten.filter((k) => k.aktiv).map((k) => ({
       key: k.id,
       label: k.name,
@@ -201,8 +202,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <AreaChart data={datenEntwicklung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
             <linearGradient id="g-Depot" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.55} />
-              <stop offset="100%" stopColor={depotFarbe()} stopOpacity={0.05} />
+              <stop offset="0%" stopColor={farbeDepot} stopOpacity={0.55} />
+              <stop offset="100%" stopColor={farbeDepot} stopOpacity={0.05} />
             </linearGradient>
             {kontoIdsUsed.map((id, i) => (
               <linearGradient key={id} id={`g-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -216,7 +217,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis {...WERT_ACHSE} />
           <Tooltip content={<CustomTooltip mitSumme />} />
-          <Area type="linear" dataKey="Depot" stackId="1" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
+          <Area type="linear" dataKey="Depot" stackId="1" stroke={farbeDepot} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
           {kontoIdsUsed.map((id, i) => (
             <Area key={id} type="linear" dataKey={id} name={kontoNameById[id] ?? id} stackId="1"
               stroke={farbeFuerId(id)} strokeWidth={1.5} fill={`url(#g-${id})`} connectNulls={false} isAnimationActive={false} />
@@ -225,7 +226,7 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
       </ResponsiveContainer>
       </div></div>
       <Legende eintraege={[
-        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+        { id: "Depot", name: "Depot", farbe: farbeDepot },
         ...kontoIdsUsed.map((id) => ({ id, name: kontoNameById[id], farbe: farbeFuerId(id) })),
       ]} />
       </section>
@@ -248,8 +249,8 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
               <stop offset="100%" stopColor="var(--blau)" stopOpacity={0.03} />
             </linearGradient>
             <linearGradient id="g-vgl-depot" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.4} />
-              <stop offset="100%" stopColor={depotFarbe()} stopOpacity={0.03} />
+              <stop offset="0%" stopColor={farbeDepot} stopOpacity={0.4} />
+              <stop offset="100%" stopColor={farbeDepot} stopOpacity={0.03} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
@@ -258,13 +259,13 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
           <YAxis {...WERT_ACHSE} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="linear" dataKey="Konten" stroke="var(--blau)" strokeWidth={1.5} fill="url(#g-vgl-konten)" connectNulls={false} isAnimationActive={false} />
-          <Area type="linear" dataKey="Depot" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />
+          <Area type="linear" dataKey="Depot" stroke={farbeDepot} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
       </div></div>
       <Legende eintraege={[
         { id: "Konten", name: "Konten gesamt", farbe: "var(--blau)" },
-        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+        { id: "Depot", name: "Depot", farbe: farbeDepot },
       ]} />
       </section>
       </div>

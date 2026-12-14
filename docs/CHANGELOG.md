@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-14 (Version 0.7.0: Farbe des Depots)
+
+### Added
+- Unter „Einstellungen“ → „Depot“ lässt sich die Farbe des Depots wählen (Standard: Grün). Sie gilt für die Depot-Karte und die Diagramme der Übersicht und steht in der Sicherung.
+
 ## 2026-12-13 (Version 0.6.0)
 
 ### Changed

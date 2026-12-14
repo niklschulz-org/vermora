@@ -3,7 +3,7 @@ import { FARB_OPTIONEN } from "../lib/farben.ts";
 import PopupAuswahl from "./PopupAuswahl.tsx";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 
-// Auswahl der Farbe eines Kontos oder einer Position: Knopf mit Farbpunkt und Name, darunter ein
+// Auswahl der Farbe eines Kontos, einer Position oder des Depots: Knopf mit Farbpunkt und Name, darunter ein
 // überlagerndes Feld mit allen Farben samt Namen (nie nur Farbe allein, auch für Vorleseprogramme).
 
 interface Props {
