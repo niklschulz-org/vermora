@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import { farbeFuerPosition, hatEchtenDepotBestand } from "./berechnungen.ts";
-import { getPositionIcon } from "./positionIcons.ts";
+import { farbeFuerPosition, hatEchtenDepotBestand, positionsWert } from "./berechnungen.ts";
+import { getPositionIcon } from "./iconKatalog.ts";
 import { sortByMonat } from "./monat.ts";
 import type { Eintrag, Position } from "./typen.ts";
 
@@ -44,8 +44,7 @@ export function aktuellePositionenMitBestand(entries: readonly Eintrag[], positi
       color: farbeFuerPosition(config),
       anteile: werte.anteile,
       kurs: werte.kurs,
-      // Wie bisher `anteile * kurs`: fehlende Werte (null) zählen als 0.
-      wert: Number(werte.anteile) * Number(werte.kurs),
+      wert: positionsWert(werte),
       zielAnteil: config.zielAnteil ?? null,
     };
   });

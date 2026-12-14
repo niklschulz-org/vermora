@@ -1,8 +1,14 @@
+import { istUnveraendert } from "./vergleich.ts";
+
 export const fmtEUR = (n: number): string =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
 export const fmtEURFull = (n: number): string =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 }).format(n);
+
+/** Veränderung in Euro mit Vorzeichen; auf den Cent null ohne Vorzeichen. */
+export const fmtVeraenderung = (n: number): string =>
+  istUnveraendert(n) ? fmtEURFull(0) : `${n > 0 ? "+" : ""}${fmtEURFull(n)}`;
 
 // Unterscheidet "kein Wert erfasst" (undefined/null -> Strich) von einem echten, expliziten
 // 0-Wert (-> "0,00 €") — ein truthy-Check (n ? ... : "–") würde beides gleich behandeln, weil 0

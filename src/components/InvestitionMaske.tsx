@@ -1,11 +1,11 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import { parseNum, alsEingabe } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
 import MitEinheit from "./MitEinheit.tsx";
-import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
+import Arbeitsfenster, { MonatsWahl, SpeichernAktionen } from "./Arbeitsfenster.tsx";
+import { useMonatsMaske, feldEintraege } from "./useMonatsMaske.ts";
 import { SymbolName } from "./Avatar.tsx";
-import { getPositionIcon } from "../lib/positionIcons.ts";
+import { getPositionIcon } from "../lib/iconKatalog.ts";
 import { round, farbeFuerPosition } from "../lib/berechnungen.ts";
 import Warnung from "./Warnung.tsx";
 
@@ -25,13 +25,10 @@ interface Props {
 // Konten sind hier bewusst nicht Teil der Maske: Investitionen betreffen ausschließlich Depot-
 // Positionen, nicht Kontostände.
 export default function InvestitionMaske({ positionen, entries, lockedMonat, vorgabe, onClose, onSaved }: Props) {
-  const istGesperrt = lockedMonat !== null;
-  const [monatName, setMonatName] = useState(() => startMonat(lockedMonat).name);
-  const [jahr, setJahr] = useState(() => startMonat(lockedMonat).jahr);
-  const monat = `${monatName} ${jahr}`;
-
-  const bestehenderEintrag = entries.find((e) => e.monat === monat) || null;
-  const fieldPositionen = positionen.filter((p) => p.aktiv || (bestehenderEintrag && bestehenderEintrag.positionen[p.id] !== undefined));
+  const {
+    monat, monatName, jahr, istGesperrt, bestehenderEintrag, monatsWahl, error, setError, saving, speichere,
+  } = useMonatsMaske(entries, lockedMonat, onSaved);
+  const fieldPositionen = feldEintraege(positionen, bestehenderEintrag?.positionen);
 
   const [investitionWerte, setInvestitionWerte] = useState<Record<string, string>>({});
 
@@ -44,8 +41,8 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
           const vorhanden = bestehenderEintrag && bestehenderEintrag.positionen[p.id];
           const erfasst = vorhanden && vorhanden.investition != null ? vorhanden.investition : null;
           const kauf = vorgabe?.[p.id];
-          if (kauf !== undefined) return [p.id, String(round((erfasst ?? 0) + kauf, 2)).replace(".", ",")];
-          return [p.id, erfasst === null ? "" : String(erfasst)];
+          if (kauf !== undefined) return [p.id, alsEingabe(round((erfasst ?? 0) + kauf, 2))];
+          return [p.id, erfasst === null ? "" : alsEingabe(erfasst)];
         })
       )
     );
@@ -54,8 +51,6 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
   }, [monat]);
 
   const [confirmUeberschreiben, setConfirmUeberschreiben] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
 
   const setInvestition = (id: string) => (ev: ChangeEvent<HTMLInputElement>) => setInvestitionWerte((w) => ({ ...w, [id]: ev.target.value }));
 
@@ -96,19 +91,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
       positionZahlen[p.id] = { anteile, kurs, investition };
     }
 
-    setSaving(true);
-    try {
-      if (bestehenderEintrag) {
-        await updateEntry(monat, { konten: bestehenderEintrag.konten, positionen: positionZahlen });
-      } else {
-        await createEntry({ monat, konten: {}, positionen: positionZahlen });
-      }
-      onSaved();
-    } catch (e) {
-      setError(fehlertext(e));
-    } finally {
-      setSaving(false);
-    }
+    await speichere({ konten: bestehenderEintrag?.konten ?? {}, positionen: positionZahlen });
   };
 
   const titel = istGesperrt ? "Investition bearbeiten" : "Neue Investition";
@@ -116,15 +99,10 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
   return (
     <Arbeitsfenster
       titel={titel}
-      monat={<MonatsWahl monatName={monatName} jahr={jahr} gesperrt={istGesperrt} onChange={(m, j) => { setMonatName(m); setJahr(j); }} />}
+      monat={<MonatsWahl {...monatsWahl} />}
       onClose={onClose}
       onSubmit={handleSubmit}
-      aktionen={<>
-        <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {confirmUeberschreiben ? "Trotzdem speichern" : "Speichern"}
-        </button>
-      </>}
+      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben} />}
       hinweise={<>
         {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rechner sind zum bereits Erfassten addiert.</div>}
         {confirmUeberschreiben && (

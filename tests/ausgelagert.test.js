@@ -12,7 +12,7 @@ import { depotKennzahlen, positionsWertImMonat } from '../src/lib/depotKennzahle
 import { kontenKennzahlen, bisherigerKontostand } from '../src/lib/kontenKennzahlen.ts';
 import {
   parseBetrag, formatKursInput, effektiverKurs, hatZielAnteil, positionenMitEingabeKurs,
-  betragEingabeErlaubt, punktAlsKomma, formatBetragEingabe,
+  betragEingabeErlaubt, formatBetragEingabe,
 } from '../src/lib/rebalancingEingabe.ts';
 import { eintraege, konten, positionen } from './testdaten.js';
 
@@ -197,6 +197,8 @@ test('Bisheriger Kontostand: bewusst leer gelassen ergibt null, nicht 0', () => 
 
 test('Rebalancing-Betrag: Tausenderpunkte erlaubt, Ungültiges wird 0', () => {
   assert.equal(parseBetrag('2.500,50'), 2500.5);
+  assert.equal(parseBetrag('1.500'), 1500);
+  assert.equal(parseBetrag('12.5'), 12.5);
   assert.equal(parseBetrag('1000'), 1000);
   assert.equal(parseBetrag('abc'), 0);
   assert.equal(parseBetrag(''), 0);
@@ -230,5 +232,5 @@ test('Verfügbarer Betrag: nur 0 oder positiv, höchstens zwei Nachkommastellen'
   assert.equal(formatBetragEingabe('500'), '500,00');
   assert.equal(formatBetragEingabe('1.500'), '1500,00');
   assert.equal(formatBetragEingabe('12.5'), '12,50');
-  assert.equal(parseBetrag(punktAlsKomma('12.50')), 12.5);
+  assert.equal(parseBetrag('12.50'), 12.5);
 });

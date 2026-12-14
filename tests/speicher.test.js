@@ -1,7 +1,7 @@
 // Dauerhafter Speicher und Erkennung der installierten App (Plan 6.3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sichereDauerhaftenSpeicher, istInstalliert } from '../src/daten/speicher.ts';
+import { sichereDauerhaftenSpeicher } from '../src/daten/speicher.ts';
 
 function verwaltung({ schonDauerhaft = false, gewaehrt = false, fehler = false } = {}) {
   const aufrufe = [];
@@ -28,11 +28,4 @@ test('Noch nicht dauerhaft: App bittet darum, Ergebnis wird übernommen', async 
 test('Ohne Auskunft des Browsers: unbekannt, nie ein Fehler', async () => {
   assert.equal(await sichereDauerhaftenSpeicher(undefined), 'unbekannt');
   assert.equal(await sichereDauerhaftenSpeicher(verwaltung({ fehler: true })), 'unbekannt');
-});
-
-test('Installierte App: eigenes Fenster oder ältere iPhone-Angabe', () => {
-  assert.equal(istInstalliert(true, undefined), true);
-  assert.equal(istInstalliert(false, true), true);
-  assert.equal(istInstalliert(false, false), false);
-  assert.equal(istInstalliert(false, undefined), false);
 });

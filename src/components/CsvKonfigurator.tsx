@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
-import { Check, ChevronDown, Upload } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Upload } from "lucide-react";
 import {
-  DATUMSFOLGEN, DEZIMALZEICHEN, TRENNER, dekodiereCsv, findeTabelle, leseBetrag, leseDatum, schlageFormatVor, tabelleFuer,
+  DATUMSFOLGEN, DEZIMALZEICHEN, TRENNER, findeTabelle, leseBetrag, leseDatum, schlageFormatVor, tabelleFuer,
   type CsvFormat, type Datumsfolge, type Dezimalzeichen, type Trenner,
 } from "../lib/csvFormat.ts";
 import { fmtEURFull } from "../lib/format.ts";
@@ -10,6 +10,8 @@ import { MONAT_NAMEN } from "../lib/monat.ts";
 import Dialog from "./Dialog.tsx";
 import PopupAuswahl from "./PopupAuswahl.tsx";
 import Warnung from "./Warnung.tsx";
+import AuswahlListe from "./AuswahlListe.tsx";
+import { useDateiAblage, leseCsvDatei } from "./useDateiAblage.ts";
 
 const TRENNER_NAMEN: Record<Trenner, string> = { ";": "Semikolon ( ; )", ",": "Komma ( , )", "\t": "Tabulator" };
 const DATUM_NAMEN: Record<Datumsfolge, string> = { TMJ: "Tag.Monat.Jahr", MTJ: "Monat/Tag/Jahr", JMT: "Jahr-Monat-Tag" };
@@ -33,20 +35,11 @@ function Auswahl<T extends string>({ titel, wert, optionen, onChange }: AuswahlP
         knopf={<><span className="popup-knopf-text">{name}</span><ChevronDown size={SYMBOL.text} aria-hidden="true" /></>}
       >
         {(schliessen) => (
-          <div className="auswahl-liste">
-            {optionen.map((o) => (
-              <button
-                key={o.wert}
-                type="button"
-                className={`auswahl-eintrag${o.wert === wert ? " active" : ""}`}
-                aria-pressed={o.wert === wert}
-                onClick={() => { onChange(o.wert); schliessen(); }}
-              >
-                <span className="auswahl-eintrag-name">{o.name}</span>
-                {o.wert === wert && <Check size={SYMBOL.text} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
+          <AuswahlListe
+            gewaehlt={wert}
+            onWahl={(neu) => { onChange(neu); schliessen(); }}
+            eintraege={optionen.map((o) => ({ wert: o.wert, inhalt: o.name }))}
+          />
         )}
       </PopupAuswahl>
     </div>
@@ -66,14 +59,10 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
   const [text, setText] = useState<string | null>(null);
   const [format, setFormat] = useState<CsvFormat | null>(null);
   const [fehler, setFehler] = useState("");
-  const [dragActive, setDragActive] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const verarbeiteDatei = async (file: File | undefined) => {
-    if (!file) return;
+  const verarbeiteDatei = async (file: File) => {
     setFehler("");
     try {
-      const inhalt = dekodiereCsv(new Uint8Array(await file.arrayBuffer()));
+      const inhalt = await leseCsvDatei(file);
       // Passt das gespeicherte Format zur Datei, gilt es weiter; sonst ein neuer Vorschlag.
       const tabelle = findeTabelle(inhalt);
       const vorschlag = bisher && tabelleFuer(inhalt, bisher) ? bisher : tabelle && schlageFormatVor(tabelle);
@@ -87,8 +76,8 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
     } catch {
       setFehler("Datei konnte nicht gelesen werden.");
     }
-    if (inputRef.current) inputRef.current.value = "";
   };
+  const ablage = useDateiAblage(verarbeiteDatei);
 
   // Bei anderem Trennzeichen ändern sich die Spalten – dann neu vorschlagen.
   const setTrenner = (trenner: Trenner) => {
@@ -137,20 +126,14 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
     >
       <button
         type="button"
-        className={`csv-dropzone${dragActive ? " active" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
-        onDragLeave={() => setDragActive(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragActive(false);
-          void verarbeiteDatei(e.dataTransfer.files?.[0]);
-        }}
-        onClick={() => inputRef.current?.click()}
+        className={`csv-dropzone${ablage.zieht ? " active" : ""}`}
+        {...ablage.ziehen}
+        onClick={ablage.oeffnen}
       >
         <Upload size={SYMBOL.normal} aria-hidden="true" />
         <span>{text === null ? "Beispiel-Export deiner Bank hierher ziehen oder klicken" : "Andere Datei wählen"}</span>
       </button>
-      <input ref={inputRef} type="file" accept=".csv,.txt" hidden onChange={(e) => void verarbeiteDatei(e.target.files?.[0])} />
+      <input {...ablage.feld} accept=".csv,.txt" />
       {fehler && <div className="form-error">{fehler}</div>}
 
       {format && text !== null && (

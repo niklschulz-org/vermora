@@ -4,7 +4,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { ChevronRight, GripVertical, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FARB_OPTIONEN } from "../lib/farben.ts";
+import { resolveFarbe } from "../lib/farben.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
 import type { CsvFormat } from "../lib/csvFormat.ts";
 import Dialog from "./Dialog.tsx";
@@ -60,8 +60,6 @@ const ANWEISUNG: ScreenReaderInstructions = {
   draggable: "Zum Verschieben die Leertaste drücken, mit den Pfeiltasten bewegen, mit der Leertaste ablegen, mit Escape abbrechen.",
 };
 
-const farbeCss = (farbe: string) => FARB_OPTIONEN.find((f) => f.key === farbe)?.css ?? FARB_OPTIONEN[0]?.css ?? "var(--blau)";
-
 interface ZeileProps {
   item: AssetEintrag;
   Symbol: LucideIcon;
@@ -98,7 +96,7 @@ function Zeile({ item, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
         <span className="asset-griff leer" aria-hidden="true" />
       )}
       <button type="button" className="asset-zeile-haupt" aria-current={gewaehlt ? "true" : undefined} onClick={onWaehlen}>
-        <Avatar Symbol={Symbol} farbe={farbeCss(item.farbe)} />
+        <Avatar Symbol={Symbol} farbe={resolveFarbe(item.farbe)} />
         <span className="asset-zeile-text">
           <span className="asset-zeile-name">{item.name}</span>
         </span>
@@ -257,7 +255,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
         {gewaehlt && Symbol ? (
           <div className="asset-detail" id={detailId} key={gewaehlt.id}>
             <div className="asset-detail-kopf">
-              <Avatar Symbol={Symbol} farbe={farbeCss(gewaehlt.farbe)} />
+              <Avatar Symbol={Symbol} farbe={resolveFarbe(gewaehlt.farbe)} />
               <span className="asset-detail-titel">{gewaehlt.name}</span>
             </div>
 

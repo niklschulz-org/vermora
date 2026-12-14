@@ -3,21 +3,30 @@ import { MONAT_NAMEN } from "./monat.ts";
 // Gültige Tausendergruppen vor dem Komma, z. B. "1.234" oder "-12.345.678".
 const MIT_TAUSENDERPUNKTEN = /^\s*[+-]?\d{1,3}(\.\d{3})+$/;
 
-// Zahleneingabe der Masken. Das erste Komma ist das Dezimalzeichen; davor dürfen Tausenderpunkte
-// stehen ("1.234,56" -> 1234.56), aber nur in gültigen Dreiergruppen ("1.23,5" -> NaN).
-// Ohne Komma gilt ein Punkt wie bisher als Dezimalzeichen ("12.5" -> 12.5, "1.234" -> 1.234): Die
-// Masken füllen gespeicherte Werte mit Punkt vor, die sich so unverändert wieder speichern lassen.
+// Ohne Komma sind Punkte nur dann Tausenderpunkte, wenn gültige Dreiergruppen dastehen und die
+// Zahl nicht mit 0 beginnt ("1.500" -> 1500, aber "0.500" -> 0.5).
+const NUR_TAUSENDERPUNKTE = /^\s*[+-]?[1-9]\d{0,2}(\.\d{3})+\s*$/;
+
+// Zahleneingabe, gleich für alle Masken und den Rechner (ADR 0014). Das erste Komma ist das
+// Dezimalzeichen; davor dürfen Tausenderpunkte stehen ("1.234,56" -> 1234.56), aber nur in gültigen
+// Dreiergruppen ("1.23,5" -> NaN). Ohne Komma: "1.500" -> 1500, "12.5" -> 12.5.
 // Ungültiges ergibt NaN (die Maske zeigt dann einen Fehler).
 export function parseNum(v: unknown): number {
   const text = String(v);
   const komma = text.indexOf(",");
-  if (komma === -1) return Number(text);
+  if (komma === -1) return Number(NUR_TAUSENDERPUNKTE.test(text) ? text.replace(/\./g, "") : text);
   const vorKomma = text.slice(0, komma);
   const nachKomma = text.slice(komma + 1);
   if (!vorKomma.includes(".")) return Number(`${vorKomma}.${nachKomma}`);
   if (!MIT_TAUSENDERPUNKTEN.test(vorKomma)) return NaN;
   return Number(`${vorKomma.replace(/\./g, "")}.${nachKomma}`);
 }
+
+/**
+ * Gespeicherter Wert für ein Eingabefeld: immer mit Komma. Mit Punkt würde z. B. 1.234 beim
+ * Speichern als Tausenderzahl gelesen.
+ */
+export const alsEingabe = (wert: number | string): string => String(wert).replace(".", ",");
 
 // Feld „Anteile“: nur 0 oder positive Zahlen, auch mit Nachkommastellen ("12", "12,5", "1.234,5").
 export const anteileEingabeErlaubt = (str: string): boolean =>

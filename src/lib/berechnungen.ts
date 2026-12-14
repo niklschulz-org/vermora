@@ -4,17 +4,23 @@ import type { Eintrag } from "./typen.ts";
 
 export const round = (n: number, d: number): number => Math.round(n * 10 ** d) / 10 ** d;
 
-// Number(null) = 0, Number(undefined) = NaN – genau wie bei der bisherigen Rechnung `anteile * kurs`:
-// Eine Position ohne Anteile oder Kurs (null) zählt im Depotwert als 0 (s. Plan, Beobachtung b).
+/** Wert einer Position: Anteile × Kurs. Fehlt eines davon, ist er unbekannt (`null`). */
+export const bekannterWert = (p: { anteile: number | null; kurs: number | null } | null | undefined): number | null =>
+  p && p.anteile != null && p.kurs != null ? p.anteile * p.kurs : null;
+
+// In Summen zählt eine Position ohne bekannten Wert als 0 (s. Plan, Beobachtung b).
+export const positionsWert = (p: { anteile: number | null; kurs: number | null } | null | undefined): number =>
+  bekannterWert(p) ?? 0;
+
 export const depotWert = (entry: Partial<Pick<Eintrag, "positionen">>): number =>
-  Object.values(entry.positionen || {}).reduce((sum, p) => sum + Number(p.anteile) * Number(p.kurs), 0);
+  Object.values(entry.positionen || {}).reduce((sum, p) => sum + positionsWert(p), 0);
 
 // Eine Position "hat Bestand" für einen Monat nur, wenn Anteile UND Kurs bekannt sind — nicht schon,
 // wenn nur eine Investition eingetragen wurde (die allein ergibt keinen berechenbaren Wert). Wird
 // überall dort gebraucht, wo ein Monat als "echter" Depot-Datenpunkt zählen soll (Charts, Karten,
 // Stand-Datum) statt als reiner Investitions-Vormerkposten.
 export const hatEchtenDepotBestand = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
-  Object.values(entry.positionen || {}).some((p) => p.anteile != null && p.kurs != null);
+  Object.values(entry.positionen || {}).some((p) => bekannterWert(p) !== null);
 
 // Kein Wert (null) zählt in der Summe wie 0.
 export const kontenGesamt = (entry: Partial<Pick<Eintrag, "konten">>): number =>
@@ -31,10 +37,5 @@ export function depotFarbe(farbe?: unknown): string {
 }
 
 // Farben werden ausschließlich in der Verwaltung vergeben (kein index-basiertes Auto-Fallback mehr).
-export function farbeFuerKonto(konto: { farbe?: unknown } | null | undefined): string {
-  return resolveFarbe(konto && konto.farbe);
-}
-
-export function farbeFuerPosition(position: { farbe?: unknown } | null | undefined): string {
-  return resolveFarbe(position && position.farbe);
-}
+const farbeVon = (eintrag: { farbe?: unknown } | null | undefined): string => resolveFarbe(eintrag?.farbe);
+export { farbeVon as farbeFuerKonto, farbeVon as farbeFuerPosition };

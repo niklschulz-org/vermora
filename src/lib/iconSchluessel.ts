@@ -110,10 +110,14 @@ export const ICON_EINTRAEGE = [
 
 export type IconKey = (typeof ICON_EINTRAEGE)[number]["key"];
 
-export const ICON_KEYS: readonly IconKey[] = ICON_EINTRAEGE.map((e) => e.key);
+const ICON_KEYS: readonly IconKey[] = ICON_EINTRAEGE.map((e) => e.key);
 
 export const istIconKey = (icon: unknown): icon is IconKey => ICON_KEYS.some((key) => key === icon);
 
-export function normalizeIcon<S extends IconKey>(icon: unknown, standard: S): IconKey {
-  return istIconKey(icon) ? icon : standard;
-}
+// Konten und Positionen nutzen dieselbe Auswahl; nur das Standard-Symbol unterscheidet sich.
+export const DEFAULT_KONTO_ICON: IconKey = "wallet";
+export const DEFAULT_POSITION_ICON: IconKey = "globe";
+
+const normalizeIcon = (icon: unknown, standard: IconKey): IconKey => (istIconKey(icon) ? icon : standard);
+export const normalizeKontoIcon = (icon: unknown): IconKey => normalizeIcon(icon, DEFAULT_KONTO_ICON);
+export const normalizePositionIcon = (icon: unknown): IconKey => normalizeIcon(icon, DEFAULT_POSITION_ICON);

@@ -64,7 +64,7 @@
 .sidebar-item.sidebar-neu { background: var(--btn-primary-bg); color: var(--auf-farbe); font-weight: var(--gewicht-stark); }
 .sidebar-item.sidebar-neu:hover { background: var(--btn-primary-hover); }
 .sidebar-item.sidebar-neu:active { background: var(--btn-primary-active); }
-.add-menu.sidebar-menu { left: 0; right: auto; }
+.popup-feld.sidebar-menu { padding: var(--abstand-15); border-radius: var(--rundung-l); }
 
 .app-inhalt {
   display: flex;

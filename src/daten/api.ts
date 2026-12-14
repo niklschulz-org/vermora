@@ -68,8 +68,3 @@ export async function importiereSicherung(sicherung: GeleseneSicherung): Promise
   await eingerichtet();
   return schicht.importState(sicherung.daten, sicherung.stand);
 }
-
-// Prüfen und Einlesen in einem Schritt (ohne Vorschau), z. B. für Testdaten im Browser.
-export async function importBackup(datei: Blob): Promise<Zustand> {
-  return importiereSicherung(await pruefeSicherung(datei));
-}

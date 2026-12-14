@@ -1,14 +1,13 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { createEntry, updateEntry } from "../daten/api.ts";
-import { parseNum, positionenOhneKurs, anteileEingabeErlaubt, startMonat, fehlertext } from "../lib/eingabeHelpers.ts";
+import { parseNum, alsEingabe, positionenOhneKurs, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { SymbolName } from "./Avatar.tsx";
-import { getKontoIcon } from "../lib/kontoIcons.ts";
-import { getPositionIcon } from "../lib/positionIcons.ts";
+import { getKontoIcon, getPositionIcon } from "../lib/iconKatalog.ts";
 import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
 import MitEinheit from "./MitEinheit.tsx";
-import Arbeitsfenster, { MonatsWahl } from "./Arbeitsfenster.tsx";
+import Arbeitsfenster, { MonatsWahl, SpeichernAktionen } from "./Arbeitsfenster.tsx";
+import { useMonatsMaske, feldEintraege } from "./useMonatsMaske.ts";
 import Warnung from "./Warnung.tsx";
 
 interface Props {
@@ -31,14 +30,11 @@ interface PositionEingabe {
 // wird. Ist für den gewählten Monat schon eine Investition ohne Bestand hinterlegt, lässt sich der
 // Bestand hier trotzdem ergänzen — die Investition bleibt dabei unangetastet erhalten.
 export default function BestandMaske({ konten, positionen, entries, lockedMonat, onClose, onSaved }: Props) {
-  const istGesperrt = lockedMonat !== null;
-  const [monatName, setMonatName] = useState(() => startMonat(lockedMonat).name);
-  const [jahr, setJahr] = useState(() => startMonat(lockedMonat).jahr);
-  const monat = `${monatName} ${jahr}`;
-
-  const bestehenderEintrag = entries.find((e) => e.monat === monat) || null;
-  const fieldKonten = konten.filter((k) => k.aktiv || (bestehenderEintrag && bestehenderEintrag.konten[k.id] !== undefined));
-  const fieldPositionen = positionen.filter((p) => p.aktiv || (bestehenderEintrag && bestehenderEintrag.positionen[p.id] !== undefined));
+  const {
+    monat, monatName, jahr, istGesperrt, bestehenderEintrag, monatsWahl, error, setError, saving, speichere,
+  } = useMonatsMaske(entries, lockedMonat, onSaved);
+  const fieldKonten = feldEintraege(konten, bestehenderEintrag?.konten);
+  const fieldPositionen = feldEintraege(positionen, bestehenderEintrag?.positionen);
 
   const [kontoWerte, setKontoWerte] = useState<Record<string, string>>({});
   const [positionWerte, setPositionWerte] = useState<Record<string, PositionEingabe>>({});
@@ -51,7 +47,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       Object.fromEntries(
         fieldKonten.map((k): [string, string] => [
           k.id,
-          bestehenderEintrag && bestehenderEintrag.konten[k.id] !== undefined ? String(bestehenderEintrag.konten[k.id]) : "",
+          bestehenderEintrag && bestehenderEintrag.konten[k.id] !== undefined ? alsEingabe(String(bestehenderEintrag.konten[k.id])) : "",
         ])
       )
     );
@@ -62,8 +58,8 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
           return [
             p.id,
             {
-              anteile: vorhanden && vorhanden.anteile != null ? String(vorhanden.anteile) : "",
-              kurs: vorhanden && vorhanden.kurs != null ? String(vorhanden.kurs) : "",
+              anteile: vorhanden && vorhanden.anteile != null ? alsEingabe(vorhanden.anteile) : "",
+              kurs: vorhanden && vorhanden.kurs != null ? alsEingabe(vorhanden.kurs) : "",
             },
           ];
         })
@@ -77,8 +73,6 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
   const [confirmUeberschreiben, setConfirmUeberschreiben] = useState(false);
   // Namen der Positionen mit Anteilen, aber ohne Kurs; gesetzt = Warnung wird gezeigt, nächstes Speichern gilt.
   const [kursWarnung, setKursWarnung] = useState<string[] | null>(null);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
 
   const setKonto = (id: string) => (ev: ChangeEvent<HTMLInputElement>) => setKontoWerte((w) => ({ ...w, [id]: ev.target.value }));
   const setPosition = (id: string, feld: keyof PositionEingabe) => (ev: ChangeEvent<HTMLInputElement>) => {
@@ -146,19 +140,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       return;
     }
 
-    setSaving(true);
-    try {
-      if (bestehenderEintrag) {
-        await updateEntry(monat, { konten: kontoZahlen, positionen: positionZahlen });
-      } else {
-        await createEntry({ monat, konten: kontoZahlen, positionen: positionZahlen });
-      }
-      onSaved();
-    } catch (e) {
-      setError(fehlertext(e));
-    } finally {
-      setSaving(false);
-    }
+    await speichere({ konten: kontoZahlen, positionen: positionZahlen });
   };
 
   const titel = istGesperrt ? "Bestand bearbeiten" : "Neuer Bestand";
@@ -166,15 +148,10 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
   return (
     <Arbeitsfenster
       titel={titel}
-      monat={<MonatsWahl monatName={monatName} jahr={jahr} gesperrt={istGesperrt} onChange={(m, j) => { setMonatName(m); setJahr(j); }} />}
+      monat={<MonatsWahl {...monatsWahl} />}
       onClose={onClose}
       onSubmit={handleSubmit}
-      aktionen={<>
-        <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {confirmUeberschreiben || kursWarnung ? "Trotzdem speichern" : "Speichern"}
-        </button>
-      </>}
+      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben || kursWarnung !== null} />}
       hinweise={<>
         {confirmUeberschreiben && (
           <Warnung>

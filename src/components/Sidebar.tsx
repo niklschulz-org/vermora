@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import { Plus, LayoutDashboard, Wallet, TrendingUp, Scale, Settings, Download, Upload, type LucideIcon } from "lucide-react";
 import { HAUPTSEITEN, SEITEN_TITEL, type Seite } from "../lib/seiten.ts";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
+import PopupAuswahl from "./PopupAuswahl.tsx";
 
 // Sidebar links mit dem Hauptmenü (Plan 7.2, ADR 0009). Im schmalen Mac-Fenster zeigt sie nur die
 // Symbole; der Name erscheint dann beim Darüberfahren oder beim Ansteuern mit der Tastatur
@@ -49,31 +49,6 @@ function SidebarEintrag({ label, Symbol, onClick, aktiv = false }: EintragProps)
 
 export default function Sidebar(props: Props) {
   const { seite, onSeite } = props;
-  const [neuOffen, setNeuOffen] = useState(false);
-  const neuRef = useRef<HTMLDivElement>(null);
-
-  // Auswahl „Neuer Eintrag“ bei Klick außerhalb oder mit Escape schließen.
-  useEffect(() => {
-    if (!neuOffen) return;
-    const beiKlick = (ev: MouseEvent) => {
-      if (neuRef.current && ev.target instanceof Node && !neuRef.current.contains(ev.target)) setNeuOffen(false);
-    };
-    const beiTaste = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") setNeuOffen(false);
-    };
-    document.addEventListener("mousedown", beiKlick);
-    document.addEventListener("keydown", beiTaste);
-    return () => {
-      document.removeEventListener("mousedown", beiKlick);
-      document.removeEventListener("keydown", beiTaste);
-    };
-  }, [neuOffen]);
-
-  const waehle = (aktion: () => void) => () => {
-    setNeuOffen(false);
-    aktion();
-  };
-
   return (
     <nav className="sidebar" aria-label="Hauptmenü">
       <div className="sidebar-marke">
@@ -81,29 +56,31 @@ export default function Sidebar(props: Props) {
         <span className="sidebar-text">Vermora</span>
       </div>
 
-      <div className="add-menu-wrap" ref={neuRef}>
-        <button
-          type="button"
-          className="sidebar-item sidebar-neu"
-          data-label="Neuer Eintrag"
-          aria-haspopup="true"
-          aria-expanded={neuOffen}
-          onClick={() => setNeuOffen((o) => !o)}
-        >
-          <Plus size={SYMBOL.gross} aria-hidden="true" />
-          <span className="sidebar-text">Neuer Eintrag</span>
-        </button>
-        {neuOffen && (
-          <div className="add-menu sidebar-menu">
-            <button type="button" className="add-menu-item" onClick={waehle(props.onNeuerBestand)}>
-              <Wallet size={SYMBOL.text} aria-hidden="true" /> Neuer Bestand
-            </button>
-            <button type="button" className="add-menu-item" onClick={waehle(props.onNeueInvestition)}>
-              <TrendingUp size={SYMBOL.text} aria-hidden="true" /> Neue Investition
-            </button>
-          </div>
-        )}
-      </div>
+      <PopupAuswahl
+        beschriftung="Neuer Eintrag"
+        kurzname="Neuer Eintrag"
+        breite={190}
+        knopfKlasse="sidebar-item sidebar-neu"
+        feldKlasse="sidebar-menu"
+        knopf={<><Plus size={SYMBOL.gross} aria-hidden="true" /><span className="sidebar-text">Neuer Eintrag</span></>}
+      >
+        {(schliessen) => {
+          const waehle = (aktion: () => void) => () => {
+            schliessen();
+            aktion();
+          };
+          return (
+            <>
+              <button type="button" className="add-menu-item" onClick={waehle(props.onNeuerBestand)}>
+                <Wallet size={SYMBOL.text} aria-hidden="true" /> Neuer Bestand
+              </button>
+              <button type="button" className="add-menu-item" onClick={waehle(props.onNeueInvestition)}>
+                <TrendingUp size={SYMBOL.text} aria-hidden="true" /> Neue Investition
+              </button>
+            </>
+          );
+        }}
+      </PopupAuswahl>
 
       <div className="sidebar-gruppe">
         {HAUPTSEITEN.map((s) => (

@@ -2,6 +2,16 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-14 (Version 0.8.0: Vereinheitlicht)
+
+### Fixed
+- „1.500“ wird jetzt überall als 1500 gelesen, vorher in den Eingabemasken als 1,5 ([ADR 0014](decisions/0014-zahleneingabe.md)). Felder werden mit Komma vorausgefüllt.
+- CSV-Summe: Vorzeichen wie in der übrigen App, eine Null ist grau.
+
+### Changed
+- Doppelten Code zusammengelegt: Auswahllisten, Datei-Ablage, Grundlage der beiden Erfassungsmasken, Diagramm der Übersicht, Einstellungen speichern, Wert einer Position. Die nicht mehr benutzte Kontoauswahl ist entfernt.
+- Aufgeräumt: vier kleine Symbol-Dateien in die zwei vorhandenen aufgenommen, Unbenutztes entfernt, das Menü „Neuer Eintrag“ nutzt `PopupAuswahl`.
+
 ## 2026-12-14 (Version 0.7.0: Farbe des Depots)
 
 ### Added

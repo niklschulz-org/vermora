@@ -1,5 +1,5 @@
 import { Activity, Anchor, Atom, Baby, BadgePercent, Banknote, BarChart3, Battery, Bike, Bitcoin, Book, Bot, Briefcase, Building, Building2, Calculator, Calendar, CandlestickChart, Car, CircleDollarSign, Clock, Cloud, Code, Coins, Compass, Cpu, CreditCard, Crown, Database, DollarSign, Droplet, Earth, Euro, Factory, Film, Flag, Flame, Fuel, Gamepad2, Gem, Gift, Globe2, GraduationCap, HandCoins, Heart, HeartPulse, Hotel, House, Key, Landmark, Laptop, Layers, Leaf, LineChart, Lock, Map, MapPin, Monitor, Mountain, Music, Package, Percent, Pickaxe, PieChart, PiggyBank, Pill, Plane, Receipt, Rocket, Satellite, Scale, Shield, Ship, Shirt, ShoppingBag, ShoppingCart, Smartphone, Sparkles, Sprout, Star, Stethoscope, Store, Sun, Tag, Target, Train, TreePine, TrendingDown, TrendingUp, Trophy, Truck, Umbrella, Users, Utensils, Vault, Wallet, Warehouse, Wheat, Wifi, Wind, Zap, type LucideIcon } from "lucide-react";
-import { ICON_EINTRAEGE, istIconKey, type IconKey } from "./iconSchluessel.ts";
+import { ICON_EINTRAEGE, DEFAULT_KONTO_ICON, DEFAULT_POSITION_ICON, istIconKey, type IconKey } from "./iconSchluessel.ts";
 
 // Die Symbole zur gemeinsamen Auswahl (Schlüssel und Namen: iconSchluessel.ts). Das Record erzwingt,
 // dass zu jedem Schlüssel ein Symbol existiert.
@@ -109,5 +109,8 @@ const ICON_KOMPONENTEN: Record<IconKey, LucideIcon> = {
 
 export const ICON_OPTIONEN = ICON_EINTRAEGE.map((e) => ({ key: e.key, label: e.label, suche: e.suche }));
 
-export const getIconKomponente = (key: unknown, standard: IconKey): LucideIcon =>
+const getIconKomponente = (key: unknown, standard: IconKey): LucideIcon =>
   ICON_KOMPONENTEN[istIconKey(key) ? key : standard];
+
+export const getKontoIcon = (iconKey: unknown): LucideIcon => getIconKomponente(iconKey, DEFAULT_KONTO_ICON);
+export const getPositionIcon = (iconKey: unknown): LucideIcon => getIconKomponente(iconKey, DEFAULT_POSITION_ICON);

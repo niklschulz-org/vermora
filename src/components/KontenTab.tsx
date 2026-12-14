@@ -1,7 +1,7 @@
 import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.ts";
 import { kontenKennzahlen } from "../lib/kontenKennzahlen.ts";
 import { genutzteKontoIds } from "../lib/uebersicht.ts";
-import { getKontoIcon } from "../lib/kontoIcons.ts";
+import { getKontoIcon } from "../lib/iconKatalog.ts";
 import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";

@@ -1,6 +1,6 @@
 // Dauerhafter Speicher (Plan 6.3). Ohne ihn darf der Browser die Daten der App bei Platzmangel oder
-// nach längerer Nichtnutzung löschen. Die App bittet deshalb beim Start darum und zeigt in den
-// Einstellungen an, ob er gewährt wurde. Ersetzt kein Backup.
+// nach längerer Nichtnutzung löschen. Die App bittet deshalb beim Start darum; angezeigt wird das
+// Ergebnis nicht. Ersetzt kein Backup.
 
 /** "unbekannt" = der Browser gibt keine Auskunft. */
 export type SpeicherStatus = "dauerhaft" | "nichtDauerhaft" | "unbekannt";
@@ -20,12 +20,4 @@ export async function sichereDauerhaftenSpeicher(verwaltung: SpeicherVerwaltung 
   } catch {
     return "unbekannt";
   }
-}
-
-/**
- * Läuft die App als installierte App (Home-Bildschirm, Dock) statt im Browser-Fenster?
- * `iosStandalone` ist die ältere Angabe von Safari auf dem iPhone (`navigator.standalone`).
- */
-export function istInstalliert(eigenesFenster: boolean, iosStandalone: unknown): boolean {
-  return eigenesFenster || iosStandalone === true;
 }

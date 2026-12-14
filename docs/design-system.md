@@ -30,7 +30,7 @@ Wie die Oberfläche von Vermora aussieht und woraus sie zusammengesetzt ist. Vor
 | Farben | bei `.ledger-root`: Grundfarben, Gewinn/Verlust, Knöpfe, Warnungen, Kontofarben | |
 | Symbolgrößen | `SYMBOL` in `src/lib/symbolGroessen.ts` | 13, 14, 16, 18 px |
 
-In `@media`-Regeln wirken CSS-Variablen nicht; dort stehen 767 px und 1099 px direkt. Die Diagrammbibliothek braucht Zahlen: Die Achsenschrift steht als Konstante in `src/components/UebersichtTab.tsx`.
+In `@media`-Regeln wirken CSS-Variablen nicht; dort stehen 767 px und 1099 px direkt. Die Diagrammbibliothek braucht Zahlen: Die Achsenschrift steht als Konstante in `src/components/ZeitDiagramm.tsx`.
 
 ## Stildateien
 
@@ -39,7 +39,7 @@ In `@media`-Regeln wirken CSS-Variablen nicht; dort stehen 767 px und 1099 px di
 | Datei | Inhalt |
 |---|---|
 | `tokens.css` | Schriftdatei, alle Tokens und Farben |
-| `grundlagen.css` | Grundstile, Karte, Segment-Knöpfe, Menü, Ton-Klassen |
+| `grundlagen.css` | Grundstile, Karte, Segment-Knöpfe, Menüeinträge, Ton-Klassen |
 | `geruest.css` | Seitenleiste, Kopfzeile, Seiten- und Diagrammraster |
 | `anzeigen.css` | Zahlen, Karteninhalte, Balken, Legende, Tabellen, Hinweise |
 | `dialoge.css` | Dialog, Arbeitsfenster, CSV-Import |
@@ -62,6 +62,7 @@ Alle in `src/components/`.
 | `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken |
 | `MonatsTabelle` | Monatswerte mit Jahreswahl |
 | `LeerHinweis` | Karte, solange Daten fehlen |
+| `ZeitDiagramm` | Flächendiagramm über die Monate |
 
 Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer Höhe liegen.
 
@@ -71,7 +72,8 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 |---|---|
 | `Dialog` | Jedes Fenster: Kopf und Knöpfe fest, Escape, Fokus bleibt drin |
 | `Arbeitsfenster` | Erfassen und Rechnen ([ADR 0010](decisions/0010-arbeitsfenster.md)) |
-| `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `KontoAuswahl`, `FarbAuswahl`, `IconAuswahl` |
+| `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `FarbAuswahl`, `IconAuswahl` und das Menü „Neuer Eintrag“ |
+| `AuswahlListe` | Einträge mit Haken in einer aufklappenden Auswahl |
 | `MitEinheit` | Eingabefeld mit „€“, „Stk.“ oder „%“ im Feld |
 | `LinkFeld` | Adresse mit Knopf zum Öffnen |
 | `CsvImportKonto` | Kontozeile mit kleiner CSV-Ablagefläche (`.csv-ablage`); unter 768 px nur das Symbol |

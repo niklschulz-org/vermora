@@ -1,18 +1,17 @@
 import type { AktuellePosition } from "./aktuellePositionen.ts";
+import { alsEingabe, parseNum } from "./eingabeHelpers.ts";
+import { positionsWert } from "./berechnungen.ts";
 
 // Eingaben des Rebalancing-Rechners (aus RebalancingModal.tsx ausgelagert, Verhalten unverändert).
 
-// Versteht wie parseNum (eingabeHelpers.ts) Tausenderpunkte vor dem Komma ("2.500,50"). Anders als
-// dort gilt ein Punkt hier immer als Tausenderpunkt ("2.500" -> 2500), und ungültige Eingaben ergeben
-// 0 statt NaN.
+// Liest wie die Masken (parseNum); ungültige Eingaben ergeben hier 0 statt NaN.
 export function parseBetrag(str: string): number {
-  const bereinigt = str.replace(/\./g, "").replace(",", ".").trim();
-  const n = Number(bereinigt);
+  const n = parseNum(str.trim());
   return Number.isFinite(n) ? n : 0;
 }
 
 export function formatKursInput(n: number): string {
-  return n.toFixed(2).replace(".", ",");
+  return alsEingabe(n.toFixed(2));
 }
 
 // Gerechnet wird nur mit dem, was im Feld steht: leer, 0 oder ungültig heißt „kein Kurs“, der
@@ -26,13 +25,9 @@ export function effektiverKurs(eingabe: string | undefined): number | null {
 // Ein Minus lässt sich nicht eingeben, der Betrag ist also immer 0 oder größer.
 export const betragEingabeErlaubt = (str: string): boolean => /^\d*(\.\d{0,3})*(,\d{0,2})?$/.test(str);
 
-// Ein einzelner Punkt mit ein oder zwei Stellen dahinter ist als Komma gemeint ("12.50"), sonst gilt
-// der Punkt als Tausenderpunkt ("1.500").
-export const punktAlsKomma = (str: string): string => (/^\d*\.\d{1,2}$/.test(str) ? str.replace(".", ",") : str);
-
 /** Darstellung nach dem Verlassen des Felds, immer mit zwei Nachkommastellen; leer bleibt leer. */
 export const formatBetragEingabe = (str: string): string =>
-  str === "" ? "" : formatKursInput(parseBetrag(punktAlsKomma(str)));
+  str === "" ? "" : formatKursInput(parseBetrag(str));
 
 export const hatZielAnteil = (p: { zielAnteil: number | null }): boolean => p.zielAnteil !== null && p.zielAnteil > 0;
 
@@ -44,7 +39,6 @@ export function positionenMitEingabeKurs(
   return positionen.map((p) => {
     if (!hatZielAnteil(p)) return p;
     const kurs = effektiverKurs(kursStr[p.id]);
-    // Wie bisher `anteile * kurs`: fehlende Werte (null) zählen als 0.
-    return { ...p, kurs, wert: Number(p.anteile) * Number(kurs) };
+    return { ...p, kurs, wert: positionsWert({ anteile: p.anteile, kurs }) };
   });
 }

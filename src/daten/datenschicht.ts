@@ -1,6 +1,5 @@
 import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
-import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIconKeys.ts";
-import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIconKeys.ts";
+import { normalizeKontoIcon, normalizePositionIcon, DEFAULT_KONTO_ICON, DEFAULT_POSITION_ICON } from "../lib/iconSchluessel.ts";
 import { normalizeFarbe, normalizeDepotFarbe, type FarbKey } from "../lib/farbKeys.ts";
 import { normalisiereCsvFormat, type CsvFormat } from "../lib/csvFormat.ts";
 import type { Eintrag, Konto, Kontostand, Position, PositionsWert } from "../lib/typen.ts";
@@ -253,37 +252,20 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
 
   const merkeAenderung = (zeit: string) => db.meta.put({ schluessel: META_LETZTE_AENDERUNG, wert: zeit });
 
-  async function depotLinkLesen(): Promise<string> {
-    const zeile = await db.einstellungen.get(DEPOT_LINK);
-    return zeile && nichtGeloescht(zeile) ? zeile.wert : "";
+  async function einstellungLesen(schluessel: string): Promise<string | undefined> {
+    const zeile = await db.einstellungen.get(schluessel);
+    return zeile && nichtGeloescht(zeile) ? zeile.wert : undefined;
   }
 
-  async function depotLinkSchreiben(link: unknown, zeit: string): Promise<void> {
-    const alt = await db.einstellungen.get(DEPOT_LINK);
-    await db.einstellungen.put({
-      schluessel: DEPOT_LINK,
-      wert: bereinigeLink(link),
-      createdAt: alt ? alt.createdAt : zeit,
-      updatedAt: zeit,
-      deletedAt: null,
-    });
+  async function einstellungSchreiben(schluessel: string, wert: string, zeit: string): Promise<void> {
+    const alt = await db.einstellungen.get(schluessel);
+    await db.einstellungen.put({ schluessel, wert, createdAt: alt ? alt.createdAt : zeit, updatedAt: zeit, deletedAt: null });
   }
 
-  async function depotFarbeLesen(): Promise<FarbKey> {
-    const zeile = await db.einstellungen.get(DEPOT_FARBE);
-    return normalizeDepotFarbe(zeile && nichtGeloescht(zeile) ? zeile.wert : undefined);
-  }
-
-  async function depotFarbeSchreiben(farbe: unknown, zeit: string): Promise<void> {
-    const alt = await db.einstellungen.get(DEPOT_FARBE);
-    await db.einstellungen.put({
-      schluessel: DEPOT_FARBE,
-      wert: normalizeDepotFarbe(farbe),
-      createdAt: alt ? alt.createdAt : zeit,
-      updatedAt: zeit,
-      deletedAt: null,
-    });
-  }
+  const depotLinkLesen = async (): Promise<string> => (await einstellungLesen(DEPOT_LINK)) ?? "";
+  const depotLinkSchreiben = (link: unknown, zeit: string) => einstellungSchreiben(DEPOT_LINK, bereinigeLink(link), zeit);
+  const depotFarbeLesen = async (): Promise<FarbKey> => normalizeDepotFarbe(await einstellungLesen(DEPOT_FARBE));
+  const depotFarbeSchreiben = (farbe: unknown, zeit: string) => einstellungSchreiben(DEPOT_FARBE, normalizeDepotFarbe(farbe), zeit);
 
   async function aktiveKonten(): Promise<KontoZeile[]> {
     return (await db.konten.toArray()).filter(nichtGeloescht).sort(nachReihenfolge);
