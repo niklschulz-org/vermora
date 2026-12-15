@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-15 (Unvollständiger Monat)
+## 2026-12-15 (Version 0.9.0: Unvollständiger Monat)
 
 ### Changed
 - Bestand: Anteile und Kurs einer Position gehören zusammen. Fehlt eins von beiden, lässt sich der Bestand nicht speichern (vorher nur eine Warnung, und die Position zählte 0 €). Konten und das ganze Depot dürfen leer bleiben ([ADR 0015](decisions/0015-unvollstaendiger-monat.md)).
