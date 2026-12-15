@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-15 (Testkonzept)
+
+### Added
+- [Testkonzept](testkonzept.md): Ziel, Grundregeln, Ablauf vor der Veröffentlichung, fachliche Festlegungen (Rendite, unvollständiger Monat), Funktionsverzeichnis, Checklisten für Handprüfung und Geräte sowie Plan zum Ausbau der automatischen Prüfung.
+- Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit (`tests/rebalancingFachlich.test.js`).
+
 ## 2026-12-15 (Version 0.9.0: Unvollständiger Monat)
 
 ### Changed
@@ -126,13 +132,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 
 ### Changed
 - Nur noch drei Schriftstärken (400, 500, 650), als Werte `--gewicht-*` neben den Schriftgrößen.
-
-## 2026-12-12 (Testkonzept)
-
-### Added
-- [Testkonzept](testkonzept.md) (Entwurf): automatische Prüfungen, Checkliste von Hand und Geräteprüfung.
-- Testkonzept erweitert: Ziel, fachliche Festlegungen (Rendite, unvollständiger Monat), Funktionsverzeichnis und Plan zum Ausbau der automatischen Prüfung.
-- Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit.
 
 ## 2026-12-12 (Rechner: Anteile)
 

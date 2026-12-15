@@ -1,6 +1,6 @@
 # Testkonzept
 
-Entwurf, Stand 15.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird, und wie sichergestellt wird, dass die angezeigten Zahlen stimmen.
+Stand 15.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird, und wie sichergestellt wird, dass die angezeigten Zahlen stimmen.
 
 ## Ziel
 
@@ -32,7 +32,7 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 |---|---|
 | R1 | „Kein Wert“ ist etwas anderes als 0. In Summen zählt ein fehlender Wert wie 0, wird aber nie als echte 0 angezeigt. |
 | R2 | **Rendite** = Kursgewinn geteilt durch Kapitaleinsatz, beide seit Beginn. Kapitaleinsatz = alle erfassten Investitionen, auch die vor dem ersten Bestandsmonat; ein Verkauf wird als negative Investition erfasst. Kursgewinn = heutiger Wert minus Kapitaleinsatz. Die Rendite stimmt nur, wenn alle Käufe und Verkäufe erfasst sind. Sie ist nicht auf ein Jahr umgerechnet und kennt keine Ausschüttungen oder Gebühren. |
-| R3 | **Unvollständiger Monat** (entschieden am 15.12.2026): Hat im Depot eine Position Anteile, aber keinen Kurs, ist der Monat unvollständig. Er zählt nicht für Diagramm und Vormonatsvergleich, bis der Kurs nachgetragen ist. Heute verhält sich die App noch anders (die Position zählt 0 €); die Umsetzung steht im Plan unter T6. |
+| R3 | **Unvollständiger Monat** (entschieden am 15.12.2026, umgesetzt in Version 0.9.0, [ADR 0015](decisions/0015-unvollstaendiger-monat.md)): Bei jeder Position gehören Anteile und Kurs zusammen, sonst lässt sich der Bestand nicht speichern. Ein Monat mit unvollständigem Depot aus alten Daten zählt nicht in Diagramm, Vormonatsvergleich und Gesamtvermögen. Konten und das ganze Depot dürfen leer bleiben. |
 | R4 | Eine Position ohne eigenen Eintrag im neuesten Monat gilt weiter als nicht mehr gehalten (Wert 0), unverändert. |
 | R5 | Rechenregeln des Rebalancing-Rechners: [ADR 0011](decisions/0011-rechenregeln-rebalancing.md). Zahleneingabe: [ADR 0014](decisions/0014-zahleneingabe.md). |
 
@@ -45,7 +45,7 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 | Vormonatsvergleich, Prozente | hoch | Test | T1, Randfälle (Vormonat 0, negativ) |
 | Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests | T1: Referenzfall mit Handrechnung, T2 |
 | Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests | T1, T2 (Anteile ergeben 100 %) |
-| Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests | T6 (unvollständiger Monat) |
+| Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests, dazu Tests zum unvollständigen Monat | T1 |
 | Rebalancing-Rechner | hoch | 12 + 18 Tests, Zufallstest bestanden | T2 dauerhaft aufnehmen |
 | CSV-Kontoabgleich | hoch | 12 Tests (Datei lesen) | T5: „alter Stand + Umsätze“ liegt im Bildschirmteil, noch ungetestet |
 | Speichern, Löschen, Import, Export, Backup | sehr hoch | rund 40 Tests | T4: nach Export und Import bleiben alle Kennzahlen gleich |
@@ -64,7 +64,7 @@ Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
 | T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
 | T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
 | T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ⬜ |
-| T6 | **R3 umsetzen:** unvollständiger Monat; mit Tests und eigener Entscheidungsnotiz | verhindert falsche Einbrüche | ⬜ |
+| T6 | **R3 umsetzen:** unvollständiger Monat; mit Tests und eigener Entscheidungsnotiz | verhindert falsche Einbrüche | ✅ Version 0.9.0 |
 | T7 | **Prüfskript erweitern:** schlägt fehl, wenn eine Datei in `src/lib/` mit Rechenfunktionen keinen Test hat, und prüft eine Mindestabdeckung | neue Rechnungen können nicht ungetestet bleiben | ⬜ |
 | T8 | **Gegenprobe:** vor einer größeren Version einen Fehler absichtlich einbauen; die Tests müssen rot werden | zeigt, ob die Tests wirklich schützen | ⬜ |
 | T9 | **Optional, Browser-Test:** die wichtigsten Wege mit erfundenen Daten automatisch durchklicken | prüft das Zusammenspiel von Maske und Anzeige | ⬜ |
