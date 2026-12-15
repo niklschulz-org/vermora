@@ -176,7 +176,7 @@ test('Bestand und Investition werden getrennt gespeichert und wieder zusammenges
     konten: {},
     positionen: {
       welt: { anteile: 5, kurs: 20, investition: 100 },
-      nurBestand: { anteile: 3, kurs: null },
+      nurBestand: { anteile: 3, kurs: 7 },
       nurInvestition: { anteile: null, kurs: null, investition: 50 },
       investitionNull: { anteile: null, kurs: null, investition: 0 },
       leer: { anteile: null, kurs: null },
@@ -185,7 +185,7 @@ test('Bestand und Investition werden getrennt gespeichert und wieder zusammenges
   const e = (await schicht.getState()).entries[0];
   assert.deepEqual(e.positionen, {
     welt: { anteile: 5, kurs: 20, investition: 100 },
-    nurBestand: { anteile: 3, kurs: null },
+    nurBestand: { anteile: 3, kurs: 7 },
     nurInvestition: { anteile: null, kurs: null, investition: 50 },
     investitionNull: { anteile: null, kurs: null, investition: 0 },
   });
@@ -195,10 +195,15 @@ test('Bestand und Investition werden getrennt gespeichert und wieder zusammenges
 
 test('Ungültige Zahlen werden wie früher beim Speichern als JSON zu null', async () => {
   const { schicht } = await mitGrunddaten();
-  await schicht.createEntry({ monat: 'Mai 26', konten: { giro: NaN, tagesgeld: Infinity }, positionen: { welt: { anteile: NaN, kurs: 10 } } });
+  await schicht.createEntry({ monat: 'Mai 26', konten: { giro: NaN, tagesgeld: Infinity }, positionen: { welt: { anteile: NaN, kurs: Infinity } } });
   const e = (await schicht.getState()).entries[0];
   assert.deepEqual(e.konten, { giro: null, tagesgeld: null });
-  assert.deepEqual(e.positionen, { welt: { anteile: null, kurs: 10 } });
+  assert.deepEqual(e.positionen, {});
+  // Eine ungültige Zahl neben einer gültigen lässt eine Lücke: nicht speichern (siehe unvollstaendigerMonat.test.js).
+  await assert.rejects(
+    schicht.createEntry({ monat: 'Jun 26', konten: {}, positionen: { welt: { anteile: NaN, kurs: 10 } } }),
+    /Anteile und Kurs zusammen/,
+  );
 });
 
 test('Monat ändern ersetzt alle Werte; Konten-Tab löschen lässt das Depot stehen', async () => {

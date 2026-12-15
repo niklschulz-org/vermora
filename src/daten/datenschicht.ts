@@ -240,6 +240,26 @@ function zerlegeWerte(
   return ergebnis;
 }
 
+// Eine Position braucht Anteile und Kurs zusammen oder keins von beiden. Sonst wird der Monat nicht
+// gespeichert. Eine Lücke, die so schon im Monat steht (z. B. aus einer älteren Sicherung), darf bleiben,
+// damit sich in einem solchen Monat weiter eine Investition erfassen lässt.
+function pruefeDepotVollstaendig(positionen: unknown, bisher: Eintrag | null): void {
+  if (!istObjekt(positionen)) return;
+  const luecken: string[] = [];
+  for (const [positionId, wert] of Object.entries(positionen)) {
+    if (!istObjekt(wert)) continue;
+    const anteile = zahlOderNull(wert.anteile);
+    const kurs = zahlOderNull(wert.kurs);
+    if ((anteile === null) === (kurs === null)) continue;
+    const alt = bisher?.positionen[positionId];
+    if (alt && alt.anteile === anteile && alt.kurs === kurs) continue;
+    luecken.push(positionId);
+  }
+  if (luecken.length > 0) {
+    throw new Error("Bei jeder Position müssen Anteile und Kurs zusammen eingetragen werden, oder beides bleibt leer.");
+  }
+}
+
 // ---- Datenschicht
 
 export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = {}) {
@@ -540,6 +560,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
       const monat = monatZuSchluessel(anzeige);
       return db.transaction("rw", alleTabellen, async () => {
         if (!istLeer(await monatsZeilen(monat))) throw new Error(`Für ${anzeige} existiert bereits ein Eintrag.`);
+        pruefeDepotVollstaendig(eingabe.positionen, null);
         const zeit = jetzt();
         await monatErsetzen(monat, zerlegeWerte(monat, eingabe.konten, eingabe.positionen, { createdAt: zeit, updatedAt: zeit }), zeit);
         await merkeAenderung(zeit);
@@ -551,6 +572,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
       const monat = monatZuSchluessel(anzeige);
       return db.transaction("rw", alleTabellen, async () => {
         if (istLeer(await monatsZeilen(monat))) throw new Error("Eintrag nicht gefunden.");
+        pruefeDepotVollstaendig(eingabe.positionen, await eintragLesen(monat));
         const zeit = jetzt();
         await monatErsetzen(monat, zerlegeWerte(monat, eingabe.konten, eingabe.positionen, { createdAt: zeit, updatedAt: zeit }), zeit);
         await merkeAenderung(zeit);

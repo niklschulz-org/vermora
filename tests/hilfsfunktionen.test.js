@@ -6,7 +6,7 @@ import { normalizeFarbe } from '../src/lib/farbKeys.ts';
 import { normalizeKontoIcon, normalizePositionIcon } from '../src/lib/iconSchluessel.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
 import { istUnveraendert } from '../src/lib/vergleich.ts';
-import { parseNum, alsEingabe, positionenOhneKurs, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, alsEingabe, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 
@@ -105,18 +105,6 @@ test('Zahleneingabe: ohne Komma zählen Dreiergruppen als Tausender, falsche Gru
   assert.ok(Number.isNaN(parseNum('1.23,5')));
   assert.ok(Number.isNaN(parseNum('1.2345,6')));
   assert.ok(Number.isNaN(parseNum('1.234.5')));
-});
-
-test('Positionen mit Anteilen, aber ohne Kurs', () => {
-  assert.deepEqual(
-    positionenOhneKurs([
-      { name: 'Welt-ETF Test', anteile: 10, kurs: null },
-      { name: 'Schwellen-ETF Test', anteile: 5, kurs: 20 },
-      { name: 'Nur Kurs Test', anteile: null, kurs: 30 },
-      { name: 'Leer Test', anteile: null, kurs: null },
-    ]),
-    ['Welt-ETF Test'],
-  );
 });
 
 test('Jahresauswahl: drei Jahre zurück bis ein Jahr voraus', () => {

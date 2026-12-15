@@ -1,4 +1,4 @@
-import { hatEchtenDepotBestand } from "./berechnungen.ts";
+import { hatEchtenDepotBestand, istDepotUnvollstaendig } from "./berechnungen.ts";
 import { fmtDatumLang } from "./format.ts";
 import { letzterTagDesMonats } from "./monat.ts";
 import type { Eintrag } from "./typen.ts";
@@ -20,8 +20,11 @@ export const hatKontenWerte = (entry: Werte): boolean => Object.keys(entry.konte
 export const hatIrgendwelcheWerte = (entry: Werte): boolean =>
   Object.keys(entry.konten || {}).length > 0 || Object.keys(entry.positionen || {}).length > 0;
 
-// Monat mit Konten-Werten oder echtem Depot-Bestand: zählt für Diagramme und das Stand-Datum.
-export const istVerlaesslicherMonat = (entry: Werte): boolean => hatKontenWerte(entry) || hatEchtenDepotBestand(entry);
+// Monat mit Konten-Werten oder echtem Depot-Bestand: zählt für Diagramme und das Stand-Datum. Ein
+// Monat mit unvollständigem Depot (Position nur mit Anteilen oder nur mit Kurs) zählt gar nicht, auch
+// seine Konten-Werte nicht: Das Gesamtvermögen des Monats wäre sonst falsch.
+export const istVerlaesslicherMonat = (entry: Werte): boolean =>
+  !istDepotUnvollstaendig(entry) && (hatKontenWerte(entry) || hatEchtenDepotBestand(entry));
 
 export const kontenMonate = <T extends Werte>(entries: readonly T[]): T[] => entries.filter(hatKontenWerte);
 
