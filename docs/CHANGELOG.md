@@ -125,6 +125,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 
 ### Added
 - [Testkonzept](testkonzept.md) (Entwurf): automatische Prüfungen, Checkliste von Hand und Geräteprüfung.
+- Testkonzept erweitert: Ziel, fachliche Festlegungen (Rendite, unvollständiger Monat), Funktionsverzeichnis und Plan zum Ausbau der automatischen Prüfung.
 - Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit.
 
 ## 2026-12-12 (Rechner: Anteile)

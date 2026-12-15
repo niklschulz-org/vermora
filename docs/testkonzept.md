@@ -1,6 +1,10 @@
 # Testkonzept
 
-Entwurf, Stand 12.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird.
+Entwurf, Stand 15.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird, und wie sichergestellt wird, dass die angezeigten Zahlen stimmen.
+
+## Ziel
+
+Die Zahlen in der App müssen immer stimmen, denn es sind Finanzdaten. Das soll nicht von Aufmerksamkeit abhängen, sondern automatisch geprüft werden: Wer einen Fehler einbaut, bekommt ihn vor der Veröffentlichung gemeldet.
 
 ## Grundregeln
 
@@ -8,6 +12,8 @@ Entwurf, Stand 12.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora 
 - Von Hand vor der Veröffentlichung in der Testversion prüfen (`npm run dev`). Sie hat einen eigenen Speicher, getrennt von der echten App.
 - Schlägt etwas fehl, wird nicht veröffentlicht.
 - Ein Test wird nur geändert, wenn sich das gewünschte Verhalten mit Freigabe ändert.
+- **Sollwerte kommen nicht aus der App.** Ein Test, der nur festhält, was die App heute ausgibt, findet keinen Fehler, der von Anfang an drin war. Wo es um Beträge und Prozente geht, wird das erwartete Ergebnis unabhängig von der App gerechnet (von Hand oder in einer Tabelle) und mit dem Rechenweg dokumentiert.
+- Eine Rechenfunktion gilt erst als fertig, wenn sie einen fachlichen Test hat.
 
 ## Ablauf
 
@@ -17,6 +23,53 @@ Entwurf, Stand 12.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora 
 | 2. Handprüfung | vor der Übernahme nach `main` | Checkliste unten: immer die Grundprüfung, dazu die Bereiche, die geändert wurden | du oder Claude |
 | 3. Veröffentlichung | bei Änderung an `main` | die Prüfungen aus Schritt 1 und der Bau der App | läuft selbst |
 | 4. Nachkontrolle | nach der Veröffentlichung | Geräteprüfung unten | du |
+
+## Fachliche Festlegungen
+
+Diese Regeln sind entschieden und werden durch Tests festgehalten.
+
+| Nr. | Regel |
+|---|---|
+| R1 | „Kein Wert“ ist etwas anderes als 0. In Summen zählt ein fehlender Wert wie 0, wird aber nie als echte 0 angezeigt. |
+| R2 | **Rendite** = Kursgewinn geteilt durch Kapitaleinsatz, beide seit Beginn. Kapitaleinsatz = alle erfassten Investitionen, auch die vor dem ersten Bestandsmonat; ein Verkauf wird als negative Investition erfasst. Kursgewinn = heutiger Wert minus Kapitaleinsatz. Die Rendite stimmt nur, wenn alle Käufe und Verkäufe erfasst sind. Sie ist nicht auf ein Jahr umgerechnet und kennt keine Ausschüttungen oder Gebühren. |
+| R3 | **Unvollständiger Monat** (entschieden am 15.12.2026): Hat im Depot eine Position Anteile, aber keinen Kurs, ist der Monat unvollständig. Er zählt nicht für Diagramm und Vormonatsvergleich, bis der Kurs nachgetragen ist. Heute verhält sich die App noch anders (die Position zählt 0 €); die Umsetzung steht im Plan unter T6. |
+| R4 | Eine Position ohne eigenen Eintrag im neuesten Monat gilt weiter als nicht mehr gehalten (Wert 0), unverändert. |
+| R5 | Rechenregeln des Rebalancing-Rechners: [ADR 0011](decisions/0011-rechenregeln-rebalancing.md). Zahleneingabe: [ADR 0014](decisions/0014-zahleneingabe.md). |
+
+## Funktionsverzeichnis: was fachlich getestet sein muss
+
+| Funktion | Risiko | Heute | Ergänzung |
+|---|---|---|---|
+| Zahleneingabe (Bestand, Investition, Rechner) | sehr hoch | Tests je Schreibweise | T3: Rundreise getippt, gespeichert, angezeigt |
+| Depotwert, Kontosumme, Gesamtvermögen | sehr hoch | Tests, Sollwerte aus heutigem Verhalten | T1 und T2 |
+| Vormonatsvergleich, Prozente | hoch | Test | T1, Randfälle (Vormonat 0, negativ) |
+| Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests | T1: Referenzfall mit Handrechnung, T2 |
+| Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests | T1, T2 (Anteile ergeben 100 %) |
+| Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests | T6 (unvollständiger Monat) |
+| Rebalancing-Rechner | hoch | 12 + 18 Tests, Zufallstest bestanden | T2 dauerhaft aufnehmen |
+| CSV-Kontoabgleich | hoch | 12 Tests (Datei lesen) | T5: „alter Stand + Umsätze“ liegt im Bildschirmteil, noch ungetestet |
+| Speichern, Löschen, Import, Export, Backup | sehr hoch | rund 40 Tests | T4: nach Export und Import bleiben alle Kennzahlen gleich |
+| Anzeige und Formatierung | mittel | Tests | T1: angezeigte Summe = Summe der angezeigten Zeilen |
+
+Der Rechen- und Datencode wird bereits zu fast 100 % von Tests durchlaufen. Das zeigt aber nur, dass er ausgeführt wird, nicht dass die Ergebnisse stimmen. Darum gelten die Grundregeln oben.
+
+## Plan zum Ausbau
+
+Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
+
+| Nr. | Schritt | Wirkung | Stand |
+|---|---|---|---|
+| T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ⬜ |
+| T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ⬜ |
+| T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
+| T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
+| T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ⬜ |
+| T6 | **R3 umsetzen:** unvollständiger Monat; mit Tests und eigener Entscheidungsnotiz | verhindert falsche Einbrüche | ⬜ |
+| T7 | **Prüfskript erweitern:** schlägt fehl, wenn eine Datei in `src/lib/` mit Rechenfunktionen keinen Test hat, und prüft eine Mindestabdeckung | neue Rechnungen können nicht ungetestet bleiben | ⬜ |
+| T8 | **Gegenprobe:** vor einer größeren Version einen Fehler absichtlich einbauen; die Tests müssen rot werden | zeigt, ob die Tests wirklich schützen | ⬜ |
+| T9 | **Optional, Browser-Test:** die wichtigsten Wege mit erfundenen Daten automatisch durchklicken | prüft das Zusammenspiel von Maske und Anzeige | ⬜ |
+
+Nicht automatisch lösbar bleibt, ob eine Rechenregel fachlich gemeint ist. Das entscheidest du; siehe Festlegungen.
 
 ## Grundprüfung (immer, Mac-Breite und schmale Breite)
 
