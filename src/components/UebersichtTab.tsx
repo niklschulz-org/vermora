@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TrendingUp } from "lucide-react";
 import ZeitDiagramm, { type Serie } from "./ZeitDiagramm.tsx";
 import { fmtPct } from "../lib/format.ts";
-import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
+import { depotWertOderNull, gesamtWertOderNull, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
 import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, anteilAmGesamt } from "../lib/uebersicht.ts";
 import { vergleichMitVormonat } from "../lib/vergleich.ts";
 import { getKontoIcon } from "../lib/iconKatalog.ts";
@@ -98,7 +98,7 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
   ];
 
   const tabellenSpalten: Spalte[] = [
-    { id: "Depot", label: "Depot", wert: (e) => depotWert(e) },
+    { id: "Depot", label: "Depot", wert: (e) => depotWertOderNull(e) },
     ...kontoIdsUsed.map((id) => ({ id, label: kontoNameById[id], wert: (e: Eintrag) => e.konten[id] })),
   ];
 
@@ -109,8 +109,8 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
       <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen">
       {unfertigerMonatVorhanden && (
         <div className="headline-hinweis">
-          {neuesterMonat} ist schon teilweise erfasst, aber noch in Bearbeitung (Konten-Werte fehlen
-          noch) — Gesamtvermögen zeigt weiterhin den Stand {last.monat}.
+          {neuesterMonat} ist noch nicht vollständig erfasst (Konten-Werte fehlen oder im Depot fehlen
+          Anteile oder Kurs) — Gesamtvermögen zeigt weiterhin den Stand {last.monat}.
         </div>
       )}
       </KopfKarte>
@@ -155,7 +155,7 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
       <MonatsTabelle
         entries={entries}
         spalten={tabellenSpalten}
-        gesamtFn={gesamtWert}
+        gesamtFn={gesamtWertOderNull}
         editable={false}
       />
       </Karte>

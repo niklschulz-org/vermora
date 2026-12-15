@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { parseNum, alsEingabe, positionenOhneKurs, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
-import { hatEchtenDepotBestand, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
+import { parseNum, alsEingabe, unvollstaendigePositionen, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
+import { hatEchtenDepotBestand, istDepotUnvollstaendig, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getKontoIcon, getPositionIcon } from "../lib/iconKatalog.ts";
 import CsvImportKonto from "./CsvImportKonto.tsx";
@@ -66,17 +66,13 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       )
     );
     setConfirmUeberschreiben(false);
-    setKursWarnung(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monat]);
 
   const [confirmUeberschreiben, setConfirmUeberschreiben] = useState(false);
-  // Namen der Positionen mit Anteilen, aber ohne Kurs; gesetzt = Warnung wird gezeigt, nächstes Speichern gilt.
-  const [kursWarnung, setKursWarnung] = useState<string[] | null>(null);
 
   const setKonto = (id: string) => (ev: ChangeEvent<HTMLInputElement>) => setKontoWerte((w) => ({ ...w, [id]: ev.target.value }));
   const setPosition = (id: string, feld: keyof PositionEingabe) => (ev: ChangeEvent<HTMLInputElement>) => {
-    setKursWarnung(null);
     setPositionWerte((w) => ({ ...w, [id]: { anteile: "", kurs: "", ...w[id], [feld]: ev.target.value } }));
   };
 
@@ -86,7 +82,9 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
   const hatVorhandenenBestand =
     !istGesperrt &&
     !!bestehenderEintrag &&
-    (Object.keys(bestehenderEintrag.konten || {}).length > 0 || hatEchtenDepotBestand(bestehenderEintrag));
+    (Object.keys(bestehenderEintrag.konten || {}).length > 0 ||
+      hatEchtenDepotBestand(bestehenderEintrag) ||
+      istDepotUnvollstaendig(bestehenderEintrag));
 
   const handleSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
@@ -133,10 +131,12 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       }
     }
 
-    // Anteile ohne Kurs zählen im Depotwert als 0 € – einmal darauf hinweisen, Speichern bleibt möglich.
-    const ohneKurs = positionenOhneKurs(eingegeben);
-    if (ohneKurs.length > 0 && kursWarnung === null) {
-      setKursWarnung(ohneKurs);
+    // Anteile und Kurs gehören zusammen: Fehlt eins von beiden, wird nicht gespeichert.
+    const luecken = unvollstaendigePositionen(eingegeben);
+    if (luecken.length > 0) {
+      setError(
+        `Bitte Anteile und Kurs zusammen eintragen oder beides leer lassen: ${luecken.map((l) => `${l.name} (${l.fehlt} fehlt)`).join(", ")}.`,
+      );
       return;
     }
 
@@ -151,16 +151,11 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       monat={<MonatsWahl {...monatsWahl} />}
       onClose={onClose}
       onSubmit={handleSubmit}
-      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben || kursWarnung !== null} />}
+      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben} />}
       hinweise={<>
         {confirmUeberschreiben && (
           <Warnung>
             Für {monat} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
-          </Warnung>
-        )}
-        {kursWarnung && (
-          <Warnung>
-            Bei {kursWarnung.join(", ")} fehlt der Kurs. Ohne Kurs zählt die Position im Depotwert als 0 €.
           </Warnung>
         )}
         {error && <div className="form-error">{error}</div>}

@@ -32,11 +32,13 @@ export const alsEingabe = (wert: number | string): string => String(wert).replac
 export const anteileEingabeErlaubt = (str: string): boolean =>
   /^(\d*([.,]\d*)?|\d{1,3}(\.\d{0,3})+(,\d*)?)$/.test(str);
 
-/** Namen der Positionen, bei denen Anteile eingetragen sind, der Kurs aber fehlt. */
-export function positionenOhneKurs(
+/** Positionen, bei denen nur die Anteile oder nur der Kurs eingetragen ist, und was davon fehlt. */
+export function unvollstaendigePositionen(
   werte: readonly { name: string; anteile: number | null; kurs: number | null }[],
-): string[] {
-  return werte.filter((w) => w.anteile !== null && w.kurs === null).map((w) => w.name);
+): { name: string; fehlt: "Anteile" | "Kurs" }[] {
+  return werte
+    .filter((w) => (w.anteile === null) !== (w.kurs === null))
+    .map((w) => ({ name: w.name, fehlt: w.anteile === null ? "Anteile" : "Kurs" }));
 }
 
 export function jahreOptionen(): string[] {

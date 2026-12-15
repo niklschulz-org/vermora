@@ -1,6 +1,6 @@
 import { useState, useLayoutEffect } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { fmtEURFull, fmtOrDash } from "../lib/format.ts";
+import { fmtOrDash } from "../lib/format.ts";
 import { jahrVon } from "../lib/berechnungen.ts";
 import type { Eintrag } from "../lib/typen.ts";
 import BlaetterKnopf from "./BlaetterKnopf.tsx";
@@ -16,7 +16,7 @@ interface Props {
   entries: Eintrag[];
   spalten: Spalte[];
   gesamtLabel?: string;
-  gesamtFn: (e: Eintrag) => number;
+  gesamtFn: (e: Eintrag) => number | null;
   editable?: boolean;
   onEdit?: (e: Eintrag) => void;
   onDelete?: (monat: string) => void;
@@ -67,7 +67,7 @@ export default function MonatsTabelle({ entries, spalten, gesamtLabel = "Gesamt"
               <tr key={entry.monat} className="num">
                 <td>{entry.monat}</td>
                 {spalten.map((s) => <td key={s.id}>{fmtOrDash(s.wert(entry))}</td>)}
-                <td className="total">{fmtEURFull(gesamtFn(entry))}</td>
+                <td className="total">{fmtOrDash(gesamtFn(entry))}</td>
                 {editable && (
                   <td className="actions-cell">
                     {confirmDeleteMonat === entry.monat ? (

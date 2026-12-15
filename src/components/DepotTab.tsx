@@ -1,5 +1,5 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
-import { depotWert } from "../lib/berechnungen.ts";
+import { depotWertOderNull } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
 import { istUnveraendert, tonKlasse } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
@@ -49,7 +49,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
           Noch keine Depot-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </LeerHinweis>
         <Karte titel="Monatsübersicht">
-          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={depotWert} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
+          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={depotWertOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
         </Karte>
       </div>
     );
@@ -151,7 +151,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
         <MonatsTabelle
           entries={entries}
           spalten={tabellenSpalten}
-          gesamtFn={depotWert}
+          gesamtFn={depotWertOderNull}
           editable={true}
           onEdit={onEditEntry}
           onDelete={onDeleteEntry}
