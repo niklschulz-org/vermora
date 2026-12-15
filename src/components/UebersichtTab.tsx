@@ -1,15 +1,11 @@
-import { useCallback, useState } from "react";
-import {
-  AreaChart, Area, XAxis, YAxis, Tooltip,
-  ResponsiveContainer, CartesianGrid,
-} from "recharts";
+import { useState } from "react";
 import { TrendingUp } from "lucide-react";
-import CustomTooltip from "./CustomTooltip.tsx";
+import ZeitDiagramm, { type Serie } from "./ZeitDiagramm.tsx";
 import { fmtPct } from "../lib/format.ts";
 import { depotWert, gesamtWert, farbeFuerKonto, depotFarbe } from "../lib/berechnungen.ts";
-import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, berechneAchsenTicks, anteilAmGesamt } from "../lib/uebersicht.ts";
+import { uebersichtsDaten, kopfzahlMonate, zeitraumDaten, anteilAmGesamt } from "../lib/uebersicht.ts";
 import { vergleichMitVormonat } from "../lib/vergleich.ts";
-import { getKontoIcon } from "../lib/kontoIcons.ts";
+import { getKontoIcon } from "../lib/iconKatalog.ts";
 import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
 import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
@@ -21,19 +17,6 @@ import Legende from "./Legende.tsx";
 import Kennzahl from "./Kennzahl.tsx";
 
 // Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
-// Achsenbeschriftung der Diagramme. Recharts setzt sie als SVG-Attribut, dort wirkt keine
-// CSS-Variable – Wert entspricht --schrift-klein (src/styles/tokens.css).
-const DIAGRAMM_SCHRIFT = 12;
-const DIAGRAMM_SCHRIFTART = "IBM Plex Sans";
-// Wertachse beider Diagramme: Tausender als „T“, die Null bleibt leer.
-const WERT_ACHSE = {
-  tick: { fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: DIAGRAMM_SCHRIFTART },
-  axisLine: false,
-  tickLine: false,
-  tickFormatter: (v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`),
-  width: 34,
-};
-
 const kontoWert = (zeile: ChartZeile, id: string): number => {
   const wert = zeile[id];
   return typeof wert === "number" ? wert : 0;
@@ -44,61 +27,6 @@ const ZEITRAUM_OPTIONEN = [
   { key: "YTD", label: "YTD" },
   { key: "MAX", label: "MAX" },
 ];
-
-// Eigener Tick-Renderer statt XAxis' `interval`/`ticks`-Props: Recharts leitet aus diesen Props
-// leider auch die Positionierung der Datenpunkte selbst ab (nicht nur die Beschriftung), was bei
-// reduzierten Ticks mehrere Monate auf dieselbe X-Position quetschen würde. Der eigene Renderer
-// blendet einzelne Labels rein optisch aus, ohne die zugrunde liegende Skala zu beeinflussen.
-// x, y und payload reicht Recharts beim Zeichnen herein.
-interface AchsenTickProps {
-  x?: number;
-  y?: number;
-  payload?: { value: string };
-  sichtbareTicks: Set<string>;
-  /** Alle Monate der Achse in Reihenfolge, um die Lage eines Monats (0 = links, 1 = rechts) zu kennen. */
-  monate: string[];
-}
-
-// Ungefähre Breite einer Beschriftung („Feb 26“ bei 12 px). Der erste Monat beginnt am linken, der
-// letzte endet am rechten Rand des Zeichenbereichs; dazwischen wandert der Textmittelpunkt
-// gleichmäßig. So sind die Lücken zwischen den Beschriftungen gleich groß.
-const BESCHRIFTUNG_BREITE = 38;
-
-function AchsenTick({ x = 0, y = 0, payload, sichtbareTicks, monate }: AchsenTickProps) {
-  const text = payload && sichtbareTicks.has(payload.value) ? payload.value : "";
-  const lage = payload && monate.length > 1 ? monate.indexOf(payload.value) / (monate.length - 1) : 0;
-  const mitte = x + BESCHRIFTUNG_BREITE * (0.5 - lage);
-  return (
-    <text x={mitte} y={y + 4} dy={8} textAnchor="middle" fontSize={DIAGRAMM_SCHRIFT} fill="var(--ink-soft)" fontFamily={DIAGRAMM_SCHRIFTART}>
-      {text}
-    </text>
-  );
-}
-
-// Breite eines Elements in Pixel, nachgeführt bei Größenänderung des Fensters. Daraus ergibt sich,
-// wie viele Monatsbeschriftungen unter der X-Achse Platz haben, ohne sich zu überlagern.
-function useBreite(): [(el: HTMLElement | null) => void, number] {
-  const [breite, setBreite] = useState(0);
-  const [beobachter] = useState(() => new ResizeObserver((eintraege) => {
-    for (const e of eintraege) setBreite(e.contentRect.width);
-  }));
-  const ref = useCallback((el: HTMLElement | null) => {
-    beobachter.disconnect();
-    if (el) beobachter.observe(el);
-  }, [beobachter]);
-  return [ref, breite];
-}
-
-// Abstand von Beschriftung zu Beschriftung („Feb 26“ bei 12 px ≈ 45 px breit, dazu Luft); links
-// belegt die Y-Achse 34 px, rechts bleiben 8 px Rand. Erste und letzte Beschriftung stehen an den
-// Rändern des Zeichenbereichs, dazwischen liegen so viele, wie mit diesem Abstand hineinpassen.
-const BESCHRIFTUNG_ABSTAND = 80;
-const Y_ACHSE_BREITE = 34;
-const RAND_RECHTS = 8;
-const maxBeschriftungen = (breite: number) =>
-  Math.max(2, Math.floor((breite - Y_ACHSE_BREITE - RAND_RECHTS) / BESCHRIFTUNG_ABSTAND) + 1);
-
-// Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 
 // Zeitraum-Schalter 1J / YTD / MAX; jedes Diagramm hat seinen eigenen (Entscheidung 04.12.2026).
 function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: string) => void; name: string }) {
@@ -114,11 +42,10 @@ function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: st
   );
 }
 
-export default function UebersichtTab({ entries, konten }: { entries: Eintrag[]; konten: Konto[] }) {
+export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeKey }: { entries: Eintrag[]; konten: Konto[]; depotFarbe: string }) {
+  const farbeDepot = depotFarbe(depotFarbeKey);
   const [zeitraumEntwicklung, setZeitraumEntwicklung] = useState("MAX");
   const [zeitraumAufteilung, setZeitraumAufteilung] = useState("MAX");
-  const [refEntwicklung, breiteEntwicklung] = useBreite();
-  const [refAufteilung, breiteAufteilung] = useBreite();
 
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
@@ -149,13 +76,17 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
 
   const datenEntwicklung = zeitraumDaten(fullData, zeitraumEntwicklung, last);
   const datenAufteilung = zeitraumDaten(fullData, zeitraumAufteilung, last);
-  // Nur die Beschriftung der X-Achse wird reduziert (per tickFormatter) — die Datenpunkte selbst
-  // bleiben alle erhalten, damit die Linien nicht verfälscht werden.
-  const ticksEntwicklung = new Set(berechneAchsenTicks(datenEntwicklung.map((d) => d.monat), maxBeschriftungen(breiteEntwicklung)));
-  const ticksAufteilung = new Set(berechneAchsenTicks(datenAufteilung.map((d) => d.monat), maxBeschriftungen(breiteAufteilung)));
+  const serienEntwicklung: Serie[] = [
+    { key: "Depot", name: "Depot", farbe: farbeDepot, oben: 0.55, unten: 0.05 },
+    ...kontoIdsUsed.map((id) => ({ key: id, name: kontoNameById[id] ?? id, farbe: farbeFuerId(id), oben: 0.45, unten: 0.04 })),
+  ];
+  const serienAufteilung: Serie[] = [
+    { key: "Konten", name: "Konten", farbe: "var(--blau)", oben: 0.35, unten: 0.03 },
+    { key: "Depot", name: "Depot", farbe: farbeDepot, oben: 0.4, unten: 0.03 },
+  ];
 
   const accounts = [
-    { key: "Depot", label: "Depot", icon: TrendingUp, color: depotFarbe(), val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
+    { key: "Depot", label: "Depot", icon: TrendingUp, color: farbeDepot, val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
     ...konten.filter((k) => k.aktiv).map((k) => ({
       key: k.id,
       label: k.name,
@@ -196,36 +127,9 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <h2 className="karten-titel">Entwicklung</h2>
         <ZeitraumSchalter name="Entwicklung" wert={zeitraumEntwicklung} onWahl={setZeitraumEntwicklung} />
       </div>
-      <div className="diagramm-flaeche diagramm-flaeche-hoch"><div className="diagramm-innen" ref={refEntwicklung}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={datenEntwicklung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
-          <defs>
-            <linearGradient id="g-Depot" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.55} />
-              <stop offset="100%" stopColor={depotFarbe()} stopOpacity={0.05} />
-            </linearGradient>
-            {kontoIdsUsed.map((id, i) => (
-              <linearGradient key={id} id={`g-${id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={farbeFuerId(id)} stopOpacity={0.45} />
-                <stop offset="100%" stopColor={farbeFuerId(id)} stopOpacity={0.04} />
-              </linearGradient>
-            ))}
-          </defs>
-          <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksEntwicklung} monate={datenEntwicklung.map((d) => d.monat)} />}
-            axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis {...WERT_ACHSE} />
-          <Tooltip content={<CustomTooltip mitSumme />} />
-          <Area type="linear" dataKey="Depot" stackId="1" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-Depot)" isAnimationActive={false} />
-          {kontoIdsUsed.map((id, i) => (
-            <Area key={id} type="linear" dataKey={id} name={kontoNameById[id] ?? id} stackId="1"
-              stroke={farbeFuerId(id)} strokeWidth={1.5} fill={`url(#g-${id})`} connectNulls={false} isAnimationActive={false} />
-          ))}
-        </AreaChart>
-      </ResponsiveContainer>
-      </div></div>
+      <ZeitDiagramm kennung="g" daten={datenEntwicklung} serien={serienEntwicklung} gestapelt mitSumme hoch />
       <Legende eintraege={[
-        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+        { id: "Depot", name: "Depot", farbe: farbeDepot },
         ...kontoIdsUsed.map((id) => ({ id, name: kontoNameById[id], farbe: farbeFuerId(id) })),
       ]} />
       </section>
@@ -239,32 +143,10 @@ export default function UebersichtTab({ entries, konten }: { entries: Eintrag[];
         <Kennzahl wert={fmtPct(anteilAmGesamt(last.Konten ?? 0, last.Gesamt))} label="Liquiditätsquote" />
         <Kennzahl wert={fmtPct(anteilAmGesamt(last.Depot ?? 0, last.Gesamt))} label="Investitionsquote" />
       </div>
-      <div className="diagramm-flaeche"><div className="diagramm-innen" ref={refAufteilung}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={datenAufteilung} margin={{ top: 6, right: 8, left: 0, bottom: 0 }} accessibilityLayer={false}>
-          <defs>
-            <linearGradient id="g-vgl-konten" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--blau)" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="var(--blau)" stopOpacity={0.03} />
-            </linearGradient>
-            <linearGradient id="g-vgl-depot" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={depotFarbe()} stopOpacity={0.4} />
-              <stop offset="100%" stopColor={depotFarbe()} stopOpacity={0.03} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke="var(--paper-line)" />
-          <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticksAufteilung} monate={datenAufteilung.map((d) => d.monat)} />}
-            axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis {...WERT_ACHSE} />
-          <Tooltip content={<CustomTooltip />} />
-          <Area type="linear" dataKey="Konten" stroke="var(--blau)" strokeWidth={1.5} fill="url(#g-vgl-konten)" connectNulls={false} isAnimationActive={false} />
-          <Area type="linear" dataKey="Depot" stroke={depotFarbe()} strokeWidth={1.5} fill="url(#g-vgl-depot)" connectNulls={false} isAnimationActive={false} />
-        </AreaChart>
-      </ResponsiveContainer>
-      </div></div>
+      <ZeitDiagramm kennung="g-vgl" daten={datenAufteilung} serien={serienAufteilung} />
       <Legende eintraege={[
         { id: "Konten", name: "Konten gesamt", farbe: "var(--blau)" },
-        { id: "Depot", name: "Depot", farbe: depotFarbe() },
+        { id: "Depot", name: "Depot", farbe: farbeDepot },
       ]} />
       </section>
       </div>

@@ -28,6 +28,7 @@ export const updateKonto = (id: string, patch: KontoAenderung) => schicht.update
 export const deleteKonto = (id: string) => schicht.deleteKonto(id);
 
 export const updateDepotLink = (link: unknown) => schicht.updateDepotLink(link);
+export const updateDepotFarbe = (farbe: unknown) => schicht.updateDepotFarbe(farbe);
 
 export const createPosition = (name: unknown, icon?: unknown) => schicht.createPosition(name, icon);
 export const updatePosition = (id: string, patch: PositionAenderung) => schicht.updatePosition(id, patch);
@@ -66,9 +67,4 @@ export async function pruefeSicherung(datei: Blob): Promise<GeleseneSicherung> {
 export async function importiereSicherung(sicherung: GeleseneSicherung): Promise<Zustand> {
   await eingerichtet();
   return schicht.importState(sicherung.daten, sicherung.stand);
-}
-
-// Prüfen und Einlesen in einem Schritt (ohne Vorschau), z. B. für Testdaten im Browser.
-export async function importBackup(datei: Blob): Promise<Zustand> {
-  return importiereSicherung(await pruefeSicherung(datei));
 }

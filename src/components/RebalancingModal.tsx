@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { berechneRebalancing, type RebalancingPosition } from "../lib/rebalancing.ts";
-import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, punktAlsKomma, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
+import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
 import { SymbolName } from "./Avatar.tsx";
@@ -48,7 +48,7 @@ interface Props {
 
 export default function RebalancingModal({ positionen, onClose, onUebernehmen }: Props) {
   const [einzahlungStr, setEinzahlungStr] = useState("");
-  const einzahlung = parseBetrag(punktAlsKomma(einzahlungStr));
+  const einzahlung = parseBetrag(einzahlungStr);
   const hatKandidaten = positionen.some(hatZielAnteil);
 
   // Kurs-Eingaben je Position, mit dem letzten verfügbaren Kurs vorausgefüllt. Gerechnet wird nur mit

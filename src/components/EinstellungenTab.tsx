@@ -2,10 +2,9 @@ import { useId } from "react";
 import {
   createKonto, updateKonto, deleteKonto,
   createPosition, updatePosition, deletePosition,
-  updateDepotLink,
+  updateDepotLink, updateDepotFarbe,
 } from "../daten/api.ts";
-import { KONTO_ICON_OPTIONEN, getKontoIcon } from "../lib/kontoIcons.ts";
-import { POSITION_ICON_OPTIONEN, getPositionIcon } from "../lib/positionIcons.ts";
+import { ICON_OPTIONEN, getKontoIcon, getPositionIcon } from "../lib/iconKatalog.ts";
 import { fehlertext } from "../lib/eingabeHelpers.ts";
 import { useState } from "react";
 import type { Konto, Position } from "../lib/typen.ts";
@@ -14,6 +13,7 @@ import Karte from "./Karte.tsx";
 import MitEinheit from "./MitEinheit.tsx";
 import LinkFeld from "./LinkFeld.tsx";
 import CsvFormatFeld from "./CsvFormatFeld.tsx";
+import FarbAuswahl from "./FarbAuswahl.tsx";
 
 const NAME_NEUES_KONTO = "Neues Konto";
 const NAME_NEUE_POSITION = "Neue Position";
@@ -62,13 +62,14 @@ interface Props {
   konten: Konto[];
   positionen: Position[];
   depotLink: string;
+  depotFarbe: string;
   appInfo: AppInfo;
   onChanged: () => void;
 }
 
 // Seite „Einstellungen“: Konten, Depot-Positionen und App-Angaben als eigene Karten untereinander.
 // Konten und Positionen nutzen denselben Baustein (AssetBereich) mit Liste links und Detail rechts.
-export default function EinstellungenTab({ konten, positionen, depotLink, appInfo, onChanged }: Props) {
+export default function EinstellungenTab({ konten, positionen, depotLink, depotFarbe, appInfo, onChanged }: Props) {
   const [depotFehler, setDepotFehler] = useState("");
 
   const kontoAendern = async (k: Konto, a: Aenderung) => {
@@ -80,11 +81,12 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
     onChanged();
   };
 
-  const changeDepotLink = async (link: string) => {
-    if (link === depotLink) return;
+  // Link und Farbe des Depots: nur Änderungen speichern, Fehler unter den Feldern zeigen.
+  const speichereDepot = async (neu: string, bisher: string, speichere: (wert: string) => Promise<unknown>) => {
+    if (neu === bisher) return;
     try {
       setDepotFehler("");
-      await updateDepotLink(link);
+      await speichere(neu);
       onChanged();
     } catch (e) {
       setDepotFehler(fehlertext(e));
@@ -97,7 +99,7 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         titel="Konten"
         art="Konto"
         items={konten.map((k) => ({ ...k, aktiv: k.aktiv }))}
-        iconOptionen={KONTO_ICON_OPTIONEN}
+        iconOptionen={ICON_OPTIONEN}
         getIcon={getKontoIcon}
         detailFelder={(k, speichere) => (
           <>
@@ -130,12 +132,17 @@ export default function EinstellungenTab({ konten, positionen, depotLink, appInf
         titel="Depot"
         art="Position"
         items={positionen.map((p) => ({ ...p, aktiv: p.aktiv !== false }))}
-        iconOptionen={POSITION_ICON_OPTIONEN}
+        iconOptionen={ICON_OPTIONEN}
         getIcon={getPositionIcon}
         kopf={
-          <LinkFeld className="asset-kopf-feld" label="Link zum Broker" value={depotLink} placeholder="https://" onSave={changeDepotLink}>
-            {depotFehler && <div className="form-error">{depotFehler}</div>}
-          </LinkFeld>
+          <>
+            <LinkFeld className="asset-kopf-feld" label="Link zum Broker" value={depotLink} placeholder="https://" onSave={(link) => void speichereDepot(link, depotLink, updateDepotLink)} />
+            <div className="asset-feld asset-kopf-feld asset-kopf-farbe">
+              <span className="asset-feld-label">Farbe des Depots</span>
+              <FarbAuswahl value={depotFarbe} onChange={(farbe) => void speichereDepot(farbe, depotFarbe, updateDepotFarbe)} />
+              {depotFehler && <div className="form-error">{depotFehler}</div>}
+            </div>
+          </>
         }
         detailFelder={(p, speichere) => (
           <ZielAnteilFeld value={p.zielAnteil} onSave={(zielAnteil) => { if (zielAnteil !== String(p.zielAnteil ?? "")) speichere({ zielAnteil }); }} />

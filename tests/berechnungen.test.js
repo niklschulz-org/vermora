@@ -66,6 +66,7 @@ test('jahrVon: zweistelliges Jahr als Text', () => {
 
 test('Farben: aus der Verwaltung, sonst Standard Blau', () => {
   assert.equal(depotFarbe(), 'var(--gruen)');
+  assert.equal(depotFarbe('blau'), 'var(--blau)');
   assert.equal(farbeFuerKonto({ farbe: 'rot' }), 'var(--rot)');
   assert.equal(farbeFuerKonto({ farbe: 'pink' }), 'var(--blau)');
   assert.equal(farbeFuerKonto(null), 'var(--blau)');

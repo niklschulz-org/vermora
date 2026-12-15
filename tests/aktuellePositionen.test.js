@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aktuellePositionenMitBestand, positionenFuerRebalancing } from '../src/lib/aktuellePositionen.ts';
-import { getPositionIcon } from '../src/lib/positionIcons.ts';
+import { getPositionIcon } from '../src/lib/iconKatalog.ts';
 import { eintraege, positionen } from './testdaten.js';
 
 const ohneIcon = ({ icon, ...rest }) => rest;

@@ -51,19 +51,6 @@ h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
   border-color: var(--btn-secondary-border);
   font-weight: var(--gewicht-stark);
 }
-.add-menu-wrap { position: relative; }
-.add-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: var(--ebene-menue);
-  min-width: 190px;
-  background: var(--paper);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--rundung-l);
-  box-shadow: var(--schatten-menue);
-  padding: var(--abstand-15);
-}
 .add-menu-item {
   display: flex;
   align-items: center;

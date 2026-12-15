@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-// Überlagerndes Auswahlfeld (Popover) für Symbol und Farbe in den Einstellungen. Nutzt die native
+// Überlagerndes Feld (Popover) für Auswahllisten und das Menü „Neuer Eintrag“. Nutzt die native
 // Popover-API des Browsers: Das Feld liegt in der obersten Ebene (wird nie von Karten abgeschnitten),
 // Escape und Klick daneben schließen es, der Fokus kehrt zum Knopf zurück. Ein Knopf mit
 // `popovertarget` öffnet und schließt es auch per Tastatur und Vorleseprogramm.
@@ -15,14 +15,19 @@ interface Props {
   children: (schliessen: () => void) => ReactNode;
   /** Gewünschte Breite des Felds in Pixel. */
   breite?: number;
-  className?: string;
+  /** Aussehen des Knopfs; Standard ist das eines Auswahlfelds. */
+  knopfKlasse?: string;
+  /** Zusätzliche Klasse des Felds. */
+  feldKlasse?: string;
+  /** Kurzname, den die schmale Seitenleiste beim Darüberfahren zeigt. */
+  kurzname?: string;
 }
 
 const RAND = 8;
 const ABSTAND = 6;
 const PLATZ_MIN = 280;
 
-export default function PopupAuswahl({ beschriftung, knopf, children, breite = 320, className = "" }: Props) {
+export default function PopupAuswahl({ beschriftung, knopf, children, breite = 320, knopfKlasse = "popup-knopf", feldKlasse, kurzname }: Props) {
   const id = useId();
   const knopfRef = useRef<HTMLButtonElement>(null);
   const feldRef = useRef<HTMLDivElement>(null);
@@ -72,7 +77,8 @@ export default function PopupAuswahl({ beschriftung, knopf, children, breite = 3
       <button
         ref={knopfRef}
         type="button"
-        className={`popup-knopf ${className}`}
+        className={knopfKlasse}
+        data-label={kurzname}
         aria-label={beschriftung}
         aria-haspopup="dialog"
         aria-expanded={offen}
@@ -84,7 +90,7 @@ export default function PopupAuswahl({ beschriftung, knopf, children, breite = 3
         ref={feldRef}
         id={id}
         popover="auto"
-        className="popup-feld"
+        className={feldKlasse ? `popup-feld ${feldKlasse}` : "popup-feld"}
         onBeforeToggle={(e) => { if (e.newState === "open") positioniere(); }}
         onToggle={(e) => setOffen(e.newState === "open")}
       >

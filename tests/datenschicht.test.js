@@ -253,6 +253,23 @@ test('Depot-Link: nur http(s)-Adressen', async () => {
   assert.equal((await schicht.getState()).depotLink, '');
 });
 
+test('Depot-Farbe: Standard Grün, wählbar, Unbekanntes fällt auf Grün zurück', async () => {
+  const { schicht } = await mitGrunddaten();
+  assert.equal((await schicht.getState()).depotFarbe, 'gruen');
+  assert.deepEqual(await schicht.updateDepotFarbe('violett'), { depotFarbe: 'violett' });
+  assert.equal((await schicht.getState()).depotFarbe, 'violett');
+  assert.deepEqual(await schicht.updateDepotFarbe('pink'), { depotFarbe: 'gruen' });
+});
+
+test('Depot-Farbe steht in der Sicherung; ältere Sicherungen ohne Farbe ergeben Grün', async () => {
+  const { schicht } = await mitGrunddaten();
+  await schicht.updateDepotFarbe('rot');
+  const sicherung = await schicht.getState();
+  await schicht.updateDepotFarbe('gelb');
+  assert.equal((await schicht.importState(sicherung)).depotFarbe, 'rot');
+  assert.equal((await schicht.importState({ konten: [GIRO], positionen: [], entries: [] })).depotFarbe, 'gruen');
+});
+
 test('Jede Änderung merkt sich den Zeitpunkt, auch Löschen und Einstellungen', async () => {
   const { schicht, uhr } = neueSchicht();
   assert.equal(await schicht.letzteAenderung(), null);

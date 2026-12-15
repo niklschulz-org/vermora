@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { berechneRebalancing } from '../src/lib/rebalancing.ts';
 import {
-  parseBetrag, punktAlsKomma, betragEingabeErlaubt, effektiverKurs, formatKursInput, hatZielAnteil, positionenMitEingabeKurs,
+  parseBetrag, betragEingabeErlaubt, effektiverKurs, formatKursInput, hatZielAnteil, positionenMitEingabeKurs,
 } from '../src/lib/rebalancingEingabe.ts';
 
 const pos = (id, anteile, kurs, zielAnteil) => ({
@@ -20,7 +20,7 @@ function rechne(betrag, { positionen = depot(), kurse = {} } = {}) {
     positionen.filter(hatZielAnteil).map((p) => [p.id, p.kurs === null ? '' : formatKursInput(p.kurs)]),
   );
   const eingabe = positionenMitEingabeKurs(positionen, { ...felder, ...kurse });
-  return berechneRebalancing(eingabe, parseBetrag(punktAlsKomma(betrag)), positionen);
+  return berechneRebalancing(eingabe, parseBetrag(betrag), positionen);
 }
 
 const prozent = (n) => Math.round(n * 10) / 10;
@@ -126,13 +126,13 @@ test('G09: keine Position mit Zielanteil', () => {
 
 test('N01, N02: Betragsfeld', () => {
   for (const nein of ['-500', 'abc', '500 €', '12,345']) assert.equal(betragEingabeErlaubt(nein), false, nein);
-  assert.equal(parseBetrag(punktAlsKomma('1.500')), 1500);
-  assert.equal(parseBetrag(punktAlsKomma('12.50')), 12.5);
+  assert.equal(parseBetrag('1.500'), 1500);
+  assert.equal(parseBetrag('12.50'), 12.5);
 });
 
 test('N03 bis N06: Kursfeld', () => {
   erwarte(rechne('500', { kurse: { welt: '101,50' } }), [4, 1], 44);
-  assert.equal(effektiverKurs('101.50'), 10150); // Punkt gilt hier als Tausenderpunkt (so gewollt)
+  assert.equal(effektiverKurs('101.50'), 101.5); // seit ADR 0014 wie in allen Masken
   assert.equal(effektiverKurs('1.250,00'), 1250);
   for (const fehlt of ['', '0', '-110', '110 €']) assert.equal(effektiverKurs(fehlt), null, fehlt);
 });

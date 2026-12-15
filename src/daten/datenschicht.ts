@@ -1,7 +1,6 @@
 import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
-import { normalizeKontoIcon, DEFAULT_KONTO_ICON } from "../lib/kontoIconKeys.ts";
-import { normalizePositionIcon, DEFAULT_POSITION_ICON } from "../lib/positionIconKeys.ts";
-import { normalizeFarbe } from "../lib/farbKeys.ts";
+import { normalizeKontoIcon, normalizePositionIcon, DEFAULT_KONTO_ICON, DEFAULT_POSITION_ICON } from "../lib/iconSchluessel.ts";
+import { normalizeFarbe, normalizeDepotFarbe, type FarbKey } from "../lib/farbKeys.ts";
 import { normalisiereCsvFormat, type CsvFormat } from "../lib/csvFormat.ts";
 import type { Eintrag, Konto, Kontostand, Position, PositionsWert } from "../lib/typen.ts";
 import {
@@ -30,6 +29,8 @@ export interface Zustand {
   entries: Eintrag[];
   updatedAt: string | null;
   depotLink: string;
+  /** Farbschlüssel des Depots, z. B. "gruen". */
+  depotFarbe: string;
 }
 
 export interface KontoAenderung {
@@ -62,6 +63,7 @@ export interface Optionen {
 }
 
 const DEPOT_LINK = "depot_link";
+const DEPOT_FARBE = "depot_farbe";
 const META_LETZTE_AENDERUNG = "letzteAenderung";
 const META_EINGERICHTET = "eingerichtet";
 const META_SCHEMA = "schemaStand";
@@ -250,21 +252,20 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
 
   const merkeAenderung = (zeit: string) => db.meta.put({ schluessel: META_LETZTE_AENDERUNG, wert: zeit });
 
-  async function depotLinkLesen(): Promise<string> {
-    const zeile = await db.einstellungen.get(DEPOT_LINK);
-    return zeile && nichtGeloescht(zeile) ? zeile.wert : "";
+  async function einstellungLesen(schluessel: string): Promise<string | undefined> {
+    const zeile = await db.einstellungen.get(schluessel);
+    return zeile && nichtGeloescht(zeile) ? zeile.wert : undefined;
   }
 
-  async function depotLinkSchreiben(link: unknown, zeit: string): Promise<void> {
-    const alt = await db.einstellungen.get(DEPOT_LINK);
-    await db.einstellungen.put({
-      schluessel: DEPOT_LINK,
-      wert: bereinigeLink(link),
-      createdAt: alt ? alt.createdAt : zeit,
-      updatedAt: zeit,
-      deletedAt: null,
-    });
+  async function einstellungSchreiben(schluessel: string, wert: string, zeit: string): Promise<void> {
+    const alt = await db.einstellungen.get(schluessel);
+    await db.einstellungen.put({ schluessel, wert, createdAt: alt ? alt.createdAt : zeit, updatedAt: zeit, deletedAt: null });
   }
+
+  const depotLinkLesen = async (): Promise<string> => (await einstellungLesen(DEPOT_LINK)) ?? "";
+  const depotLinkSchreiben = (link: unknown, zeit: string) => einstellungSchreiben(DEPOT_LINK, bereinigeLink(link), zeit);
+  const depotFarbeLesen = async (): Promise<FarbKey> => normalizeDepotFarbe(await einstellungLesen(DEPOT_FARBE));
+  const depotFarbeSchreiben = (farbe: unknown, zeit: string) => einstellungSchreiben(DEPOT_FARBE, normalizeDepotFarbe(farbe), zeit);
 
   async function aktiveKonten(): Promise<KontoZeile[]> {
     return (await db.konten.toArray()).filter(nichtGeloescht).sort(nachReihenfolge);
@@ -321,13 +322,14 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
   /** Alles, was die Oberfläche anzeigt (wie GET /api/state). */
   async function getState(): Promise<Zustand> {
     return db.transaction("r", alleTabellen, async () => {
-      const [konten, positionen, kontostaende, depotstaende, investitionen, depotLink] = await Promise.all([
+      const [konten, positionen, kontostaende, depotstaende, investitionen, depotLink, depotFarbe] = await Promise.all([
         aktiveKonten(),
         aktivePositionen(),
         db.kontostaende.filter(nichtGeloescht).toArray(),
         db.depotstaende.filter(nichtGeloescht).toArray(),
         db.investitionen.filter(nichtGeloescht).toArray(),
         depotLinkLesen(),
+        depotFarbeLesen(),
       ]);
       const kontoIds = konten.map((k) => k.id);
       const positionIds = positionen.map((p) => p.id);
@@ -336,7 +338,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         .sort(([a], [b]) => vergleicheText(a, b))
         .map(([monat, zeilen]) => baueEintrag(monat, zeilen, kontoIds, positionIds));
       const updatedAt = entries.reduce((max, e) => (e.updatedAt && e.updatedAt > max ? e.updatedAt : max), "") || null;
-      return { konten: konten.map(zuKonto), positionen: positionen.map(zuPosition), entries, updatedAt, depotLink };
+      return { konten: konten.map(zuKonto), positionen: positionen.map(zuPosition), entries, updatedAt, depotLink, depotFarbe };
     });
   }
 
@@ -451,6 +453,15 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         await depotLinkSchreiben(link, zeit);
         await merkeAenderung(zeit);
         return { depotLink: await depotLinkLesen() };
+      });
+    },
+
+    async updateDepotFarbe(farbe: unknown): Promise<{ depotFarbe: string }> {
+      return db.transaction("rw", alleTabellen, async () => {
+        const zeit = jetzt();
+        await depotFarbeSchreiben(farbe, zeit);
+        await merkeAenderung(zeit);
+        return { depotFarbe: await depotFarbeLesen() };
       });
     },
 
@@ -574,11 +585,12 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
       ) {
         throw new Error("Ungültiges Backup-Format.");
       }
-      const { konten, positionen, entries, depotLink } = daten;
+      const { konten, positionen, entries, depotLink, depotFarbe } = daten;
       await db.transaction("rw", alleTabellen, async () => {
         const zeit = jetzt();
         await Promise.all([db.konten.clear(), db.positionen.clear(), db.einstellungen.clear(), ...wertTabellen.map((t) => t.clear())]);
         await depotLinkSchreiben(depotLink || "", zeit);
+        await depotFarbeSchreiben(depotFarbe, zeit);
 
         for (const [i, k] of konten.entries()) {
           if (!istObjekt(k) || typeof k.id !== "string" || typeof k.name !== "string") throw new Error("Ungültiges Backup-Format.");

@@ -1,4 +1,4 @@
-import { depotWert } from "./berechnungen.ts";
+import { depotWert, bekannterWert } from "./berechnungen.ts";
 import { aktuellePositionenMitBestand, type AktuellePosition } from "./aktuellePositionen.ts";
 import { berechnePositionInvestitionsVerlauf } from "./investition.ts";
 import { depotMonate } from "./monatsauswahl.ts";
@@ -30,8 +30,7 @@ export interface DepotKennzahlen extends Vergleich {
 
 // Wert einer Position in einem Monat für die Monatstabelle; ohne Anteile oder Kurs: kein Wert.
 export function positionsWertImMonat(entry: Eintrag, positionId: string): number | undefined {
-  const p = entry.positionen[positionId];
-  return p && p.anteile != null && p.kurs != null ? p.anteile * p.kurs : undefined;
+  return bekannterWert(entry.positionen[positionId]) ?? undefined;
 }
 
 // Headline/Kennzahlen beziehen sich nur auf Monate mit echtem Depot-Bestand (Anteile+Kurs bekannt) —

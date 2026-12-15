@@ -1,3 +1,4 @@
+import { bekannterWert } from "./berechnungen.ts";
 import type { Eintrag } from "./typen.ts";
 
 export interface VerlaufsZeile {
@@ -58,11 +59,7 @@ function berechneVerlauf(
 export const berechnePositionInvestitionsVerlauf = (entries: readonly Eintrag[], positionId: string): VerlaufsZeile[] =>
   berechneVerlauf(
     entries,
-    (entry) => {
-      const p = (entry.positionen || {})[positionId];
-      if (!p || p.anteile == null || p.kurs == null) return null;
-      return p.anteile * p.kurs;
-    },
+    (entry) => bekannterWert((entry.positionen || {})[positionId]),
     (entry) => {
       const p = (entry.positionen || {})[positionId];
       return p && p.investition ? p.investition : 0;

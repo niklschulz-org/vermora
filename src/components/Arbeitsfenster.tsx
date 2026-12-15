@@ -47,6 +47,18 @@ export default function Arbeitsfenster({ titel, monat, onClose, onSubmit, aktion
   );
 }
 
+/** Knöpfe unter den Erfassungsmasken. `trotzdem`: Es steht noch eine Warnung an. */
+export function SpeichernAktionen({ onClose, saving, trotzdem }: { onClose: () => void; saving: boolean; trotzdem: boolean }) {
+  return (
+    <>
+      <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
+      <button type="submit" className="btn-primary" disabled={saving}>
+        {trotzdem ? "Trotzdem speichern" : "Speichern"}
+      </button>
+    </>
+  );
+}
+
 interface MonatsWahlProps {
   monatName: string;
   jahr: string;

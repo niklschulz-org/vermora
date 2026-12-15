@@ -76,7 +76,7 @@ Testdepot, wenn nichts anderes dasteht: Welt 6 Anteile zu 100 € (Ziel 70 %), S
 | N01 | Betrag „-500“, „abc“, „500 €“, „12,345“ | lässt sich nicht eingeben |
 | N02 | Betrag „1.500“ und „12.50“ | 1500 € und 12,50 € |
 | N03 | Kurs Welt „101,50“ | Welt 4, Schwellen 1, Rest 44 € |
-| N04 | Kurs „101.50“ | gilt als 10150 € (Punkt ist im Kursfeld der Tausenderpunkt) |
+| N04 | Kurs „101.50“ | gilt als 101,50 € (eine Regel für alle Felder, [ADR 0014](decisions/0014-zahleneingabe.md)) |
 | N05 | Kurs „1.250,00“ | 1250 € |
 | N06 | Kurs leer, „0“, „-110“, „110 €“ | gilt als fehlend |
 | N07 | Tippfehler: Kurs 1000 statt 100 | rechnet ohne Warnung |

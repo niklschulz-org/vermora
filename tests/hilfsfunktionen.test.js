@@ -3,11 +3,10 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { MONAT_NAMEN, monatSortKey, sortByMonat, letzterTagDesMonats } from '../src/lib/monat.ts';
 import { normalizeFarbe } from '../src/lib/farbKeys.ts';
-import { normalizeKontoIcon } from '../src/lib/kontoIconKeys.ts';
-import { normalizePositionIcon } from '../src/lib/positionIconKeys.ts';
+import { normalizeKontoIcon, normalizePositionIcon } from '../src/lib/iconSchluessel.ts';
 import { fmtEUR, fmtEURFull, fmtOrDash, fmtAnteileGanz, fmtPct, fmtZeitpunkt, fmtDatumLang } from '../src/lib/format.ts';
 import { istUnveraendert } from '../src/lib/vergleich.ts';
-import { parseNum, positionenOhneKurs, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, alsEingabe, positionenOhneKurs, jahreOptionen, startMonat, fehlertext, anteileEingabeErlaubt } from '../src/lib/eingabeHelpers.ts';
 
 const NBSP = ' ';
 
@@ -97,10 +96,12 @@ test('Zahleneingabe: Tausenderpunkte vor dem Komma werden verstanden', () => {
   assert.equal(parseNum('1234,56'), 1234.56);
 });
 
-test('Zahleneingabe: ohne Komma bleibt der Punkt Dezimalzeichen, falsche Gruppen sind ungültig', () => {
-  // So lassen sich gespeicherte Werte, die die Maske mit Punkt vorbelegt, unverändert speichern.
-  assert.equal(parseNum('1.234'), 1.234);
-  assert.equal(parseNum('12.345'), 12.345);
+test('Zahleneingabe: ohne Komma zählen Dreiergruppen als Tausender, falsche Gruppen sind ungültig', () => {
+  // Die Masken füllen gespeicherte Werte deshalb mit Komma vor (alsEingabe).
+  assert.equal(parseNum('1.234'), 1234);
+  assert.equal(parseNum('0.500'), 0.5);
+  assert.equal(parseNum('12.345'), 12345);
+  assert.equal(parseNum(alsEingabe(12.345)), 12.345);
   assert.ok(Number.isNaN(parseNum('1.23,5')));
   assert.ok(Number.isNaN(parseNum('1.2345,6')));
   assert.ok(Number.isNaN(parseNum('1.234.5')));
