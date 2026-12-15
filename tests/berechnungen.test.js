@@ -26,7 +26,8 @@ test('depotWert: Monat ohne Positionen ergibt 0', () => {
 
 test('hatEchtenDepotBestand: nur mit Anteilen UND Kurs', () => {
   assert.equal(hatEchtenDepotBestand(monat('Nov 25')), true);
-  assert.equal(hatEchtenDepotBestand(monat('Dez 25')), true);
+  // Dez 25: Stand von welt, aber schwellen nur mit Investition: Lücke, kein echter Bestand (ADR 0016)
+  assert.equal(hatEchtenDepotBestand(monat('Dez 25')), false);
   assert.equal(hatEchtenDepotBestand(monat('Feb 26')), false);
   assert.equal(hatEchtenDepotBestand(monat('Mär 26')), false);
   assert.equal(

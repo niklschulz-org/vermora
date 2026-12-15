@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { parseNum, alsEingabe, unvollstaendigePositionen, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
+import { parseNum, alsEingabe, unvollstaendigePositionen, luckeAlsText, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand, istDepotUnvollstaendig, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getKontoIcon, getPositionIcon } from "../lib/iconKatalog.ts";
@@ -131,12 +131,14 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       }
     }
 
-    // Anteile und Kurs gehören zusammen: Fehlt eins von beiden, wird nicht gespeichert.
-    const luecken = unvollstaendigePositionen(eingegeben);
+    // Anteile und Kurs gehören zusammen. Steht im Depot ein Stand, braucht auch jede Position mit
+    // Investition beides (ADR 0016). Sonst wird nicht gespeichert.
+    const namen = Object.fromEntries(positionen.map((p) => [p.id, p.name]));
+    const luecken = unvollstaendigePositionen(
+      Object.entries(positionZahlen).map(([id, w]) => ({ name: namen[id] ?? id, anteile: w.anteile, kurs: w.kurs })),
+    );
     if (luecken.length > 0) {
-      setError(
-        `Bitte Anteile und Kurs zusammen eintragen oder beides leer lassen: ${luecken.map((l) => `${l.name} (${l.fehlt} fehlt)`).join(", ")}.`,
-      );
+      setError(`Bitte Anteile und Kurs vollständig eintragen: ${luecken.map(luckeAlsText).join(", ")}.`);
       return;
     }
 

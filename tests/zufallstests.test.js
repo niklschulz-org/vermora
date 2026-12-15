@@ -47,7 +47,10 @@ const naheAbs = (ist, soll, text, toleranz) => {
 // ---- Gegenseite: die Regeln in einfacher, eigener Schreibweise ------------------------------------
 const hatBeide = (p) => p.anteile != null && p.kurs != null;
 const istHalb = (p) => (p.anteile == null) !== (p.kurs == null);
-const depotUnvollstaendig = (e) => Object.values(e.positionen).some(istHalb);
+const hatStandIn = (e) => Object.values(e.positionen).some(hatBeide);
+const istLeer = (p) => p.anteile == null && p.kurs == null;
+// Lücke: nur Anteile oder nur Kurs, oder eine leere Position neben einem Depotstand (ADR 0015 und 0016)
+const depotUnvollstaendig = (e) => Object.values(e.positionen).some(istHalb) || (hatStandIn(e) && Object.values(e.positionen).some(istLeer));
 const hatKonten = (e) => Object.keys(e.konten).length > 0;
 const hatBestand = (e) => !depotUnvollstaendig(e) && Object.values(e.positionen).some(hatBeide);
 const verlaesslich = (e) => !depotUnvollstaendig(e) && (hatKonten(e) || hatBestand(e));
@@ -223,7 +226,7 @@ eigenschaft('Investitionsverlauf: Kursgewinn = zuletzt bekannter Wert minus Eins
   }
 });
 
-eigenschaft('Depot: Wert jeder Position = Einsatz + Kursgewinn (Investitionen ohne Wert noch abgezogen)', ({ positionen, eintraege }) => {
+eigenschaft('Depot: Wert jeder Position = Einsatz + Kursgewinn (Investitionen ohne Wert noch abgezogen, O1 entschieden)', ({ positionen, eintraege }) => {
   const k = depotKennzahlen(eintraege, positionen);
   if (!k) return;
   for (const p of k.positionenMitInvestition) {
@@ -231,9 +234,6 @@ eigenschaft('Depot: Wert jeder Position = Einsatz + Kursgewinn (Investitionen oh
     for (let i = eintraege.length - 1; i >= 0 && wertOderNull(eintraege[i], p.id) === null; i--) ausstehend += investition(eintraege[i], p.id);
     nahe(p.kumInvestition + p.kumKursgewinn - ausstehend, p.wert, `${p.id}: Einsatz + Gewinn - ausstehend`);
   }
-}, {
-  offen: 'Offene fachliche Frage: Eine Position, die in einem Monat mit Depotstand leer bleibt, zählt im Depotwert als 0, ' +
-    'im Kursgewinn aber als „unbekannt“ (alter Wert bleibt stehen). Dann stimmt Wert = Einsatz + Kursgewinn nicht.',
 });
 
 // ---- Konten ---------------------------------------------------------------------------------------

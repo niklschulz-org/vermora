@@ -1,3 +1,4 @@
+import { luckenImDepot } from "../lib/berechnungen.ts";
 import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
 import { normalizeKontoIcon, normalizePositionIcon, DEFAULT_KONTO_ICON, DEFAULT_POSITION_ICON } from "../lib/iconSchluessel.ts";
 import { normalizeFarbe, normalizeDepotFarbe, type FarbKey } from "../lib/farbKeys.ts";
@@ -240,23 +241,28 @@ function zerlegeWerte(
   return ergebnis;
 }
 
-// Eine Position braucht Anteile und Kurs zusammen oder keins von beiden. Sonst wird der Monat nicht
-// gespeichert. Eine Lücke, die so schon im Monat steht (z. B. aus einer älteren Sicherung), darf bleiben,
-// damit sich in einem solchen Monat weiter eine Investition erfassen lässt.
+// Im Depot eines Monats darf keine Lücke stehen (ADR 0015 und 0016): Anteile und Kurs gehören zusammen,
+// und steht im Depot ein Stand, braucht auch eine Position mit Investition beides. Sonst wird der Monat
+// nicht gespeichert. Eine Lücke, die so schon im Monat steht (z. B. aus einer älteren Sicherung), darf
+// bleiben, damit sich in einem solchen Monat weiter eine Investition erfassen lässt.
 function pruefeDepotVollstaendig(positionen: unknown, bisher: Eintrag | null): void {
   if (!istObjekt(positionen)) return;
-  const luecken: string[] = [];
+  const neu: Record<string, { anteile: number | null; kurs: number | null }> = {};
   for (const [positionId, wert] of Object.entries(positionen)) {
     if (!istObjekt(wert)) continue;
-    const anteile = zahlOderNull(wert.anteile);
-    const kurs = zahlOderNull(wert.kurs);
-    if ((anteile === null) === (kurs === null)) continue;
-    const alt = bisher?.positionen[positionId];
-    if (alt && alt.anteile === anteile && alt.kurs === kurs) continue;
-    luecken.push(positionId);
+    neu[positionId] = { anteile: zahlOderNull(wert.anteile), kurs: zahlOderNull(wert.kurs) };
   }
-  if (luecken.length > 0) {
-    throw new Error("Bei jeder Position müssen Anteile und Kurs zusammen eingetragen werden, oder beides bleibt leer.");
+  const bisherigeLuecken = new Set(luckenImDepot(bisher?.positionen).map((l) => l.positionId));
+  const neueLuecken = luckenImDepot(neu).filter((l) => {
+    const alt = bisher?.positionen[l.positionId];
+    const unveraendert = !!alt && alt.anteile === neu[l.positionId]?.anteile && alt.kurs === neu[l.positionId]?.kurs;
+    return !(bisherigeLuecken.has(l.positionId) && unveraendert);
+  });
+  if (neueLuecken.length > 0) {
+    throw new Error(
+      "Bei jeder Position müssen Anteile und Kurs zusammen eingetragen werden. " +
+        "Eine Position mit Investition braucht beides, sobald im Depot ein Stand steht.",
+    );
   }
 }
 

@@ -171,21 +171,31 @@ test('Monat anlegen: kein Wert (null), 0 und nicht erfasst bleiben unterscheidba
 
 test('Bestand und Investition werden getrennt gespeichert und wieder zusammengesetzt', async () => {
   const { db, schicht } = await mitGrunddaten();
+  // Mit Stand im Depot braucht jede Position Anteile und Kurs (ADR 0016); ohne Stand sind Positionen
+  // nur mit Investition oder ganz leer erlaubt. Deshalb zwei Monate.
   await schicht.createEntry({
     monat: 'Apr 26',
     konten: {},
     positionen: {
       welt: { anteile: 5, kurs: 20, investition: 100 },
       nurBestand: { anteile: 3, kurs: 7 },
+    },
+  });
+  await schicht.createEntry({
+    monat: 'Mai 26',
+    konten: {},
+    positionen: {
       nurInvestition: { anteile: null, kurs: null, investition: 50 },
       investitionNull: { anteile: null, kurs: null, investition: 0 },
       leer: { anteile: null, kurs: null },
     },
   });
-  const e = (await schicht.getState()).entries[0];
-  assert.deepEqual(e.positionen, {
+  const [apr, mai] = (await schicht.getState()).entries;
+  assert.deepEqual(apr.positionen, {
     welt: { anteile: 5, kurs: 20, investition: 100 },
     nurBestand: { anteile: 3, kurs: 7 },
+  });
+  assert.deepEqual(mai.positionen, {
     nurInvestition: { anteile: null, kurs: null, investition: 50 },
     investitionNull: { anteile: null, kurs: null, investition: 0 },
   });

@@ -23,10 +23,12 @@ const monat = (m) => eintraege.find((e) => e.monat === m);
 
 test('Monatsauswahl je Bereich', () => {
   assert.deepEqual(monate(kontenMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
-  assert.deepEqual(monate(depotMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Apr 26']);
+  // Dez 25 hat neben dem Stand von welt eine Position nur mit Investition: Lücke, der Monat zählt nicht im Depot
+  assert.deepEqual(monate(depotMonate(eintraege)), ['Nov 25', 'Jan 26', 'Apr 26']);
   assert.deepEqual(monate(sichtbareMonate(eintraege)), monate(eintraege));
   // Reine Investition ohne Bestand und ohne Konten (Mär 26) ist kein verlässlicher Monat
-  assert.deepEqual(monate(verlaesslicheMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
+  // und der unvollständige Dez 25 zählt gar nicht (ADR 0016)
+  assert.deepEqual(monate(verlaesslicheMonate(eintraege)), ['Nov 25', 'Jan 26', 'Feb 26', 'Apr 26']);
   assert.deepEqual(sichtbareMonate([{ monat: 'Jan 26', konten: {}, positionen: {} }]), []);
 });
 
@@ -72,11 +74,12 @@ test('Nullphasen: nur Nullen ohne Nachbarwert werden zur Lücke', () => {
 test('Diagrammdaten der Übersicht', () => {
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(eintraege, konten);
   assert.deepEqual(kontoIdsUsed, ['giro', 'tagesgeld', 'altkonto']);
-  assert.deepEqual(monate(chartEntries), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
+  // Dez 25 ist unvollständig (Position nur mit Investition neben einem Stand) und fehlt im Diagramm
+  assert.deepEqual(monate(chartEntries), ['Nov 25', 'Jan 26', 'Feb 26', 'Apr 26']);
   assert.deepEqual(fullData, [
     { monat: 'Nov 25', Depot: 1000, Konten: 6200, Gesamt: 7200, giro: 1000, tagesgeld: 5000, altkonto: 200 },
-    { monat: 'Dez 25', Depot: 1100, Konten: 1500.5, Gesamt: 2600.5, giro: 1500.5, tagesgeld: 0, altkonto: 0 },
-    { monat: 'Jan 26', Depot: 1860, Konten: 3950, Gesamt: 5810, giro: -50, tagesgeld: 4000, altkonto: null },
+    // Altkonto: 0 direkt nach einem Wert bleibt als Punkt, danach Lücke
+    { monat: 'Jan 26', Depot: 1860, Konten: 3950, Gesamt: 5810, giro: -50, tagesgeld: 4000, altkonto: 0 },
     // unfertiger Monat: fehlendes Tagesgeld erscheint als 0 neben einem Wert, Depot 0 neben einem Wert
     { monat: 'Feb 26', Depot: 0, Konten: 800, Gesamt: 800, giro: 800, tagesgeld: 0, altkonto: null },
     { monat: 'Apr 26', Depot: 1500, Konten: 5000, Gesamt: 6500, giro: 900, tagesgeld: 4100, altkonto: null },
@@ -114,7 +117,7 @@ test('Kopfzahl: bei nur einem Monat ist der Vormonat derselbe', () => {
 test('Zeitraum: 1 Jahr, laufendes Jahr, alles', () => {
   const { fullData } = uebersichtsDaten(eintraege, konten);
   const last = fullData[fullData.length - 1];
-  assert.equal(zeitraumDaten(fullData, '1J', last).length, 5);
+  assert.equal(zeitraumDaten(fullData, '1J', last).length, 4);
   assert.deepEqual(zeitraumDaten(fullData, 'YTD', last).map((d) => d.monat), ['Jan 26', 'Feb 26', 'Apr 26']);
   assert.equal(zeitraumDaten(fullData, 'MAX', last), fullData);
   const lang = Array.from({ length: 20 }, (_, i) => ({ monat: `M ${i}` }));

@@ -33,14 +33,9 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 | R1 | „Kein Wert“ ist etwas anderes als 0. In Summen zählt ein fehlender Wert wie 0, wird aber nie als echte 0 angezeigt. |
 | R2 | **Rendite** = Kursgewinn geteilt durch Kapitaleinsatz, beide seit Beginn. Kapitaleinsatz = alle erfassten Investitionen, auch die vor dem ersten Bestandsmonat; ein Verkauf wird als negative Investition erfasst. Kursgewinn = heutiger Wert minus Kapitaleinsatz. Die Rendite stimmt nur, wenn alle Käufe und Verkäufe erfasst sind. Sie ist nicht auf ein Jahr umgerechnet und kennt keine Ausschüttungen oder Gebühren. |
 | R3 | **Unvollständiger Monat** (entschieden am 15.12.2026, umgesetzt in Version 0.9.0, [ADR 0015](decisions/0015-unvollstaendiger-monat.md)): Bei jeder Position gehören Anteile und Kurs zusammen, sonst lässt sich der Bestand nicht speichern. Ein Monat mit unvollständigem Depot aus alten Daten zählt nicht in Diagramm, Vormonatsvergleich und Gesamtvermögen. Konten und das ganze Depot dürfen leer bleiben. |
+| R3a | **Leere Position neben einem Depotstand** (entschieden am 15.12.2026, [ADR 0016](decisions/0016-leere-position-im-depot.md); gefunden durch die Zufallstests): Hat eine Position weder Anteile noch Kurs, während im Depot eine andere einen Stand hat, ist der Monat unvollständig wie bei R3. Ohne Depotstand bleiben reine Investitionen erlaubt. |
 | R4 | Eine Position ohne eigenen Eintrag im neuesten Monat gilt weiter als nicht mehr gehalten (Wert 0), unverändert. |
 | R5 | Rechenregeln des Rebalancing-Rechners: [ADR 0011](decisions/0011-rechenregeln-rebalancing.md). Zahleneingabe: [ADR 0014](decisions/0014-zahleneingabe.md). |
-
-### Offene fachliche Fragen
-
-| Nr. | Frage | Befund (gefunden durch die Zufallstests) |
-|---|---|---|
-| O1 | Was heißt eine Position, die in einem Monat mit Depotstand **leer** bleibt (Anteile und Kurs leer), obwohl sie vorher einen Wert hatte? | Im Depotwert zählt sie 0, im Kursgewinn gilt sie als „unbekannt“ und der alte Wert bleibt stehen. Dann stimmt Wert = Einsatz + Kursgewinn nicht, und die Rendite kann unsinnig werden. Beispiel: Position mit Wert 944,35, im nächsten Stand leer, dazu Verkauf −118,75: Wert 0, Kursgewinn +944,35, Einsatz −118,75. Der Test steht als „offen“ (läuft, scheitert aber nicht). |
 
 ## Funktionsverzeichnis: was fachlich getestet sein muss
 
@@ -66,7 +61,7 @@ Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
 | Nr. | Schritt | Wirkung | Stand |
 |---|---|---|---|
 | T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ✅ [Referenzdatensatz](referenzdatensatz.md), 9 Tests, Gegenprobe rot |
-| T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ✅ [Zufallstests](#zufallstests-t2): 18 Regeln, je 1000 Datensätze, feste Startzahl; 1 Regel offen (O1) |
+| T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ✅ [Zufallstests](#zufallstests-t2): 18 Regeln, je 1000 Datensätze, feste Startzahl |
 | T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
 | T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
 | T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ⬜ |
@@ -149,4 +144,4 @@ Testdepot, wenn nichts anderes dasteht: Welt 6 Anteile zu 100 € (Ziel 70 %), S
 - **Kleinster Fall:** Schlägt eine Regel fehl, verkleinert der Test den Datensatz selbständig und zeigt den kleinsten, der sie verletzt.
 - **Laufzeit:** etwa 0,35 Sekunden für alle 18 Regeln. Die Tests laufen nur auf dem Rechner und bei GitHub, nie auf dem Gerät mit der App.
 - **Gegenprobe:** Drei absichtlich eingebaute Fehler (falsche Prozentrechnung, Kursgewinn ohne Zurücksetzen, negative Kontostände nicht gezählt) wurden alle gefunden.
-- **Offene Regel:** Eine Regel ist als „offen“ markiert (O1). Sie läuft und meldet die Abweichung, lässt die Prüfung aber nicht scheitern, bis die Frage entschieden ist.
+- **Ergebnis:** Die Zufallstests fanden eine fachliche Lücke (leere Position neben einem Depotstand). Sie ist mit R3a entschieden und umgesetzt, die Regel „Wert = Einsatz + Kursgewinn“ gilt jetzt für jeden Datensatz.

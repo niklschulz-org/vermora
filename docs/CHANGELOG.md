@@ -2,11 +2,17 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-15 (Leere Position neben einem Depotstand)
+
+### Changed
+- Steht im Depot eines Monats ein Stand, braucht jede Position mit Investition auch Anteile und Kurs. Sonst lässt sich der Bestand nicht speichern (mit Meldung, welche Position was braucht); ein solcher Monat aus alten Daten zählt nicht in die Berechnungen ([ADR 0016](decisions/0016-leere-position-im-depot.md)). Reine Investitionen ohne Depotstand im Monat bleiben möglich.
+- Gefunden durch die Zufallstests: Vorher stimmten Wert, Einsatz und Kursgewinn einer leer gelassenen Position nicht zusammen.
+
 ## 2026-12-15 (Testkonzept)
 
 ### Added
 - Zufallstests (Testkonzept T2, `tests/zufallstests.test.js`): 18 Regeln an je 1000 zufällig erzeugten, erfundenen Datensätzen mit fester Startzahl; bei einem Fehler wird der kleinste verletzende Datensatz gezeigt. Eine Regel (Wert = Einsatz + Kursgewinn bei leer gelassener Position) ist als offene Frage O1 markiert.
-- [Referenzdatensatz](referenzdatensatz.md) (Testkonzept T1): erfundener Datensatz über 11 Monate mit allen Sonderfällen und von Hand gerechneten Sollwerten; 9 Tests prüfen Übersicht, Vormonatsvergleich, Depot-Kennzahlen, Rendite und Konten dagegen (`tests/referenzdatensatz.test.js`).
+- [Referenzdatensatz](referenzdatensatz.md) (Testkonzept T1): erfundener Datensatz über 12 Monate mit allen Sonderfällen und von Hand gerechneten Sollwerten; 9 Tests prüfen Übersicht, Vormonatsvergleich, Depot-Kennzahlen, Rendite und Konten dagegen (`tests/referenzdatensatz.test.js`).
 - [Testkonzept](testkonzept.md): Ziel, Grundregeln, Ablauf vor der Veröffentlichung, fachliche Festlegungen (Rendite, unvollständiger Monat), Funktionsverzeichnis, Checklisten für Handprüfung und Geräte sowie Plan zum Ausbau der automatischen Prüfung.
 - Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit (`tests/rebalancingFachlich.test.js`).
 

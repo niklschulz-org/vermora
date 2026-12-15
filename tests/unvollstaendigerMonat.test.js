@@ -11,7 +11,7 @@ import { verlaesslicheMonate, depotMonate, kontenMonate } from '../src/lib/monat
 import { uebersichtsDaten, kopfzahlMonate } from '../src/lib/uebersicht.ts';
 import { depotKennzahlen } from '../src/lib/depotKennzahlen.ts';
 import { berechnePositionInvestitionsVerlauf } from '../src/lib/investition.ts';
-import { unvollstaendigePositionen } from '../src/lib/eingabeHelpers.ts';
+import { unvollstaendigePositionen, luckeAlsText } from '../src/lib/eingabeHelpers.ts';
 
 const p = (anteile, kurs, investition = 0) => ({ anteile, kurs, investition });
 const monat = (name, konten, positionen) => ({ monat: name, konten, positionen });
@@ -33,6 +33,17 @@ test('Unvollständig ist ein Monat, in dem eine Position nur Anteile oder nur ei
   assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(null, 100) })), true);
   assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(0, null) })), true);
   assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(10, 100), B: p(5, null) })), true);
+});
+
+test('Unvollständig ist auch ein Monat mit Depotstand und einer leeren Position (nur Investition), ADR 0016', () => {
+  assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(10, 100), B: p(null, null, 500) })), true);
+  assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(0, 100), B: p(null, null, 500) })), true); // Stand 0 ist ein Stand
+  assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(10, 100), B: p(null, null, 0) })), true);
+});
+
+test('Ohne Depotstand sind leere Positionen und reine Investitionen vollständig', () => {
+  assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(null, null, 500), B: p(null, null, 200) })), false);
+  assert.equal(istDepotUnvollstaendig(monat('x', {}, { A: p(null, null), B: p(null, null, -50) })), false);
 });
 
 test('Vollständig ist ein Monat mit Anteilen und Kurs, nur einer Investition, ohne Positionen oder ganz ohne Depot', () => {
@@ -59,8 +70,17 @@ test('Fehlende Angaben einer Position werden benannt', () => {
     [
       { name: 'Nur Anteile Test', fehlt: 'Kurs' },
       { name: 'Nur Kurs Test', fehlt: 'Anteile' },
+      // Steht im Depot ein Stand, gilt auch eine leere Position als Lücke (ADR 0016)
+      { name: 'Leer Test', fehlt: 'Anteile und Kurs' },
     ],
   );
+  // Ohne Stand im Depot ist nichts zu melden
+  assert.deepEqual(unvollstaendigePositionen([{ name: 'Leer Test', anteile: null, kurs: null }]), []);
+});
+
+test('Meldung zu einer Lücke: Einzahl und Mehrzahl', () => {
+  assert.equal(luckeAlsText({ name: 'ETF', fehlt: 'Kurs' }), 'ETF (Kurs fehlt)');
+  assert.equal(luckeAlsText({ name: 'ETF', fehlt: 'Anteile und Kurs' }), 'ETF (Anteile und Kurs fehlen)');
 });
 
 // ---- Berechnungen
@@ -145,8 +165,49 @@ test('Leer ist erlaubt: ohne Konten, ohne Depot, nur Investition, Anteile 0 mit 
   const s = await mitStammdaten();
   await s.createEntry({ monat: 'Okt 26', konten: {}, positionen: { A: p(10, 100) } });
   await s.createEntry({ monat: 'Nov 26', konten: { giro: 5 }, positionen: {} });
-  await s.createEntry({ monat: 'Dez 26', konten: {}, positionen: { A: p(null, null, 300), B: p(0, 200) } });
-  assert.equal((await s.getState()).entries.length, 3);
+  await s.createEntry({ monat: 'Dez 26', konten: {}, positionen: { A: p(null, null, 300), B: p(null, null) } });
+  await s.createEntry({ monat: 'Jan 27', konten: {}, positionen: { A: p(0, 100), B: p(0, 200) } });
+  assert.equal((await s.getState()).entries.length, 4);
+});
+
+test('Eine leere Position (nur Investition) neben einem Depotstand wird nicht gespeichert', async () => {
+  const s = await mitStammdaten();
+  await assert.rejects(
+    s.createEntry({ monat: 'Okt 26', konten: {}, positionen: { A: p(10, 100), B: p(null, null, 500) } }),
+    /Anteile und Kurs zusammen/,
+  );
+  assert.equal((await s.getState()).entries.length, 0);
+  // Beim Ändern gilt dasselbe
+  await s.createEntry({ monat: 'Okt 26', konten: {}, positionen: { A: p(10, 100), B: p(5, 200) } });
+  await assert.rejects(
+    s.updateEntry('Okt 26', { konten: {}, positionen: { A: p(10, 100), B: p(null, null, 500) } }),
+    /Anteile und Kurs zusammen/,
+  );
+  assert.deepEqual((await s.getState()).entries[0].positionen.B, p(5, 200));
+});
+
+test('Eine schon vorhandene leere Position bleibt änderbar, eine neue Lücke nicht', async () => {
+  const s = neueSchicht();
+  const alt = monat('Okt 26', { giro: 1 }, { A: p(10, 100), B: p(null, null, 500) }); // z. B. aus einer älteren Sicherung
+  await s.importState({ konten: KONTEN, positionen: POSITIONEN, entries: [alt] });
+  await s.updateEntry('Okt 26', { konten: { giro: 2 }, positionen: { A: p(10, 100), B: p(null, null, 700) } }); // Investition ändern
+  assert.deepEqual((await s.getState()).entries[0].positionen.B, p(null, null, 700));
+  await assert.rejects(
+    s.updateEntry('Okt 26', { konten: { giro: 2 }, positionen: { A: p(10, null), B: p(null, null, 700) } }), // neue Lücke bei A
+    /Anteile und Kurs zusammen/,
+  );
+});
+
+test('Beispiel aus den Zufallstests: leere Position neben Stand, Verkauf eingetragen', () => {
+  // Apr 27: A hat 36,168 x 26,11 = 944,34648. Jul 27: A leer (nur Verkauf -118,75), B hat 0 Anteile.
+  const apr = monat('Apr 27', {}, { A: p(36.168, 26.11) });
+  const jul = monat('Jul 27', {}, { A: p(null, null, -118.75), B: p(0, 118.83) });
+  assert.equal(istDepotUnvollstaendig(jul), true);
+  const k = depotKennzahlen([apr, jul], [{ id: 'A', name: 'A', kuerzel: 'A', aktiv: true, icon: 'globe', farbe: 'blau', zielAnteil: null }]);
+  // Jul 27 zählt nicht: Wert bleibt der von Apr 27, der Verkauf zählt schon im Kapitaleinsatz.
+  assert.ok(Math.abs(k.gesamt - 944.34648) < 1e-9);
+  assert.ok(Math.abs(k.gesamtInvestition + 118.75) < 1e-9);
+  assert.ok(Math.abs(k.gesamtKursgewinn - 944.34648) < 1e-9);
 });
 
 test('Eine schon vorhandene Lücke im Monat blockiert nicht das Erfassen der Investition', async () => {

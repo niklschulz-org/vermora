@@ -1,6 +1,6 @@
 # 0015 – Unvollständiger Monat im Depot
 
-**Status:** Gültig
+**Status:** Gültig (ergänzt durch [ADR 0016](0016-leere-position-im-depot.md))
 
 ## Ausgangslage
 

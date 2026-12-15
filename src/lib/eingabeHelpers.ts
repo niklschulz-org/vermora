@@ -1,3 +1,4 @@
+import { luckenImDepot, type DepotLuecke } from "./berechnungen.ts";
 import { MONAT_NAMEN } from "./monat.ts";
 
 // Gültige Tausendergruppen vor dem Komma, z. B. "1.234" oder "-12.345.678".
@@ -32,14 +33,20 @@ export const alsEingabe = (wert: number | string): string => String(wert).replac
 export const anteileEingabeErlaubt = (str: string): boolean =>
   /^(\d*([.,]\d*)?|\d{1,3}(\.\d{0,3})+(,\d*)?)$/.test(str);
 
-/** Positionen, bei denen nur die Anteile oder nur der Kurs eingetragen ist, und was davon fehlt. */
+/**
+ * Positionen mit Lücke und was davon fehlt (Regel: `luckenImDepot`): nur Anteile oder nur Kurs, oder beides
+ * leer trotz Investition, während im Depot sonst ein Stand steht. Die Liste enthält alle Positionen des Monats.
+ */
 export function unvollstaendigePositionen(
   werte: readonly { name: string; anteile: number | null; kurs: number | null }[],
-): { name: string; fehlt: "Anteile" | "Kurs" }[] {
-  return werte
-    .filter((w) => (w.anteile === null) !== (w.kurs === null))
-    .map((w) => ({ name: w.name, fehlt: w.anteile === null ? "Anteile" : "Kurs" }));
+): { name: string; fehlt: DepotLuecke }[] {
+  const nachNummer = Object.fromEntries(werte.map((w, i) => [String(i), w]));
+  return luckenImDepot(nachNummer).map((l) => ({ name: werte[Number(l.positionId)]!.name, fehlt: l.fehlt }));
 }
+
+/** Satz für die Meldung zu einer Lücke, z. B. "ETF (Kurs fehlt)". */
+export const luckeAlsText = (l: { name: string; fehlt: DepotLuecke }): string =>
+  `${l.name} (${l.fehlt} ${l.fehlt === "Anteile und Kurs" ? "fehlen" : "fehlt"})`;
 
 export function jahreOptionen(): string[] {
   const jetzt = new Date().getFullYear();

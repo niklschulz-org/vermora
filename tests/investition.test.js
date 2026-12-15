@@ -11,8 +11,10 @@ const zeile = (monat, wert, investition, kursgewinn, kumInvestition, kumKursgewi
 test('Position mit Lücken: Kursgewinn wird nachgeholt, Investition zählt sofort', () => {
   assert.deepEqual(berechnePositionInvestitionsVerlauf(eintraege, 'welt'), [
     zeile('Nov 25', 1000, 1000, 0, 1000, 0),
-    zeile('Dez 25', 1100, 0, 100, 1000, 100),
-    zeile('Jan 26', 1260, 200, -40, 1200, 60),
+    // Dez 25 ist unvollständig (schwellen nur mit Investition): kein Wert, kein Kursgewinn
+    zeile('Dez 25', 1000, 0, 0, 1000, 0),
+    // 1260 - 1000 - 200 (Investition seit letzter Messung)
+    zeile('Jan 26', 1260, 200, 60, 1200, 60),
     // ohne Bestand: letzter bekannter Wert wird fortgeschrieben, kein Kursgewinn
     zeile('Feb 26', 1260, 0, 0, 1200, 60),
     zeile('Mär 26', 1260, 300, 0, 1500, 60),

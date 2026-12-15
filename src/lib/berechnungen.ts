@@ -15,17 +15,37 @@ export const positionsWert = (p: { anteile: number | null; kurs: number | null }
 export const depotWert = (entry: Partial<Pick<Eintrag, "positionen">>): number =>
   Object.values(entry.positionen || {}).reduce((sum, p) => sum + positionsWert(p), 0);
 
-/** Position, bei der nur die Anteile oder nur der Kurs eingetragen ist (beides oder nichts ist in Ordnung). */
-export const istPositionUnvollstaendig = (p: { anteile: number | null; kurs: number | null } | null | undefined): boolean =>
-  !!p && (p.anteile == null) !== (p.kurs == null);
+/** Was bei einer Position im Depot fehlt. */
+export type DepotLuecke = "Anteile" | "Kurs" | "Anteile und Kurs";
 
 /**
- * Das Depot eines Monats ist unvollständig, sobald eine Position nur Anteile oder nur einen Kurs hat.
+ * Lücken im Depot eines Monats (ADR 0015 und 0016). Eine Position hat eine Lücke, wenn
+ * - nur Anteile oder nur der Kurs eingetragen ist, oder
+ * - beides fehlt (zum Beispiel nur eine Investition), obwohl im Depot sonst ein Stand steht.
+ * Ein Monat ganz ohne Depotstand (leeres Depot oder nur Investitionen) hat keine Lücke.
+ */
+export function luckenImDepot(
+  positionen: Readonly<Record<string, { anteile: number | null; kurs: number | null } | null | undefined>> | null | undefined,
+): { positionId: string; fehlt: DepotLuecke }[] {
+  const liste = Object.entries(positionen || {}).filter(
+    (eintrag): eintrag is [string, { anteile: number | null; kurs: number | null }] => !!eintrag[1],
+  );
+  const hatStand = liste.some(([, p]) => bekannterWert(p) !== null);
+  return liste.flatMap(([positionId, p]): { positionId: string; fehlt: DepotLuecke }[] => {
+    if (p.anteile == null && p.kurs != null) return [{ positionId, fehlt: "Anteile" }];
+    if (p.anteile != null && p.kurs == null) return [{ positionId, fehlt: "Kurs" }];
+    if (p.anteile == null && p.kurs == null && hatStand) return [{ positionId, fehlt: "Anteile und Kurs" }];
+    return [];
+  });
+}
+
+/**
+ * Das Depot eines Monats ist unvollständig, sobald eine Position eine Lücke hat (s. `luckenImDepot`).
  * Solche Monate zählen nicht in die Berechnungen. Ein leeres Depot oder eine reine Investition ist
  * dagegen vollständig.
  */
 export const istDepotUnvollstaendig = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
-  Object.values(entry.positionen || {}).some(istPositionUnvollstaendig);
+  luckenImDepot(entry.positionen).length > 0;
 
 // Eine Position "hat Bestand" für einen Monat nur, wenn Anteile UND Kurs bekannt sind — nicht schon,
 // wenn nur eine Investition eingetragen wurde (die allein ergibt keinen berechenbaren Wert). Wird

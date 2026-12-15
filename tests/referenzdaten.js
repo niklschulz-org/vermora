@@ -4,7 +4,8 @@
 //
 // Sonderfälle: Kauf vor dem ersten Bestand (Sep 25), Konto mit 0 / mit „kein Wert“ / ohne Eintrag / inaktiv,
 // Position, die später dazukommt, Cent-Kurse, Jahreswechsel, negativer Kontostand, Monat nur mit Konten,
-// Monat nur mit Investition, Verkauf (negative Investition), unvollständiges Depot (Jun 26).
+// Monat nur mit Investition, Verkauf (negative Investition), unvollständiges Depot (Jun 26),
+// leere Position (nur Investition) neben einem Depotstand (Nov 25 und, als neuester Monat, Aug 26).
 
 const p = (anteile, kurs, investition = 0) => ({ anteile, kurs, investition });
 
@@ -31,4 +32,5 @@ export const eintraege = [
   { monat: 'Mai 26', konten: { giro: 1300, tagesgeld: 6000 }, positionen: { welt: p(10, 115, -460), schwellen: p(8, 63) } },
   { monat: 'Jun 26', konten: { giro: 1400, tagesgeld: 6000 }, positionen: { welt: p(10, null), schwellen: p(8, 64) } },
   { monat: 'Jul 26', konten: { giro: 1500, tagesgeld: 6100 }, positionen: { welt: p(10, 118), schwellen: p(8, 64) } },
+  { monat: 'Aug 26', konten: { giro: 1600, tagesgeld: 6100 }, positionen: { welt: p(10, 120), schwellen: p(null, null, 40) } },
 ];
