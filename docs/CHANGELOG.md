@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ## 2026-12-15 (Testkonzept)
 
 ### Added
+- Zufallstests (Testkonzept T2, `tests/zufallstests.test.js`): 18 Regeln an je 1000 zufällig erzeugten, erfundenen Datensätzen mit fester Startzahl; bei einem Fehler wird der kleinste verletzende Datensatz gezeigt. Eine Regel (Wert = Einsatz + Kursgewinn bei leer gelassener Position) ist als offene Frage O1 markiert.
 - [Referenzdatensatz](referenzdatensatz.md) (Testkonzept T1): erfundener Datensatz über 11 Monate mit allen Sonderfällen und von Hand gerechneten Sollwerten; 9 Tests prüfen Übersicht, Vormonatsvergleich, Depot-Kennzahlen, Rendite und Konten dagegen (`tests/referenzdatensatz.test.js`).
 - [Testkonzept](testkonzept.md): Ziel, Grundregeln, Ablauf vor der Veröffentlichung, fachliche Festlegungen (Rendite, unvollständiger Monat), Funktionsverzeichnis, Checklisten für Handprüfung und Geräte sowie Plan zum Ausbau der automatischen Prüfung.
 - Die fachlichen Testfälle des Rebalancing-Rechners laufen als automatische Tests mit (`tests/rebalancingFachlich.test.js`).

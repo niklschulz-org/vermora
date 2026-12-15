@@ -36,6 +36,12 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 | R4 | Eine Position ohne eigenen Eintrag im neuesten Monat gilt weiter als nicht mehr gehalten (Wert 0), unverändert. |
 | R5 | Rechenregeln des Rebalancing-Rechners: [ADR 0011](decisions/0011-rechenregeln-rebalancing.md). Zahleneingabe: [ADR 0014](decisions/0014-zahleneingabe.md). |
 
+### Offene fachliche Fragen
+
+| Nr. | Frage | Befund (gefunden durch die Zufallstests) |
+|---|---|---|
+| O1 | Was heißt eine Position, die in einem Monat mit Depotstand **leer** bleibt (Anteile und Kurs leer), obwohl sie vorher einen Wert hatte? | Im Depotwert zählt sie 0, im Kursgewinn gilt sie als „unbekannt“ und der alte Wert bleibt stehen. Dann stimmt Wert = Einsatz + Kursgewinn nicht, und die Rendite kann unsinnig werden. Beispiel: Position mit Wert 944,35, im nächsten Stand leer, dazu Verkauf −118,75: Wert 0, Kursgewinn +944,35, Einsatz −118,75. Der Test steht als „offen“ (läuft, scheitert aber nicht). |
+
 ## Funktionsverzeichnis: was fachlich getestet sein muss
 
 | Funktion | Risiko | Heute | Ergänzung |
@@ -60,7 +66,7 @@ Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
 | Nr. | Schritt | Wirkung | Stand |
 |---|---|---|---|
 | T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ✅ [Referenzdatensatz](referenzdatensatz.md), 9 Tests, Gegenprobe rot |
-| T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ⬜ |
+| T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ✅ [Zufallstests](#zufallstests-t2): 18 Regeln, je 1000 Datensätze, feste Startzahl; 1 Regel offen (O1) |
 | T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
 | T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
 | T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ⬜ |
@@ -133,3 +139,14 @@ Testdepot, wenn nichts anderes dasteht: Welt 6 Anteile zu 100 € (Ziel 70 %), S
 | N05 | Kurs „1.250,00“ | 1250 € |
 | N06 | Kurs leer, „0“, „-110“, „110 €“ | gilt als fehlend |
 | N07 | Tippfehler: Kurs 1000 statt 100 | rechnet ohne Warnung |
+
+## Zufallstests (T2)
+
+`tests/zufallstests.test.js` prüft 18 Regeln, die für **jeden** Datensatz gelten müssen, an je 1000 zufällig erzeugten (erfundenen) Datensätzen mit 1 bis 3 Konten, 1 bis 3 Positionen und 1 bis 14 Monaten. Der Generator (`tests/zufallsGenerator.js`) hat eine **feste Startzahl** (20261215): jeder Lauf erzeugt dieselben Datensätze, jeder Fehler ist reproduzierbar. Er enthält Lücken, Nullen, überzogene Konten, Verkäufe, Monate nur mit Investition und unvollständige Depots.
+
+- **Regeln:** nur verlässliche Monate zählen; Gesamt = Depot + Konten; Übersicht stimmt mit den Rohdaten überein; Kontolinien und Lücken; unvollständige Monate ändern nichts; Reihenfolge der Monate; Kopfzahl; Zeiträume; Vormonatsvergleich; Depot (Gesamt, Vormonat, Anteile = 100 %, Kapitaleinsatz, Rendite); Investitionsverlauf; Konten und bisheriger Kontostand.
+- **Gegenseite unabhängig:** Die Regeln sind im Test einfach und eigenständig geschrieben, nicht aus den Rechenfunktionen der App abgeleitet. Eine Regel, die nur „Gesamt = Depot + Konten“ prüft, würde einen Rechenfehler in beiden Teilen nicht bemerken. Deshalb vergleicht der Test auch mit den Rohdaten.
+- **Kleinster Fall:** Schlägt eine Regel fehl, verkleinert der Test den Datensatz selbständig und zeigt den kleinsten, der sie verletzt.
+- **Laufzeit:** etwa 0,35 Sekunden für alle 18 Regeln. Die Tests laufen nur auf dem Rechner und bei GitHub, nie auf dem Gerät mit der App.
+- **Gegenprobe:** Drei absichtlich eingebaute Fehler (falsche Prozentrechnung, Kursgewinn ohne Zurücksetzen, negative Kontostände nicht gezählt) wurden alle gefunden.
+- **Offene Regel:** Eine Regel ist als „offen“ markiert (O1). Sie läuft und meldet die Abweichung, lässt die Prüfung aber nicht scheitern, bis die Frage entschieden ist.
