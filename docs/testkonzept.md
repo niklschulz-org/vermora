@@ -41,15 +41,15 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 | Funktion | Risiko | Heute | Ergänzung |
 |---|---|---|---|
 | Zahleneingabe (Bestand, Investition, Rechner) | sehr hoch | Tests je Schreibweise | T3: Rundreise getippt, gespeichert, angezeigt |
-| Depotwert, Kontosumme, Gesamtvermögen | sehr hoch | Tests, Sollwerte aus heutigem Verhalten | T1 und T2 |
-| Vormonatsvergleich, Prozente | hoch | Test | T1, Randfälle (Vormonat 0, negativ) |
-| Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests | T1: Referenzfall mit Handrechnung, T2 |
-| Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests | T1, T2 (Anteile ergeben 100 %) |
-| Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests, dazu Tests zum unvollständigen Monat | T1 |
+| Depotwert, Kontosumme, Gesamtvermögen | sehr hoch | Tests, Referenzdatensatz mit Handrechnung (T1) | T2 |
+| Vormonatsvergleich, Prozente | hoch | Test, Referenzdatensatz (T1) | Randfälle (Vormonat 0, negativ) |
+| Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests, Referenzdatensatz (T1) | T2 |
+| Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests, Referenzdatensatz (T1) | T2 (Anteile ergeben 100 %) |
+| Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests, Tests zum unvollständigen Monat, Referenzdatensatz (T1) | – |
 | Rebalancing-Rechner | hoch | 12 + 18 Tests, Zufallstest bestanden | T2 dauerhaft aufnehmen |
 | CSV-Kontoabgleich | hoch | 12 Tests (Datei lesen) | T5: „alter Stand + Umsätze“ liegt im Bildschirmteil, noch ungetestet |
 | Speichern, Löschen, Import, Export, Backup | sehr hoch | rund 40 Tests | T4: nach Export und Import bleiben alle Kennzahlen gleich |
-| Anzeige und Formatierung | mittel | Tests | T1: angezeigte Summe = Summe der angezeigten Zeilen |
+| Anzeige und Formatierung | mittel | Tests | T5: angezeigte Summe = Summe der angezeigten Zeilen |
 
 Der Rechen- und Datencode wird bereits zu fast 100 % von Tests durchlaufen. Das zeigt aber nur, dass er ausgeführt wird, nicht dass die Ergebnisse stimmen. Darum gelten die Grundregeln oben.
 
@@ -59,7 +59,7 @@ Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
 
 | Nr. | Schritt | Wirkung | Stand |
 |---|---|---|---|
-| T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ⬜ |
+| T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ✅ [Referenzdatensatz](referenzdatensatz.md), 9 Tests, Gegenprobe rot |
 | T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ⬜ |
 | T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
 | T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
