@@ -11,9 +11,16 @@ const NUR_TAUSENDERPUNKTE = /^\s*[+-]?[1-9]\d{0,2}(\.\d{3})+\s*$/;
 // Zahleneingabe, gleich für alle Masken und den Rechner (ADR 0014). Das erste Komma ist das
 // Dezimalzeichen; davor dürfen Tausenderpunkte stehen ("1.234,56" -> 1234.56), aber nur in gültigen
 // Dreiergruppen ("1.23,5" -> NaN). Ohne Komma: "1.500" -> 1500, "12.5" -> 12.5.
-// Ungültiges ergibt NaN (die Maske zeigt dann einen Fehler).
+// Ungültiges ergibt NaN (die Maske zeigt dann einen Fehler). Erlaubt sind nur Ziffern, ein Vorzeichen,
+// Komma und Punkt: Schreibweisen wie "1e3", "0x10" oder "Infinity" sind ungültig.
 export function parseNum(v: unknown): number {
   const text = String(v);
+  if (!/^\s*[+-]?[\d.,]*\s*$/.test(text)) return NaN;
+  const zahl = leseZahl(text);
+  return Number.isFinite(zahl) ? zahl : NaN;
+}
+
+function leseZahl(text: string): number {
   const komma = text.indexOf(",");
   if (komma === -1) return Number(NUR_TAUSENDERPUNKTE.test(text) ? text.replace(/\./g, "") : text);
   const vorKomma = text.slice(0, komma);
@@ -27,7 +34,12 @@ export function parseNum(v: unknown): number {
  * Gespeicherter Wert für ein Eingabefeld: immer mit Komma. Mit Punkt würde z. B. 1.234 beim
  * Speichern als Tausenderzahl gelesen.
  */
-export const alsEingabe = (wert: number | string): string => String(wert).replace(".", ",");
+export function alsEingabe(wert: number | string): string {
+  let text = String(wert);
+  // Sehr kleine Zahlen schreibt JavaScript als "1e-7"; das wäre keine gültige Eingabe.
+  if (typeof wert === "number" && text.includes("e-")) text = wert.toFixed(20).replace(/\.?0+$/, "");
+  return text.replace(".", ",");
+}
 
 // Feld „Anteile“: nur 0 oder positive Zahlen, auch mit Nachkommastellen ("12", "12,5", "1.234,5").
 export const anteileEingabeErlaubt = (str: string): boolean =>

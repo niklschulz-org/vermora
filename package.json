@@ -1,15 +1,16 @@
 {
   "name": "vermora",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.10.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check-repo.js",
+    "gegenprobe": "node scripts/gegenprobe.js",
     "typecheck": "tsc -p .",
-    "test": "TZ=Europe/Berlin node --test \"tests/**/*.test.js\""
+    "test": "TZ=Europe/Berlin node --test --experimental-test-coverage --test-coverage-include=\"src/lib/**\" --test-coverage-include=\"src/daten/**\" --test-coverage-lines=98 --test-coverage-branches=90 --test-coverage-functions=95 \"tests/**/*.test.js\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

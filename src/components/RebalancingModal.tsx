@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { berechneRebalancing, type RebalancingPosition } from "../lib/rebalancing.ts";
+import { berechneRebalancing, kaufZusammenfassung, type RebalancingPosition } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
 import type { AktuellePosition } from "../lib/aktuellePositionen.ts";
@@ -69,8 +69,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
   // Die Kursfelder stehen für jede Position mit Zielanteil da, auch bei leerem Feld.
   const zielPositionen = positionenMitKurs.filter(hatZielAnteil);
   const ohneKurs = zielPositionen.filter((p) => p.kurs === null);
-  const kaeufe = ergebnis.positionen.filter((p) => p.kaufAnteile > 0);
-  const kaufSumme = kaeufe.reduce((s, p) => s + p.kaufWert, 0);
+  const { kaeufe, summe: kaufSumme, jePosition } = kaufZusammenfassung(ergebnis.positionen);
 
   return (
     <Arbeitsfenster
@@ -82,7 +81,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
           type="button"
           className="btn-primary"
           disabled={kaeufe.length === 0}
-          onClick={() => onUebernehmen(Object.fromEntries(kaeufe.map((p): [string, number] => [p.id, p.kaufWert])))}
+          onClick={() => onUebernehmen(jePosition)}
         >
           Als Investition übernehmen
         </button>

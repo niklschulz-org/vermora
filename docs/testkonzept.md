@@ -1,6 +1,6 @@
 # Testkonzept
 
-Stand 15.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird, und wie sichergestellt wird, dass die angezeigten Zahlen stimmen.
+Stand 16.12.2026. Was geprüft wird, bevor ein neuer Stand von Vermora veröffentlicht wird, und wie sichergestellt wird, dass die angezeigten Zahlen stimmen.
 
 ## Ziel
 
@@ -19,7 +19,8 @@ Die Zahlen in der App müssen immer stimmen, denn es sind Finanzdaten. Das soll 
 
 | Schritt | Wann | Was | Wer |
 |---|---|---|---|
-| 1. Automatik | bei jedem Commit | Projektprüfung, Typprüfung, alle Tests | läuft selbst |
+| 1. Automatik | bei jedem Commit | Projektprüfung (auch: jede Rechenfunktion hat einen Test), Typprüfung, alle Tests mit Mindestabdeckung | läuft selbst |
+| 1a. Gegenprobe | vor einer größeren Version und nach Änderungen an Rechenregeln | `npm run gegenprobe` | Claude oder du |
 | 2. Handprüfung | vor der Übernahme nach `main` | Checkliste unten: immer die Grundprüfung, dazu die Bereiche, die geändert wurden | du oder Claude |
 | 3. Veröffentlichung | bei Änderung an `main` | die Prüfungen aus Schritt 1 und der Bau der App | läuft selbst |
 | 4. Nachkontrolle | nach der Veröffentlichung | Geräteprüfung unten | du |
@@ -34,6 +35,7 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 | R2 | **Rendite** = Kursgewinn geteilt durch Kapitaleinsatz, beide seit Beginn. Kapitaleinsatz = alle erfassten Investitionen, auch die vor dem ersten Bestandsmonat; ein Verkauf wird als negative Investition erfasst. Kursgewinn = heutiger Wert minus Kapitaleinsatz. Die Rendite stimmt nur, wenn alle Käufe und Verkäufe erfasst sind. Sie ist nicht auf ein Jahr umgerechnet und kennt keine Ausschüttungen oder Gebühren. |
 | R3 | **Unvollständiger Monat** (entschieden am 15.12.2026, umgesetzt in Version 0.9.0, [ADR 0015](decisions/0015-unvollstaendiger-monat.md)): Bei jeder Position gehören Anteile und Kurs zusammen, sonst lässt sich der Bestand nicht speichern. Ein Monat mit unvollständigem Depot aus alten Daten zählt nicht in Diagramm, Vormonatsvergleich und Gesamtvermögen. Konten und das ganze Depot dürfen leer bleiben. |
 | R3a | **Leere Position neben einem Depotstand** (entschieden am 15.12.2026, [ADR 0016](decisions/0016-leere-position-im-depot.md); gefunden durch die Zufallstests): Hat eine Position weder Anteile noch Kurs, während im Depot eine andere einen Stand hat, ist der Monat unvollständig wie bei R3. Ohne Depotstand bleiben reine Investitionen erlaubt. |
+| R3b | **Rundung in der Monatstabelle** (entschieden am 16.12.2026): Depot, Konten und Gesamt werden je für sich auf den Cent gerundet, Gesamt ist exakt gerechnet. „Gesamt“ darf deshalb um 1 Cent von der Summe der angezeigten Werte abweichen, mehr nicht. |
 | R4 | Eine Position ohne eigenen Eintrag im neuesten Monat gilt weiter als nicht mehr gehalten (Wert 0), unverändert. |
 | R5 | Rechenregeln des Rebalancing-Rechners: [ADR 0011](decisions/0011-rechenregeln-rebalancing.md). Zahleneingabe: [ADR 0014](decisions/0014-zahleneingabe.md). |
 
@@ -41,16 +43,16 @@ Diese Regeln sind entschieden und werden durch Tests festgehalten.
 
 | Funktion | Risiko | Heute | Ergänzung |
 |---|---|---|---|
-| Zahleneingabe (Bestand, Investition, Rechner) | sehr hoch | Tests je Schreibweise | T3: Rundreise getippt, gespeichert, angezeigt |
-| Depotwert, Kontosumme, Gesamtvermögen | sehr hoch | Tests, Referenzdatensatz mit Handrechnung (T1) | T2 |
-| Vormonatsvergleich, Prozente | hoch | Test, Referenzdatensatz (T1) | Randfälle (Vormonat 0, negativ) |
-| Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests, Referenzdatensatz (T1) | T2 |
-| Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests, Referenzdatensatz (T1) | T2 (Anteile ergeben 100 %) |
+| Zahleneingabe (Bestand, Investition, Rechner) | sehr hoch | Tests je Schreibweise, Rundreise (T3) | – |
+| Depotwert, Kontosumme, Gesamtvermögen | sehr hoch | Tests, Referenzdatensatz mit Handrechnung (T1), Zufallstests (T2) | – |
+| Vormonatsvergleich, Prozente | hoch | Test, Referenzdatensatz (T1), Zufallstests (T2) | – |
+| Investition, Kursgewinn, Rendite (R2) | hoch | 4 Tests, Referenzdatensatz (T1), Zufallstests (T2) | – |
+| Depot-Kennzahlen, Anteile am Depot | hoch | 3 Tests, Referenzdatensatz (T1), Zufallstests (T2) | – |
 | Übersicht, Monatsauswahl, Diagramm | mittel | rund 10 Tests, Tests zum unvollständigen Monat, Referenzdatensatz (T1) | – |
-| Rebalancing-Rechner | hoch | 12 + 18 Tests, Zufallstest bestanden | T2 dauerhaft aufnehmen |
-| CSV-Kontoabgleich | hoch | 12 Tests (Datei lesen) | T5: „alter Stand + Umsätze“ liegt im Bildschirmteil, noch ungetestet |
-| Speichern, Löschen, Import, Export, Backup | sehr hoch | rund 40 Tests | T4: nach Export und Import bleiben alle Kennzahlen gleich |
-| Anzeige und Formatierung | mittel | Tests | T5: angezeigte Summe = Summe der angezeigten Zeilen |
+| Rebalancing-Rechner | hoch | 12 + 18 Tests, Zufallsfälle für die Summen (T5) | – |
+| CSV-Kontoabgleich | hoch | 12 Tests (Datei lesen), „alter Stand + Umsätze“ getestet (T5) | – |
+| Speichern, Löschen, Import, Export, Backup | sehr hoch | rund 40 Tests, Export und Import ändern keine Kennzahl (T4) | – |
+| Anzeige und Formatierung | mittel | Tests, angezeigte Summen (T5, R3b) | – |
 
 Der Rechen- und Datencode wird bereits zu fast 100 % von Tests durchlaufen. Das zeigt aber nur, dass er ausgeführt wird, nicht dass die Ergebnisse stimmen. Darum gelten die Grundregeln oben.
 
@@ -62,12 +64,12 @@ Jeder Schritt wird einzeln erklärt und erst nach deiner Freigabe umgesetzt.
 |---|---|---|---|
 | T1 | **Referenzdatensatz mit Handrechnung:** erfundener Datensatz über mehrere Monate mit allen Sonderfällen (Startbestand, Kauf vor dem ersten Bestand, Verkauf, Konto mit 0 oder negativ, fehlender Kurs). Sollwerte rechnet Claude unabhängig von der App; du kannst sie gegenprüfen. Der Test vergleicht jede Kennzahl auf den Cent | findet Rechenfehler von Anfang an | ✅ [Referenzdatensatz](referenzdatensatz.md), 9 Tests, Gegenprobe rot |
 | T2 | **Zufallstests (Eigenschaften):** zum Beispiel Gesamt = Depot + Konten, Wert = Einsatz + Kursgewinn, Anteile ergeben 100 %, Reihenfolge der Monate ist egal. Für den Rechner bestanden 30.000 Zufallsfälle | findet Fehler in Fällen, an die niemand denkt | ✅ [Zufallstests](#zufallstests-t2): 18 Regeln, je 1000 Datensätze, feste Startzahl |
-| T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ⬜ |
-| T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ⬜ |
-| T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ⬜ |
+| T3 | **Rundreise der Eingabe:** jede Zahl, die man in einem Feld tippen kann, wird so gespeichert und angezeigt, wie sie gemeint ist | schützt vor falsch verstandenen Eingaben | ✅ `tests/eingabeRundreise.test.js` |
+| T4 | **Export und Import:** Referenzdatensatz exportieren, importieren, alle Kennzahlen müssen identisch sein | schützt vor Datenverlust und Verfälschung | ✅ `tests/sicherungRundreise.test.js`, auch 100 Zufallsdatensätze |
+| T5 | **Rechnungen aus Bildschirmteilen herausziehen:** CSV-Stand (alter Stand + Umsätze) und Summe im Rechner, dann testen | macht die letzten Rechnungen testbar | ✅ `tests/bildschirmRechnungen.test.js` |
 | T6 | **R3 umsetzen:** unvollständiger Monat; mit Tests und eigener Entscheidungsnotiz | verhindert falsche Einbrüche | ✅ Version 0.9.0 |
-| T7 | **Prüfskript erweitern:** schlägt fehl, wenn eine Datei in `src/lib/` mit Rechenfunktionen keinen Test hat, und prüft eine Mindestabdeckung | neue Rechnungen können nicht ungetestet bleiben | ⬜ |
-| T8 | **Gegenprobe:** vor einer größeren Version einen Fehler absichtlich einbauen; die Tests müssen rot werden | zeigt, ob die Tests wirklich schützen | ⬜ |
+| T7 | **Prüfskript erweitern:** schlägt fehl, wenn eine exportierte Funktion in `src/lib/` in keinem Test vorkommt; `npm test` prüft eine Mindestabdeckung für `src/lib/` und `src/daten/` (Zeilen 98 %, Verzweigungen 90 %, Funktionen 95 %) | neue Rechnungen können nicht ungetestet bleiben | ✅ `scripts/check-repo.js`, `npm test` |
+| T8 | **Gegenprobe:** 12 Fehler absichtlich einbauen, jeder muss Tests rot machen; läuft auf einer Kopie, das Projekt bleibt unverändert | zeigt, ob die Tests wirklich schützen | ✅ `npm run gegenprobe`, 12 von 12 bemerkt |
 | T9 | **Optional, Browser-Test:** die wichtigsten Wege mit erfundenen Daten automatisch durchklicken | prüft das Zusammenspiel von Maske und Anzeige | ⬜ |
 
 Nicht automatisch lösbar bleibt, ob eine Rechenregel fachlich gemeint ist. Das entscheidest du; siehe Festlegungen.

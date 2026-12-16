@@ -205,3 +205,17 @@ export function berechneRebalancing(
 
   return { fehler: null, gesamtVorher, vNeu, restbetrag: rest, positionen: ergebnisPositionen };
 }
+
+// Was der Rechner unter dem Ergebnis zeigt und in die Investitionsmaske übergibt: nur Positionen mit Kauf.
+export function kaufZusammenfassung(positionen: readonly RebalancingPosition[]): {
+  kaeufe: RebalancingPosition[];
+  summe: number;
+  jePosition: Record<string, number>;
+} {
+  const kaeufe = positionen.filter((p) => p.kaufAnteile > 0);
+  return {
+    kaeufe,
+    summe: kaeufe.reduce((s, p) => s + p.kaufWert, 0),
+    jePosition: Object.fromEntries(kaeufe.map((p): [string, number] => [p.id, p.kaufWert])),
+  };
+}

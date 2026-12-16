@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Upload, AlertTriangle } from "lucide-react";
 import { parseCsvMitFormat } from "../lib/csvFormat.ts";
-import { bisherigerKontostand } from "../lib/kontenKennzahlen.ts";
+import { bisherigerKontostand, kontostandNachUmsaetzen } from "../lib/kontenKennzahlen.ts";
 import { fmtEURFull, fmtVeraenderung } from "../lib/format.ts";
 import { alsEingabe } from "../lib/eingabeHelpers.ts";
 import { tonKlasse } from "../lib/vergleich.ts";
@@ -66,15 +66,14 @@ export default function CsvImportKonto({ konto, entries, monatName, jahrKurz, on
     } else if (res.anzahl === 0) {
       setErgebnis({ art: "leer" });
     } else {
-      const basis = bisherigerKontostand(entries, kontoId, zielMonat);
-      if (basis === null) {
+      const neu = kontostandNachUmsaetzen(bisherigerKontostand(entries, kontoId, zielMonat), res.saldo);
+      if (neu === null) {
         // Ohne bekannten Vormonatsstand wäre „alt + Umsätze“ geraten – lieber nicht rechnen.
         setErgebnis({
           art: "fehler",
           fehler: `${res.anzahl} Buchung${res.anzahl === 1 ? "" : "en"} gefunden (${fmtVeraenderung(res.saldo)}), aber im letzten früheren Monat ist für dieses Konto kein Kontostand eingetragen. Bitte trage den neuen Kontostand selbst ein.`,
         });
       } else {
-        const neu = basis + res.saldo;
         setErgebnis({ art: "ok", anzahl: res.anzahl, saldo: res.saldo });
         onErgebnis(alsEingabe(neu.toFixed(2)));
       }

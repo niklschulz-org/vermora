@@ -1,0 +1,89 @@
+// Direkte Tests für Funktionen, die bisher nur indirekt mitgeprüft wurden (Testkonzept T7:
+// jede exportierte Funktion in src/lib braucht einen Test, das Prüfskript achtet darauf).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bekannterWert, positionsWert, luckenImDepot, depotWertOderNull, gesamtWertOderNull } from '../src/lib/berechnungen.ts';
+import { tabelleFuer, rateDatumsfolge, rateDezimal } from '../src/lib/csvFormat.ts';
+import { normalizeDepotFarbe } from '../src/lib/farbKeys.ts';
+import { resolveFarbe } from '../src/lib/farben.ts';
+import { fmtVeraenderung, fmtEURFull } from '../src/lib/format.ts';
+import { getKontoIcon } from '../src/lib/iconKatalog.ts';
+import { istIconKey } from '../src/lib/iconSchluessel.ts';
+import { hatKontenWerte, hatIrgendwelcheWerte, istVerlaesslicherMonat } from '../src/lib/monatsauswahl.ts';
+import { genutzteKontoIds } from '../src/lib/uebersicht.ts';
+import { tonKlasse } from '../src/lib/vergleich.ts';
+
+const p = (anteile, kurs) => ({ anteile, kurs });
+
+test('Wert einer Position: Anteile x Kurs; fehlt eins, ist er unbekannt (in Summen 0)', () => {
+  assert.equal(bekannterWert(p(12, 105.5)), 1266);
+  assert.equal(bekannterWert(p(0, 100)), 0);
+  assert.equal(bekannterWert(p(null, 100)), null);
+  assert.equal(bekannterWert(undefined), null);
+  assert.equal(positionsWert(p(10, null)), 0);
+  assert.equal(positionsWert(p(2, 3)), 6);
+});
+
+test('Lücken im Depot werden je Position benannt', () => {
+  assert.deepEqual(luckenImDepot({ a: p(1, 2), b: p(null, 2), c: p(1, null), d: p(null, null) }), [
+    { positionId: 'b', fehlt: 'Anteile' },
+    { positionId: 'c', fehlt: 'Kurs' },
+    { positionId: 'd', fehlt: 'Anteile und Kurs' },
+  ]);
+  assert.deepEqual(luckenImDepot(undefined), []);
+});
+
+test('Tabellenwerte: unvollständiger Monat zeigt keinen Depot- und Gesamtwert', () => {
+  const voll = { konten: { g: 100 }, positionen: { a: p(2, 50) } };
+  const luecke = { konten: { g: 100 }, positionen: { a: p(2, null) } };
+  assert.equal(depotWertOderNull(voll), 100);
+  assert.equal(gesamtWertOderNull(voll), 200);
+  assert.equal(depotWertOderNull(luecke), null);
+  assert.equal(gesamtWertOderNull(luecke), null);
+});
+
+test('Monat: Konten-Werte, irgendwelche Werte, verlässlich', () => {
+  assert.equal(hatKontenWerte({ konten: { g: null } }), true);
+  assert.equal(hatKontenWerte({ konten: {} }), false);
+  assert.equal(hatIrgendwelcheWerte({ konten: {}, positionen: { a: p(null, null) } }), true);
+  assert.equal(hatIrgendwelcheWerte({}), false);
+  assert.equal(istVerlaesslicherMonat({ konten: { g: 1 }, positionen: {} }), true);
+  assert.equal(istVerlaesslicherMonat({ konten: { g: 1 }, positionen: { a: p(1, null) } }), false);
+  assert.equal(istVerlaesslicherMonat({ konten: {}, positionen: { a: p(null, null) } }), false);
+});
+
+test('Genutzte Konten: alle mit einem Eintrag in irgendeinem Monat, auch mit „kein Wert“', () => {
+  const eintraege = [{ konten: { a: 1 } }, { konten: { b: null } }];
+  assert.deepEqual(genutzteKontoIds(eintraege, [{ id: 'a' }, { id: 'b' }, { id: 'c' }]), ['a', 'b']);
+});
+
+test('Veränderung: Vorzeichen und Ton; auf den Cent null ist neutral', () => {
+  assert.equal(fmtVeraenderung(5), `+${fmtEURFull(5)}`);
+  assert.equal(fmtVeraenderung(-5), fmtEURFull(-5));
+  assert.equal(fmtVeraenderung(0.004), fmtEURFull(0));
+  assert.equal(tonKlasse(1), 'ton-gut');
+  assert.equal(tonKlasse(-1), 'ton-schlecht');
+  assert.equal(tonKlasse(-0.004), 'ton-neutral');
+});
+
+test('CSV: Kopfzeile finden, Datumsreihenfolge und Dezimalzeichen erraten', () => {
+  const format = { spalteDatum: 'Datum', spalteBetrag: 'Betrag', trenner: ';', datumsfolge: 'TMJ', dezimal: ',' };
+  const t = tabelleFuer('Konto 1\nDatum;Betrag\n01.12.2026;5,00', format);
+  assert.deepEqual(t, { spalten: ['Datum', 'Betrag'], zeilen: [['01.12.2026', '5,00']] });
+  assert.equal(tabelleFuer('a;b\n1;2', format), null);
+  assert.equal(rateDatumsfolge(['2026-12-01']), 'JMT');
+  assert.equal(rateDatumsfolge(['12/31/2026']), 'MTJ');
+  assert.equal(rateDatumsfolge(['01.02.2026']), 'TMJ');
+  assert.equal(rateDezimal(['1.234,56', '-3,00']), ',');
+  assert.equal(rateDezimal(['1,234.56', '-3.00']), '.');
+});
+
+test('Farben und Symbole: unbekannte Angaben bekommen den Standard', () => {
+  assert.equal(normalizeDepotFarbe('rot'), 'rot');
+  assert.equal(normalizeDepotFarbe('pink'), 'gruen');
+  assert.equal(resolveFarbe('gelb'), 'var(--gelb)');
+  assert.equal(resolveFarbe(undefined), 'var(--blau)');
+  assert.equal(istIconKey('wallet'), true);
+  assert.equal(istIconKey('gibt-es-nicht'), false);
+  assert.equal(getKontoIcon('gibt-es-nicht'), getKontoIcon('wallet'));
+});

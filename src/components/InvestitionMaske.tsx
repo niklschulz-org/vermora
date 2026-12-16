@@ -6,7 +6,8 @@ import Arbeitsfenster, { MonatsWahl, SpeichernAktionen } from "./Arbeitsfenster.
 import { useMonatsMaske, feldEintraege } from "./useMonatsMaske.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getPositionIcon } from "../lib/iconKatalog.ts";
-import { round, farbeFuerPosition } from "../lib/berechnungen.ts";
+import { farbeFuerPosition } from "../lib/berechnungen.ts";
+import { investitionMitKauf } from "../lib/investition.ts";
 import Warnung from "./Warnung.tsx";
 
 interface Props {
@@ -41,7 +42,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
           const vorhanden = bestehenderEintrag && bestehenderEintrag.positionen[p.id];
           const erfasst = vorhanden && vorhanden.investition != null ? vorhanden.investition : null;
           const kauf = vorgabe?.[p.id];
-          if (kauf !== undefined) return [p.id, alsEingabe(round((erfasst ?? 0) + kauf, 2))];
+          if (kauf !== undefined) return [p.id, alsEingabe(investitionMitKauf(erfasst, kauf))];
           return [p.id, erfasst === null ? "" : alsEingabe(erfasst)];
         })
       )

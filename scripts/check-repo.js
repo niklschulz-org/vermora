@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Prüfskript gegen Datenlecks und private Angaben (s. CLAUDE.md).
+// Prüfskript gegen Datenlecks und private Angaben (s. CLAUDE.md), für die Doku-Verweise und dafür,
+// dass keine Rechenfunktion ohne Test bleibt.
 //
 // Geprüft werden nur Dateien, die Git übernehmen würde (versioniert oder neu,
 // nicht ignoriert). Verbotene Dateien werden allein am NAMEN erkannt und nie
@@ -96,6 +97,18 @@ for (const datei of dateien.filter((d) => d.endsWith('.md'))) {
     if (!/^\*\*Status:\*\* (Gültig|Überholt durch ADR \d{4}|Teilweise überholt durch ADR \d{4})/.test(status ?? '')) {
       melde(datei, 'Statuszeile fehlt oder ist ungültig');
     }
+  }
+}
+
+// 4. Jede exportierte Funktion in src/lib braucht einen Test (docs/testkonzept.md, T7). Geprüft wird,
+// ob ihr Name in einer Datei unter tests/ vorkommt. Die Mindestabdeckung prüft `npm test`.
+const testText = dateien.filter((d) => /^tests\/.*\.js$/.test(d)).map((d) => readFileSync(d, 'utf8')).join('\n');
+const EXPORTIERTE_FUNKTION =
+  /^export (?:async )?function ([A-Za-z0-9_]+)|^export const ([A-Za-z0-9_]+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z0-9_]+)\s*(?::[^=]*?)?=>/gm;
+for (const datei of dateien.filter((d) => /^src\/lib\/.*\.ts$/.test(d))) {
+  for (const treffer of readFileSync(datei, 'utf8').matchAll(EXPORTIERTE_FUNKTION)) {
+    const name = treffer[1] ?? treffer[2];
+    if (!new RegExp(`\\b${name}\\b`).test(testText)) melde(datei, `Funktion ohne Test: ${name}`);
   }
 }
 

@@ -2,6 +2,19 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-16 (Version 0.10.1: Testkonzept T3 bis T8)
+
+### Fixed
+- Eingabefelder: „1e3“, „0x10“ oder „Infinity“ wurden als Zahl angenommen („Infinity“ still als „kein Wert“ gespeichert). Jetzt erscheint die Fehlermeldung.
+
+### Added
+- Tests für die Rundreise der Eingabe (T3), für Export und Import ohne Abweichung (T4), für die aus den Bildschirmteilen herausgezogenen Rechnungen (T5) und direkte Tests für bisher nur indirekt geprüfte Funktionen.
+- Sperren (T7): Die Projektprüfung schlägt fehl, wenn eine exportierte Funktion in `src/lib/` in keinem Test vorkommt; `npm test` verlangt eine Mindestabdeckung für `src/lib/` und `src/daten/`.
+- `npm run gegenprobe` (T8): baut 12 Fehler in eine Kopie ein und prüft, dass die Tests jeden bemerken.
+
+### Changed
+- Neuer Kontostand aus CSV, Summen im Rebalancing-Rechner und Übernahme als Investition werden in `src/lib/` gerechnet statt in den Bildschirmteilen. Verhalten unverändert.
+
 ## 2026-12-16 (Version 0.10.0: Leere Position neben einem Depotstand)
 
 ### Changed

@@ -1,4 +1,4 @@
-import { bekannterWert, istDepotUnvollstaendig } from "./berechnungen.ts";
+import { bekannterWert, istDepotUnvollstaendig, round } from "./berechnungen.ts";
 import type { Eintrag } from "./typen.ts";
 
 export interface VerlaufsZeile {
@@ -66,3 +66,6 @@ export const berechnePositionInvestitionsVerlauf = (entries: readonly Eintrag[],
       return p && p.investition ? p.investition : 0;
     }
   );
+
+// Übernahme eines Kaufs aus dem Rechner: zum schon Erfassten des Monats addiert, auf den Cent gerundet.
+export const investitionMitKauf = (erfasst: number | null, kauf: number): number => round((erfasst ?? 0) + kauf, 2);

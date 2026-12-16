@@ -41,3 +41,8 @@ export function bisherigerKontostand(entries: readonly Eintrag[], kontoId: strin
   }
   return wert;
 }
+
+// Neuer Kontostand beim CSV-Abgleich: letzter bekannter Stand + Umsätze des Monats. Ohne bekannten
+// Vormonatsstand (`null`) wird nicht gerechnet.
+export const kontostandNachUmsaetzen = (bisher: Kontostand, saldo: number): number | null =>
+  bisher === null ? null : bisher + saldo;
