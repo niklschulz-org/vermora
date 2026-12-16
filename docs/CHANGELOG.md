@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-15 (Leere Position neben einem Depotstand)
+## 2026-12-16 (Version 0.10.0: Leere Position neben einem Depotstand)
 
 ### Changed
 - Steht im Depot eines Monats ein Stand, braucht jede Position mit Investition auch Anteile und Kurs. Sonst lässt sich der Bestand nicht speichern (mit Meldung, welche Position was braucht); ein solcher Monat aus alten Daten zählt nicht in die Berechnungen ([ADR 0016](decisions/0016-leere-position-im-depot.md)). Reine Investitionen ohne Depotstand im Monat bleiben möglich.
