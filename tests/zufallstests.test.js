@@ -85,7 +85,8 @@ eigenschaft('Übersicht: Gesamt = Depot + Konten (Lücke zählt 0), alle Zahlen 
 eigenschaft('Übersicht: Depot, Konten und Gesamt stimmen mit den Rohdaten überein', ({ konten, eintraege }) => {
   const { fullData } = uebersichtsDaten(eintraege, konten);
   const zeilen = eintraege.filter(verlaesslich);
-  const depot = erwarteteSerie(zeilen.map((e) => rund2(depotSumme(e))));
+  // Ohne erfassten Depotwert steht im Diagramm eine Lücke (ADR 0017).
+  const depot = erwarteteSerie(zeilen.map((e) => (Object.values(e.positionen).some(hatBeide) ? rund2(depotSumme(e)) : null)));
   const kontenSerie = erwarteteSerie(zeilen.map((e) => rund2(kontenSumme(e))));
   fullData.forEach((z, i) => {
     assert.equal(z.Depot, depot[i], `${z.monat} Depot`);

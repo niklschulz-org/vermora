@@ -2,7 +2,7 @@
 // jede exportierte Funktion in src/lib braucht einen Test, das Prüfskript achtet darauf).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bekannterWert, positionsWert, luckenImDepot, depotWertOderNull, gesamtWertOderNull } from '../src/lib/berechnungen.ts';
+import { bekannterWert, positionsWert, luckenImDepot, depotWertOderNull, gesamtWertOderNull, kontenGesamtOderNull, hatDepotWert } from '../src/lib/berechnungen.ts';
 import { tabelleFuer, rateDatumsfolge, rateDezimal } from '../src/lib/csvFormat.ts';
 import { normalizeDepotFarbe } from '../src/lib/farbKeys.ts';
 import { resolveFarbe } from '../src/lib/farben.ts';
@@ -40,6 +40,23 @@ test('Tabellenwerte: unvollständiger Monat zeigt keinen Depot- und Gesamtwert',
   assert.equal(gesamtWertOderNull(voll), 200);
   assert.equal(depotWertOderNull(luecke), null);
   assert.equal(gesamtWertOderNull(luecke), null);
+});
+
+test('Tabellenwerte: ohne einen einzigen Wert ist die Summe „kein Wert“, nicht 0 (ADR 0017)', () => {
+  const nurInvestition = { konten: {}, positionen: { a: p(null, null, 300) } };
+  assert.equal(hatDepotWert(nurInvestition), false);
+  assert.equal(depotWertOderNull(nurInvestition), null);
+  assert.equal(kontenGesamtOderNull(nurInvestition), null);
+  assert.equal(gesamtWertOderNull(nurInvestition), null);
+  assert.equal(kontenGesamtOderNull({ konten: { g: null } }), null);
+});
+
+test('Tabellenwerte: eingetragene Nullen bleiben 0, ein leeres Depot lässt Gesamt stehen', () => {
+  assert.equal(kontenGesamtOderNull({ konten: { g: 0 } }), 0);
+  assert.equal(depotWertOderNull({ positionen: { a: p(0, 50) } }), 0);
+  const nurKonten = { konten: { g: 100 }, positionen: {} };
+  assert.equal(depotWertOderNull(nurKonten), null);
+  assert.equal(gesamtWertOderNull(nurKonten), 100);
 });
 
 test('Monat: Konten-Werte, irgendwelche Werte, verlässlich', () => {

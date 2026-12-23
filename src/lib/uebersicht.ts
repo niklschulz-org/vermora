@@ -1,4 +1,4 @@
-import { round, depotWert, kontenGesamt, gesamtWert, jahrVon } from "./berechnungen.ts";
+import { round, depotWert, hatDepotWert, kontenGesamt, gesamtWert, jahrVon } from "./berechnungen.ts";
 import { hatKontenWerte, verlaesslicheMonate } from "./monatsauswahl.ts";
 import type { Eintrag, Konto } from "./typen.ts";
 
@@ -67,7 +67,8 @@ export function uebersichtsDaten(entries: readonly Eintrag[], konten: readonly K
   const fullData = chartEntries.map((e) => {
     const row: ChartZeile = {
       monat: e.monat,
-      Depot: round(depotWert(e), 2),
+      // Ohne erfassten Depotwert bleibt im Diagramm eine Lücke statt einer 0 (ADR 0017).
+      Depot: hatDepotWert(e) ? round(depotWert(e), 2) : null,
       Konten: round(kontenGesamt(e), 2),
       Gesamt: round(gesamtWert(e), 2),
     };

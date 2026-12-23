@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-23 (Version 0.11.0: Summen ohne Wert)
+
+### Changed
+- Monatstabellen: Eine Summe ohne einen einzigen erfassten Wert zeigt „–“ statt 0,00 €. Im Diagramm hat die Depot-Linie in Monaten ohne Depotwert eine Lücke statt auf null zu fallen ([ADR 0017](decisions/0017-summen-ohne-wert.md)).
+
 ## 2026-12-23 (Version 0.10.2: Wertachse der Diagramme)
 
 ### Fixed

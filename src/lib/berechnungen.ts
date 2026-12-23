@@ -61,12 +61,23 @@ export const kontenGesamt = (entry: Partial<Pick<Eintrag, "konten">>): number =>
 export const gesamtWert = (entry: Partial<Pick<Eintrag, "konten" | "positionen">>): number =>
   depotWert(entry) + kontenGesamt(entry);
 
-// Für Tabellen: Ein unvollständiger Monat zeigt keinen Depot- und keinen Gesamtwert („–“).
+/** Ist im Depot mindestens ein Wert erfasst (Anteile und Kurs)? Eine eingetragene 0 zählt als Wert. */
+export const hatDepotWert = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
+  Object.values(entry.positionen || {}).some((p) => bekannterWert(p) !== null);
+
+const hatKontoWert = (entry: Partial<Pick<Eintrag, "konten">>): boolean =>
+  Object.values(entry.konten || {}).some((v) => v != null);
+
+// Für Tabellen (ADR 0017): Eine Summe ohne einen einzigen Wert ist „kein Wert“ („–“), nicht 0.
+// Ein unvollständiger Monat zeigt außerdem keinen Depot- und keinen Gesamtwert.
 export const depotWertOderNull = (entry: Partial<Pick<Eintrag, "positionen">>): number | null =>
-  istDepotUnvollstaendig(entry) ? null : depotWert(entry);
+  istDepotUnvollstaendig(entry) || !hatDepotWert(entry) ? null : depotWert(entry);
+
+export const kontenGesamtOderNull = (entry: Partial<Pick<Eintrag, "konten">>): number | null =>
+  hatKontoWert(entry) ? kontenGesamt(entry) : null;
 
 export const gesamtWertOderNull = (entry: Partial<Pick<Eintrag, "konten" | "positionen">>): number | null =>
-  istDepotUnvollstaendig(entry) ? null : gesamtWert(entry);
+  istDepotUnvollstaendig(entry) || (!hatDepotWert(entry) && !hatKontoWert(entry)) ? null : gesamtWert(entry);
 
 /** Zweistelliges Jahr eines Monats, z. B. "Jun 26" -> "26". */
 export const jahrVon = (monat: string): string | undefined => monat.split(" ")[1];

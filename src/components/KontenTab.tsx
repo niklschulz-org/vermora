@@ -1,4 +1,4 @@
-import { kontenGesamt, farbeFuerKonto } from "../lib/berechnungen.ts";
+import { kontenGesamtOderNull, farbeFuerKonto } from "../lib/berechnungen.ts";
 import { kontenKennzahlen } from "../lib/kontenKennzahlen.ts";
 import { genutzteKontoIds } from "../lib/uebersicht.ts";
 import { getKontoIcon } from "../lib/iconKatalog.ts";
@@ -36,7 +36,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
           Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
         </LeerHinweis>
         <Karte titel="Monatsübersicht">
-          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamt} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
+          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamtOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
         </Karte>
       </div>
     );
@@ -75,7 +75,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
         <MonatsTabelle
           entries={entries}
           spalten={tabellenSpalten}
-          gesamtFn={kontenGesamt}
+          gesamtFn={kontenGesamtOderNull}
           editable={true}
           onEdit={onEditEntry}
           onDelete={onDeleteEntry}

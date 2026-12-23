@@ -81,7 +81,7 @@ test('Diagrammdaten der Übersicht', () => {
     // Altkonto: 0 direkt nach einem Wert bleibt als Punkt, danach Lücke
     { monat: 'Jan 26', Depot: 1860, Konten: 3950, Gesamt: 5810, giro: -50, tagesgeld: 4000, altkonto: 0 },
     // unfertiger Monat: fehlendes Tagesgeld erscheint als 0 neben einem Wert, Depot 0 neben einem Wert
-    { monat: 'Feb 26', Depot: 0, Konten: 800, Gesamt: 800, giro: 800, tagesgeld: 0, altkonto: null },
+    { monat: 'Feb 26', Depot: null, Konten: 800, Gesamt: 800, giro: 800, tagesgeld: 0, altkonto: null },
     { monat: 'Apr 26', Depot: 1500, Konten: 5000, Gesamt: 6500, giro: 900, tagesgeld: 4100, altkonto: null },
   ]);
 });
