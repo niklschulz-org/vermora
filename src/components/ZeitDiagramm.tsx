@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import CustomTooltip from "./CustomTooltip.tsx";
-import { berechneAchsenTicks, type ChartZeile } from "../lib/uebersicht.ts";
+import { berechneAchsenTicks, berechneWertTicks, type ChartZeile } from "../lib/uebersicht.ts";
+import { fmtAchse } from "../lib/format.ts";
 
 // Flächendiagramm über die Monate, für beide Diagramme der Übersicht.
 
@@ -31,13 +32,15 @@ interface Props {
 // CSS-Variable – Wert entspricht --schrift-klein (src/styles/tokens.css).
 const DIAGRAMM_SCHRIFT = 12;
 const DIAGRAMM_SCHRIFTART = "IBM Plex Sans";
-// Wertachse beider Diagramme: Tausender als „T“, die Null bleibt leer.
+// Breite der Wertachse.
+const Y_ACHSE_BREITE = 34;
+// Wertachse beider Diagramme: Lage und Text der Hilfslinien kommen aus src/lib/.
 const WERT_ACHSE = {
   tick: { fontSize: DIAGRAMM_SCHRIFT, fill: "var(--ink-soft)", fontFamily: DIAGRAMM_SCHRIFTART },
   axisLine: false,
   tickLine: false,
-  tickFormatter: (v: number) => (v === 0 ? "" : `${Math.round(v / 1000)}T`),
-  width: 34,
+  tickFormatter: fmtAchse,
+  width: Y_ACHSE_BREITE,
 };
 
 // Eigener Tick-Renderer statt XAxis' `interval`/`ticks`-Props: Recharts leitet aus diesen Props
@@ -85,10 +88,9 @@ function useBreite(): [(el: HTMLElement | null) => void, number] {
 }
 
 // Abstand von Beschriftung zu Beschriftung („Feb 26“ bei 12 px ≈ 45 px breit, dazu Luft); links
-// belegt die Y-Achse 34 px, rechts bleiben 8 px Rand. Erste und letzte Beschriftung stehen an den
+// belegt die Y-Achse ihren Platz, rechts bleiben 8 px Rand. Erste und letzte Beschriftung stehen an den
 // Rändern des Zeichenbereichs, dazwischen liegen so viele, wie mit diesem Abstand hineinpassen.
 const BESCHRIFTUNG_ABSTAND = 80;
-const Y_ACHSE_BREITE = 34;
 const RAND_RECHTS = 8;
 const maxBeschriftungen = (breite: number) =>
   Math.max(2, Math.floor((breite - Y_ACHSE_BREITE - RAND_RECHTS) / BESCHRIFTUNG_ABSTAND) + 1);
@@ -100,6 +102,8 @@ export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSum
   // Nur die Beschriftung der X-Achse wird reduziert — die Datenpunkte selbst bleiben alle erhalten,
   // damit die Linien nicht verfälscht werden.
   const ticks = new Set(berechneAchsenTicks(monate, maxBeschriftungen(breite)));
+  const wertTicks = berechneWertTicks(daten, serien.map((s) => s.key), gestapelt);
+  const wertBereich: [number, number] = [wertTicks[0] ?? 0, wertTicks.at(-1) ?? 0];
   return (
     <div className={hoch ? "diagramm-flaeche diagramm-flaeche-hoch" : "diagramm-flaeche"}><div className="diagramm-innen" ref={ref}>
       <ResponsiveContainer width="100%" height="100%">
@@ -115,7 +119,7 @@ export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSum
           <CartesianGrid vertical={false} stroke="var(--paper-line)" />
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticks} monate={monate} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
-          <YAxis {...WERT_ACHSE} />
+          <YAxis {...WERT_ACHSE} ticks={wertTicks} domain={wertBereich} interval={0} />
           <Tooltip content={<CustomTooltip mitSumme={mitSumme} />} />
           {serien.map((s) => (
             <Area key={s.key} type="linear" dataKey={s.key} name={s.name} {...(gestapelt ? { stackId: "1" } : {})}

@@ -121,3 +121,31 @@ export function zeitraumDaten(fullData: ChartZeile[], zeitraum: string, last: { 
 
 // Anteil in Prozent am Gesamtvermögen (Kacheln „Liquidität“/„Depot“); bei Gesamt 0: 0.
 export const anteilAmGesamt = (teil: number, gesamt: number): number => (gesamt ? (teil / gesamt) * 100 : 0);
+
+/**
+ * Lage der Hilfslinien an der Wertachse: immer in glatten Schritten (1, 2 oder 5 mal eine
+ * Zehnerstelle), mindestens 1.000, höchstens etwa fünf Abstände. Die Null ist dabei, negative Werte werden mit abgedeckt.
+ * Bei gestapelten Flächen zählt jede Zwischensumme, weil jede als Linie gezeichnet wird.
+ */
+export function berechneWertTicks(daten: ChartZeile[], felder: string[], gestapelt = false): number[] {
+  let unten = 0;
+  let oben = 0;
+  for (const zeile of daten) {
+    let summe = 0;
+    for (const feld of felder) {
+      const wert = zeile[feld];
+      if (typeof wert !== "number") continue;
+      summe = gestapelt ? summe + wert : wert;
+      unten = Math.min(unten, summe);
+      oben = Math.max(oben, summe);
+    }
+  }
+  // Unter 1.000 wird nicht geteilt: „1T“ ist die kleinste Beschriftung.
+  const roh = Math.max(1000, (oben - unten) / 5);
+  const stelle = 10 ** Math.floor(Math.log10(roh));
+  const faktor = [1, 2, 5].find((n) => roh <= n * stelle) ?? 10;
+  const schritt = faktor * stelle;
+  const erster = Math.floor(unten / schritt);
+  const letzter = Math.max(Math.ceil(oben / schritt), erster + 1);
+  return Array.from({ length: letzter - erster + 1 }, (_, i) => (erster + i) * schritt);
+}

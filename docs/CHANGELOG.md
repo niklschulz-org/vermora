@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-23 (Version 0.10.2: Wertachse der Diagramme)
+
+### Fixed
+- Diagramme der Übersicht: Die Beschriftung der Wertachse war auf ganze Tausender gerundet („3T“ für 2.500 €). Die Hilfslinien liegen jetzt in glatten Schritten von mindestens 1.000 €.
+
 ## 2026-12-16 (Version 0.10.1: Testkonzept T3 bis T8)
 
 ### Fixed

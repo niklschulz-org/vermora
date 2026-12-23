@@ -29,3 +29,7 @@ export const fmtZeitpunkt = (iso: string | null | undefined): string | null => {
 
 export const fmtDatumLang = (date: Date): string =>
   date.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+
+/** Beschriftung der Wertachse: Tausender als „T“, Null leer. Die Hilfslinien liegen auf ganzen Tausendern. */
+export const fmtAchse = (n: number): string =>
+  n === 0 ? "" : `${n / 1000}T`;
