@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-23 (Version 0.11.1: Paket-Updates)
+
+### Changed
+- lucide-react 1.94.0, vite 8.4.4, TypeScript 7.1.2, @types/react 19.3.4. Verhalten unverändert.
+
 ## 2026-12-23 (Version 0.11.0: Summen ohne Wert)
 
 ### Changed
