@@ -50,12 +50,18 @@ export default function App() {
   const [backupHinweis, setBackupHinweis] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung; warnung: ImportWarnung | null } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inhaltRef = useRef<HTMLElement>(null);
+  // Am Mac scrollt das Fenster, am iPhone nur der Inhaltsbereich (src/styles/iphone.css).
+  const nachOben = () => {
+    window.scrollTo(0, 0);
+    inhaltRef.current?.scrollTo(0, 0);
+  };
 
   // Seite folgt der Adresse, falls diese von außen geändert wird (z. B. Lesezeichen, Zurück).
   useEffect(() => {
     const beiAdresse = () => {
       setSeite(seiteAusAdresse(window.location.hash));
-      window.scrollTo(0, 0);
+      nachOben();
     };
     window.addEventListener("hashchange", beiAdresse);
     return () => window.removeEventListener("hashchange", beiAdresse);
@@ -99,7 +105,7 @@ export default function App() {
   const waehleSeite = (neu: Seite) => {
     setSeite(neu);
     // Eine neu geöffnete Seite beginnt immer ganz oben, nicht an der Scroll-Position der vorigen.
-    window.scrollTo(0, 0);
+    nachOben();
     const { pathname, search } = window.location;
     window.history.replaceState(null, "", `${pathname}${search}${adresseFuerSeite(neu)}`);
   };
@@ -187,7 +193,7 @@ export default function App() {
         onChange={handleImportPick}
       />
 
-      <main className="app-inhalt">
+      <main className="app-inhalt" ref={inhaltRef}>
         <header className="seiten-kopf">
           {seite === "einstellungen" && (
             <button type="button" className="kopf-zurueck" onClick={() => waehleSeite("mehr")} aria-label="Zurück zu Mehr">

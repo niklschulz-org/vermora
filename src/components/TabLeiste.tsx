@@ -15,6 +15,7 @@ export default function TabLeiste({ seite, onSeite }: { seite: Seite; onSeite: (
 
   return (
     <>
+      <div className="kopf-verlauf" aria-hidden="true" />
       <div className="tab-verlauf" aria-hidden="true" />
       <nav className="tab-leiste" aria-label="Hauptmenü" data-tab={index}>
         <div className={`tab-zeiger ${verlauf.nachRechts ? "nach-rechts" : "nach-links"}`} aria-hidden="true" />

@@ -2,7 +2,7 @@
    Safe-Areas sind die Ränder, die Kamera-Aussparung und Home-Balken freihalten. */
 
 /* Am Mac unsichtbar. */
-.tab-leiste, .tab-verlauf, .seiten-kopf .kopf-neu, .kopf-zurueck { display: none; }
+.tab-leiste, .tab-verlauf, .kopf-verlauf, .seiten-kopf .kopf-neu, .kopf-zurueck { display: none; }
 .seiten-titel { display: contents; }
 
 .mehr-zeile {
@@ -25,9 +25,34 @@
 .mehr-zeile + .mehr-zeile { border-top: 1px solid var(--paper-line); }
 
 @media (max-width: 767px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  /* Nicht das Dokument scrollt, sondern nur der Inhalt: Sonst läuft er unter die Statusleiste, und
+     iOS zeichnet Überschrift und „+“ dort weich (ADR 0019). Keine Höhen in vh: In der installierten
+     App zählt 100vh die Statusleiste mit, dann ließe sich zusätzlich das Dokument schieben. */
+  body { overflow: hidden; }
+  #root { min-height: 0; }
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+  }
   .sidebar { display: none; }
+  .app-inhalt > * { flex-shrink: 0; }
+  /* Inhalt läuft oben weich aus, statt hart abgeschnitten zu werden. Nur Farbe, kein Weichzeichner. */
+  .kopf-verlauf {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: env(safe-area-inset-top);
+    height: var(--abstand-3);
+    background: linear-gradient(var(--hintergrund), transparent);
+    pointer-events: none;
+    z-index: var(--ebene-sidebar);
+  }
   .app-inhalt {
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding-top: calc(var(--abstand-4) + env(safe-area-inset-top));
     padding-left: calc(var(--abstand-3) + env(safe-area-inset-left));
     padding-right: calc(var(--abstand-3) + env(safe-area-inset-right));

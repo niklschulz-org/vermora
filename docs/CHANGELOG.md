@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-27 (Scharfe Überschriften am iPhone, noch nicht veröffentlicht)
+
+### Fixed
+- Beim Scrollen verschwammen Überschrift und „+“ unter der Statusleiste. Am iPhone scrollt jetzt nur noch der Inhalt darunter ([ADR 0019](decisions/0019-iphone-nur-inhalt-scrollt.md)).
+
 ## 2026-12-27 (Version 0.12.0: iPhone-Gerüst)
 
 ### Added
