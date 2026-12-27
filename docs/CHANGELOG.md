@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-27 (Hauptseiten am iPhone, noch nicht veröffentlicht)
+
+### Changed
+- Depot: erst „Entwicklung“ und „Rendite“, dann die Positionen (Mac und iPhone).
+- Am iPhone: Konten als Liste, Positionen in einer Karte, Monatsübersicht zugeklappt mit aufklappbaren Monaten ([ADR 0020](decisions/0020-iphone-aufbau-der-hauptseiten.md)).
+
 ## 2026-12-27 (Version 0.13.0: Entwicklung in Konten und Depot)
 
 ### Added

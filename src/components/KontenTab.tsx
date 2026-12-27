@@ -4,10 +4,11 @@ import { genutzteKontoIds } from "../lib/uebersicht.ts";
 import { getKontoIcon } from "../lib/iconKatalog.ts";
 import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
-import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
+import KontoListe from "./KontoListe.tsx";
+import MonatsUebersicht, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Konto } from "../lib/typen.ts";
-import Karte from "./Karte.tsx";
 import LeerHinweis from "./LeerHinweis.tsx";
+import useIstIPhone from "./useIstIPhone.ts";
 import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
 import { kontenVerlauf } from "../lib/verlauf.ts";
 
@@ -21,6 +22,8 @@ interface Props {
 }
 
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
+  const iphone = useIstIPhone();
+
   if (entries.length === 0) {
     return (
       <LeerHinweis>
@@ -35,11 +38,9 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     return (
       <div className="seiten-raster">
         <LeerHinweis>
-          Noch keine Konto-Werte erfasst. Über den Stift bei einem Monat unten lassen sich welche nachtragen.
+          Noch keine Konto-Werte erfasst. Über {iphone ? "„Bearbeiten“" : "den Stift"} bei einem Monat unten lassen sich welche nachtragen.
         </LeerHinweis>
-        <Karte titel="Monatsübersicht">
-          <MonatsTabelle entries={entries} spalten={[]} gesamtFn={kontenGesamtOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
-        </Karte>
+        <MonatsUebersicht entries={entries} spalten={[]} gesamtFn={kontenGesamtOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
       </div>
     );
   }
@@ -61,7 +62,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     <div className="seiten-raster">
       <KopfKarte betrag={gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Kontostand über alle Konten" />
 
-      <div className="accounts-row">
+      <KontoListe>
         {konten
           .filter((k) => k.aktiv)
           .map((k) => (
@@ -74,22 +75,20 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
               vormonat={prevEntry.konten[k.id] ?? 0}
             />
           ))}
-      </div>
+      </KontoListe>
 
       <div className="diagramm-raster">
         <EntwicklungsKarte kennung="konten" daten={verlauf.zeilen} serien={serien} />
       </div>
 
-      <Karte titel="Monatsübersicht">
-        <MonatsTabelle
-          entries={entries}
-          spalten={tabellenSpalten}
-          gesamtFn={kontenGesamtOderNull}
-          editable={true}
-          onEdit={onEditEntry}
-          onDelete={onDeleteEntry}
-        />
-      </Karte>
+      <MonatsUebersicht
+        entries={entries}
+        spalten={tabellenSpalten}
+        gesamtFn={kontenGesamtOderNull}
+        editable={true}
+        onEdit={onEditEntry}
+        onDelete={onDeleteEntry}
+      />
     </div>
   );
 }

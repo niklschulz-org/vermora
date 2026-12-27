@@ -62,7 +62,8 @@ Alle in `src/components/`.
 | `KontoKarte`, `PositionsKarte` | Ein Konto bzw. eine Position |
 | `Kennzahl` | Wert mit Beschriftung, in einer `.kennzahl-reihe` |
 | `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken |
-| `MonatsTabelle` | Monatswerte mit Jahreswahl |
+| `MonatsTabelle` | Karte „Monatsübersicht“: am Mac Tabelle, am iPhone aufklappbar |
+| `KontoListe` | Kontokarten: am Mac nebeneinander, am iPhone eine Liste |
 | `LeerHinweis` | Karte, solange Daten fehlen |
 | `TabLeiste` | Schwebende Glas-Leiste am iPhone ([ADR 0018](decisions/0018-glas-leiste-am-iphone.md)) |
 | `MehrSeite` | Seite „Mehr“: Werkzeuge, Sicherung, Einstellungen |

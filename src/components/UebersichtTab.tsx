@@ -8,10 +8,10 @@ import { vergleichMitVormonat } from "../lib/vergleich.ts";
 import { getKontoIcon } from "../lib/iconKatalog.ts";
 import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
-import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
+import KontoListe from "./KontoListe.tsx";
+import MonatsUebersicht, { type Spalte } from "./MonatsTabelle.tsx";
 import type { ChartZeile } from "../lib/uebersicht.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
-import Karte from "./Karte.tsx";
 import LeerHinweis from "./LeerHinweis.tsx";
 import Legende from "./Legende.tsx";
 import Kennzahl from "./Kennzahl.tsx";
@@ -95,11 +95,11 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
       )}
       </KopfKarte>
 
-      <div className="accounts-row">
+      <KontoListe>
         {accounts.map((a) => (
           <KontoKarte key={a.key} label={a.label} Symbol={a.icon} farbe={a.color} wert={a.val} vormonat={a.prevVal} />
         ))}
-      </div>
+      </KontoListe>
 
       <div className="diagramm-raster">
       <EntwicklungsKarte kennung="g" daten={fullData} serien={serienEntwicklung} />
@@ -121,14 +121,12 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
       </section>
       </div>
 
-      <Karte titel="Monatsübersicht">
-      <MonatsTabelle
+      <MonatsUebersicht
         entries={entries}
         spalten={tabellenSpalten}
         gesamtFn={gesamtWertOderNull}
         editable={false}
       />
-      </Karte>
     </div>
   );
 }

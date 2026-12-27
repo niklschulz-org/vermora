@@ -144,6 +144,67 @@
   .tab-reiter[aria-current="page"] { color: var(--btn-secondary-text); }
   .tab-reiter:active { transform: scale(0.96); }
 
+  /* Konten als Zeilen einer Karte: links Symbol und Name, rechts Wert und Veränderung (Plan 7.9). */
+  .konto-liste { overflow: hidden; }
+  .konto-liste > .account-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--abstand-3);
+    padding: var(--abstand-3) var(--abstand-4);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-align: right;
+  }
+  .konto-liste > .account-card + .account-card { border-top: 1px solid var(--paper-line); }
+  .konto-liste .account-head { grid-row: span 2; margin: 0; text-align: left; }
+  .konto-liste .account-value { font-size: var(--schrift-betont); margin: 0; }
+
+  /* Depot-Positionen gemeinsam in einer Karte. */
+  .positionen-liste > .account-card {
+    padding: var(--abstand-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .positionen-liste > .account-card + .account-card { margin-top: var(--abstand-4); border-top: 1px solid var(--paper-line); }
+  .pos-investition, .monats-details dl { margin: var(--abstand-2) 0 0; font-size: var(--schrift-text); }
+  .pos-investition div, .monats-details dl div { display: flex; justify-content: space-between; gap: var(--abstand-3); padding: var(--abstand-1) 0; }
+  .pos-investition dt, .monats-details dt { color: var(--ink-soft); }
+  .pos-investition dd, .monats-details dd { margin: 0; }
+
+  /* Monatsübersicht: zugeklappt, darin je Monat aufklappbar. */
+  .monats-liste { overflow: hidden; }
+  .monats-liste h2 { margin: 0; }
+  .monats-liste .year-nav { justify-content: center; margin: 0; border-top: 1px solid var(--paper-line); }
+  .monats-kopf, .monats-zeile {
+    display: flex;
+    align-items: center;
+    gap: var(--abstand-3);
+    width: 100%;
+    min-height: var(--hoehe-touch);
+    padding: var(--abstand-2) var(--abstand-4);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-family: var(--schrift-art);
+    font-size: var(--schrift-text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .monats-kopf { min-height: var(--hoehe-zeile); }
+  .monats-kopf > span, .monats-zeile > span:first-child { flex: 1; margin: 0; }
+  .monats-kopf svg, .monats-zeile svg { flex: none; color: var(--ink-soft); transition: transform var(--dauer-kurz); }
+  .monats-kopf[aria-expanded="true"] svg, .monats-zeile[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .monats-eintrag { border-top: 1px solid var(--paper-line); }
+  .monats-summe { font-weight: var(--gewicht-stark); }
+  .monats-details { padding: 0 var(--abstand-4) var(--abstand-3); background: var(--paper); }
+  .monats-details dl { margin: 0; padding: var(--abstand-2) 0; }
+  .monats-knoepfe { display: flex; gap: var(--abstand-2); }
+
   /* Fenster halten Abstand zu Aussparung und Home-Balken. */
   .modal-overlay {
     padding-top: calc(var(--abstand-5) + env(safe-area-inset-top));

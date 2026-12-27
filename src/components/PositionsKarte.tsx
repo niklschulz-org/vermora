@@ -1,4 +1,5 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
+import type { ReactNode } from "react";
 import type { PositionMitAnteil } from "../lib/depotKennzahlen.ts";
 import Avatar from "./Avatar.tsx";
 import Geldbetrag from "./Geldbetrag.tsx";
@@ -6,7 +7,7 @@ import Geldbetrag from "./Geldbetrag.tsx";
 // Karte für eine Depot-Position (Plan 7.5): Wert, Anteile, Kurs und Anteil am Depot mit Zielmarke.
 // Das Ziel steht zusätzlich als Text unter dem Balken, nicht nur beim Darüberfahren (ADR 0009).
 
-export default function PositionsKarte({ p }: { p: PositionMitAnteil }) {
+export default function PositionsKarte({ p, children }: { p: PositionMitAnteil; children?: ReactNode }) {
   const Symbol = p.icon;
   return (
     <div className="account-card">
@@ -30,6 +31,7 @@ export default function PositionsKarte({ p }: { p: PositionMitAnteil }) {
         {fmtPct(p.anteilAmDepot)} des Depots
         {p.zielAnteil !== null && ` · Ziel ${fmtPct(p.zielAnteil)}`}
       </div>
+      {children}
     </div>
   );
 }
