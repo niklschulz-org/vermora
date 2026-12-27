@@ -59,8 +59,9 @@
     padding-bottom: calc(var(--hoehe-leiste) + var(--abstand-8) + env(safe-area-inset-bottom));
   }
 
-  /* Kopfzeile eingerückt: Überschrift und „+“ stehen bündig mit den Inhalten der Karten darunter. */
-  .seiten-kopf { flex-wrap: nowrap; align-items: center; gap: var(--abstand-2); padding: 0 var(--abstand-4); }
+  /* Kopfzeile: Überschrift kleiner als am Mac und mit 16 px Abstand zum Rand (12 px Seite + 4 px). */
+  .seiten-kopf { flex-wrap: nowrap; align-items: center; gap: var(--abstand-2); padding: 0 var(--abstand-1); }
+  .seiten-kopf h1 { font-size: var(--schrift-kennzahl); }
   .seiten-titel { display: block; flex: 1; min-width: 0; }
   .seiten-stand { text-align: left; }
   .seiten-kopf .kopf-neu, .kopf-zurueck {
