@@ -1,0 +1,134 @@
+/* --- iPhone (Plan 7.8, ADR 0018): Tab-Leiste statt Sidebar, „+“ oben rechts, Safe-Areas ---
+   Safe-Areas sind die Ränder, die Kamera-Aussparung und Home-Balken freihalten. */
+
+/* Am Mac unsichtbar. */
+.tab-leiste, .tab-verlauf, .seiten-kopf .kopf-neu, .kopf-zurueck { display: none; }
+.seiten-titel { display: contents; }
+
+.mehr-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  width: 100%;
+  min-height: var(--hoehe-zeile);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--schrift-art);
+  font-size: var(--schrift-betont);
+  text-align: left;
+  cursor: pointer;
+}
+.mehr-zeile span { flex: 1; }
+.mehr-zeile svg { flex: none; color: var(--ink-soft); }
+.mehr-zeile + .mehr-zeile { border-top: 1px solid var(--paper-line); }
+
+@media (max-width: 767px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .sidebar { display: none; }
+  .app-inhalt {
+    padding-top: calc(var(--abstand-4) + env(safe-area-inset-top));
+    padding-left: calc(var(--abstand-3) + env(safe-area-inset-left));
+    padding-right: calc(var(--abstand-3) + env(safe-area-inset-right));
+    padding-bottom: calc(var(--hoehe-leiste) + var(--abstand-8) + env(safe-area-inset-bottom));
+  }
+
+  .seiten-kopf { flex-wrap: nowrap; align-items: center; gap: var(--abstand-2); }
+  .seiten-titel { display: block; flex: 1; min-width: 0; }
+  .seiten-stand { text-align: left; }
+  .seiten-kopf .kopf-neu, .kopf-zurueck {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--hoehe-touch);
+    height: var(--hoehe-touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--rundung-voll);
+    cursor: pointer;
+  }
+  .seiten-kopf .kopf-neu { background: var(--btn-primary-bg); color: var(--auf-farbe); }
+  .kopf-zurueck { background: none; color: var(--btn-primary-bg); }
+
+  .tab-verlauf {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--hoehe-verlauf);
+    background: linear-gradient(transparent, var(--hintergrund));
+    pointer-events: none;
+    z-index: var(--ebene-sidebar);
+  }
+  .tab-leiste {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: calc(var(--abstand-4) + env(safe-area-inset-left));
+    right: calc(var(--abstand-4) + env(safe-area-inset-right));
+    bottom: calc(var(--abstand-2) + env(safe-area-inset-bottom));
+    height: var(--hoehe-leiste);
+    padding: var(--abstand-15);
+    border: 1px solid var(--glas-rand);
+    border-radius: var(--rundung-voll);
+    background: var(--glas-flaeche);
+    -webkit-backdrop-filter: var(--glas-unschaerfe);
+    backdrop-filter: var(--glas-unschaerfe);
+    box-shadow: var(--glas-schatten);
+    z-index: var(--ebene-sidebar);
+    --tab: 0;
+  }
+  .tab-leiste[data-tab="1"] { --tab: 1; }
+  .tab-leiste[data-tab="2"] { --tab: 2; }
+  .tab-leiste[data-tab="3"] { --tab: 3; }
+  .tab-zeiger {
+    position: absolute;
+    top: var(--abstand-15);
+    bottom: var(--abstand-15);
+    left: calc(var(--abstand-15) + var(--tab) * (100% - 2 * var(--abstand-15)) / 4);
+    right: calc(var(--abstand-15) + (3 - var(--tab)) * (100% - 2 * var(--abstand-15)) / 4);
+    border-radius: var(--rundung-voll);
+    background: var(--glas-zeiger);
+  }
+  .tab-zeiger.nach-rechts { transition: right var(--dauer-kurz) ease-out, left var(--dauer-kurz) ease-in-out 0.05s; }
+  .tab-zeiger.nach-links { transition: left var(--dauer-kurz) ease-out, right var(--dauer-kurz) ease-in-out 0.05s; }
+  .tab-reiter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--abstand-05);
+    padding: 0;
+    border: 0;
+    border-radius: var(--rundung-voll);
+    background: none;
+    color: var(--ink-soft);
+    font-family: var(--schrift-art);
+    font-size: var(--schrift-klein);
+    font-weight: var(--gewicht-stark);
+    letter-spacing: var(--sperrung-knopf);
+    cursor: pointer;
+    transition: color var(--dauer-kurz);
+  }
+  .tab-reiter[aria-current="page"] { color: var(--btn-secondary-text); }
+  .tab-reiter:active { transform: scale(0.96); }
+
+  /* Fenster halten Abstand zu Aussparung und Home-Balken. */
+  .modal-overlay {
+    padding-top: calc(var(--abstand-5) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--abstand-5) + env(safe-area-inset-bottom));
+  }
+  .modal-overlay.arbeit-overlay { padding: 0; }
+  .modal-card.arbeit {
+    padding-top: calc(var(--abstand-6) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--abstand-5) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-zeiger, .tab-reiter { transition: none !important; }
+}

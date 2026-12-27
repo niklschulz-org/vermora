@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { X } from "lucide-react";
+import { X, Plus, ChevronLeft } from "lucide-react";
 import "./styles/global.css";
 import UebersichtTab from "./components/UebersichtTab.tsx";
 import KontenTab from "./components/KontenTab.tsx";
@@ -11,6 +11,10 @@ import RebalancingModal from "./components/RebalancingModal.tsx";
 import ImportVorschau from "./components/ImportVorschau.tsx";
 import UpdateHinweis from "./components/UpdateHinweis.tsx";
 import Sidebar from "./components/Sidebar.tsx";
+import TabLeiste from "./components/TabLeiste.tsx";
+import MehrSeite from "./components/MehrSeite.tsx";
+import PopupAuswahl from "./components/PopupAuswahl.tsx";
+import NeuEintragEintraege from "./components/NeuEintragEintraege.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
 import { sichereDauerhaftenSpeicher } from "./daten/speicher.ts";
@@ -185,12 +189,32 @@ export default function App() {
 
       <main className="app-inhalt">
         <header className="seiten-kopf">
-          <h1>{SEITEN_TITEL[seite]}</h1>
-          {seite !== "einstellungen" && (
-            <div className="seiten-stand">
-              Stand {standDatum}
-              {zeitpunkt && <span className="zeitpunkt">Zuletzt geändert {zeitpunkt}</span>}
-            </div>
+          {seite === "einstellungen" && (
+            <button type="button" className="kopf-zurueck" onClick={() => waehleSeite("mehr")} aria-label="Zurück zu Mehr">
+              <ChevronLeft size={SYMBOL.leiste} />
+            </button>
+          )}
+          <div className="seiten-titel">
+            <h1>{SEITEN_TITEL[seite]}</h1>
+            {seite !== "einstellungen" && seite !== "mehr" && (
+              <div className="seiten-stand">
+                Stand {standDatum}
+                {zeitpunkt && <span className="zeitpunkt">Zuletzt geändert {zeitpunkt}</span>}
+              </div>
+            )}
+          </div>
+          {seite !== "einstellungen" && seite !== "mehr" && (
+            <PopupAuswahl
+              beschriftung="Neuer Eintrag"
+              breite={200}
+              knopfKlasse="kopf-neu"
+              feldKlasse="sidebar-menu"
+              knopf={<Plus size={SYMBOL.leiste} aria-hidden="true" />}
+            >
+              {(schliessen) => (
+                <NeuEintragEintraege schliessen={schliessen} onNeuerBestand={openCreateBestand} onNeueInvestition={openCreateInvestition} />
+              )}
+            </PopupAuswahl>
           )}
         </header>
 
@@ -236,6 +260,14 @@ export default function App() {
             onDeleteEntry={(monat) => handleScopedDelete(monat, "positionen")}
           />
         )}
+        {seite === "mehr" && (
+          <MehrSeite
+            onRebalancing={() => setRebalancingOpen(true)}
+            onExport={sichern}
+            onImport={() => fileInputRef.current?.click()}
+            onEinstellungen={() => waehleSeite("einstellungen")}
+          />
+        )}
         {seite === "einstellungen" && (
           <EinstellungenTab
             konten={konten}
@@ -247,6 +279,7 @@ export default function App() {
           />
         )}
       </main>
+      <TabLeiste seite={seite} onSeite={waehleSeite} />
 
       {entryModal.open && entryModal.art === "bestand" && (
         <BestandMaske

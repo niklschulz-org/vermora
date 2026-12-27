@@ -1,19 +1,14 @@
-import { Plus, LayoutDashboard, Wallet, TrendingUp, Scale, Settings, Download, Upload, type LucideIcon } from "lucide-react";
+import { Plus, Scale, Download, Upload, type LucideIcon } from "lucide-react";
 import { HAUPTSEITEN, SEITEN_TITEL, type Seite } from "../lib/seiten.ts";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 import PopupAuswahl from "./PopupAuswahl.tsx";
+import NeuEintragEintraege from "./NeuEintragEintraege.tsx";
+import { SEITEN_SYMBOL } from "./seitenSymbole.ts";
 
 // Sidebar links mit dem Hauptmenü (Plan 7.2, ADR 0009). Im schmalen Mac-Fenster zeigt sie nur die
 // Symbole; der Name erscheint dann beim Darüberfahren oder beim Ansteuern mit der Tastatur
 // (`data-label`, src/styles/geruest.css) und bleibt für Vorleseprogramme lesbar.
-// Die Hauptseiten kommen aus src/lib/seiten.ts – dieselbe Liste speist später die Tab-Leiste am iPhone.
-
-const SEITEN_SYMBOL: Record<Seite, LucideIcon> = {
-  uebersicht: LayoutDashboard,
-  konten: Wallet,
-  depot: TrendingUp,
-  einstellungen: Settings,
-};
+// Die Hauptseiten kommen aus src/lib/seiten.ts – dieselbe Liste speist die Tab-Leiste am iPhone, die unter 768 px an die Stelle der Sidebar tritt.
 
 interface Props {
   seite: Seite;
@@ -64,22 +59,9 @@ export default function Sidebar(props: Props) {
         feldKlasse="sidebar-menu"
         knopf={<><Plus size={SYMBOL.gross} aria-hidden="true" /><span className="sidebar-text">Neuer Eintrag</span></>}
       >
-        {(schliessen) => {
-          const waehle = (aktion: () => void) => () => {
-            schliessen();
-            aktion();
-          };
-          return (
-            <>
-              <button type="button" className="add-menu-item" onClick={waehle(props.onNeuerBestand)}>
-                <Wallet size={SYMBOL.text} aria-hidden="true" /> Neuer Bestand
-              </button>
-              <button type="button" className="add-menu-item" onClick={waehle(props.onNeueInvestition)}>
-                <TrendingUp size={SYMBOL.text} aria-hidden="true" /> Neue Investition
-              </button>
-            </>
-          );
-        }}
+        {(schliessen) => (
+          <NeuEintragEintraege schliessen={schliessen} onNeuerBestand={props.onNeuerBestand} onNeueInvestition={props.onNeueInvestition} />
+        )}
       </PopupAuswahl>
 
       <div className="sidebar-gruppe">

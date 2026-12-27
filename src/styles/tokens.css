@@ -71,6 +71,9 @@
   --hoehe-zeile: 48px;      /* Listenzeile in den Einstellungen */
   --hoehe-touch: 44px;      /* gut mit dem Finger treffbar */
   --hoehe-klein: 32px;      /* kleine Symbolknöpfe */
+  --hoehe-leiste: 66px;     /* Tab-Leiste am iPhone */
+  --hoehe-verlauf: 140px;   /* Ausblenden des Inhalts hinter der Leiste */
+  --glas-unschaerfe: blur(20px) saturate(160%);
 
   --dauer-kurz: 0.12s;
 
@@ -139,6 +142,12 @@
   --btn-ghost-active-bg: #E2E8F0;
 
   --btn-disabled-bg: #F1F5F9;
+
+  /* Glas-Leiste am iPhone (ADR 0018) */
+  --glas-flaeche: rgba(255, 255, 255, 0.55);
+  --glas-rand: rgba(15, 23, 42, 0.08);
+  --glas-zeiger: rgba(30, 64, 175, 0.11);
+  --glas-schatten: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(15, 23, 42, 0.18);
 
   /* Auswählbare Konto-/Positionsfarben (Einstellungen) — unverändert */
   --rot: rgb(216, 81, 64);

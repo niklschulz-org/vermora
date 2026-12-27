@@ -8,4 +8,6 @@ export const SYMBOL = {
   normal: 16,
   /** Seitenleiste und Blätter-Pfeile. */
   gross: 18,
+  /** Tab-Leiste und „+“ am iPhone. */
+  leiste: 24,
 } as const;
