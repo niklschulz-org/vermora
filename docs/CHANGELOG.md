@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-27 (Hauptseiten am iPhone, noch nicht veröffentlicht)
+## 2026-12-27 (Version 0.14.0: Hauptseiten am iPhone)
 
 ### Changed
 - Depot: erst „Entwicklung“ und „Rendite“, dann die Positionen (Mac und iPhone).

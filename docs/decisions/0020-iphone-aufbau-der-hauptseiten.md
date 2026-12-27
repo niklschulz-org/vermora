@@ -1,4 +1,4 @@
-# ADR 0020: Aufbau der Hauptseiten am iPhone
+# 0020 – Aufbau der Hauptseiten am iPhone
 
 **Status:** Gültig
 
