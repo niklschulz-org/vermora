@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-27 (Überschriften am iPhone, noch nicht veröffentlicht)
+## 2026-12-27 (Version 0.12.2: Überschriften am iPhone)
 
 ### Changed
 - Seitenüberschriften am iPhone kleiner (22 statt 28 px) und mit 16 statt 28 px Abstand zum Rand.
