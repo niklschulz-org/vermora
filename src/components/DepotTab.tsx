@@ -1,5 +1,5 @@
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
-import { depotWertOderNull } from "../lib/berechnungen.ts";
+import { depotWertOderNull, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
 import { istUnveraendert, tonKlasse } from "../lib/vergleich.ts";
 import Geldbetrag from "./Geldbetrag.tsx";
@@ -11,8 +11,10 @@ import Karte from "./Karte.tsx";
 import LeerHinweis from "./LeerHinweis.tsx";
 import Legende from "./Legende.tsx";
 import Kennzahl from "./Kennzahl.tsx";
+import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
+import { depotVerlauf } from "../lib/verlauf.ts";
 
-// Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten,
+// Seite „Depot“ als Karten-Raster (Plan 7.5): Kopfkarte, Positionskarten, Entwicklung,
 // „Rendite“ und „Positionen“ (je über die volle Breite), Monatsübersicht.
 
 interface Props {
@@ -69,6 +71,9 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
   }));
 
   const gesamtGewinn = gewinnAnzeige(gesamtKursgewinn);
+  const positionById = Object.fromEntries(positionen.map((p) => [p.id, p]));
+  const verlauf = depotVerlauf(entries, positionen);
+  const serien = verlauf.ids.map((id) => ({ key: id, name: positionNameById[id] ?? id, farbe: farbeFuerPosition(positionById[id]), oben: 0.45, unten: 0.04 }));
 
   return (
     <div className="seiten-raster">
@@ -76,6 +81,10 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
 
       <div className="accounts-row positionen-row">
         {positionenMitAnteil.map((p) => <PositionsKarte key={p.id} p={p} />)}
+      </div>
+
+      <div className="diagramm-raster">
+        <EntwicklungsKarte kennung="depot" daten={verlauf.zeilen} serien={serien} />
       </div>
 
       <div className="depot-raster">

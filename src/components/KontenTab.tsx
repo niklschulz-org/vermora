@@ -8,8 +8,10 @@ import MonatsTabelle, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 import Karte from "./Karte.tsx";
 import LeerHinweis from "./LeerHinweis.tsx";
+import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
+import { kontenVerlauf } from "../lib/verlauf.ts";
 
-// Seite „Konten“ als Karten-Raster (Plan 7.4): Kopfkarte, Kontokarten, Monatsübersicht.
+// Seite „Konten“ als Karten-Raster (Plan 7.4): Kopfkarte, Kontokarten, Entwicklung, Monatsübersicht.
 
 interface Props {
   entries: Eintrag[];
@@ -46,6 +48,9 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
 
   const kontoIdsUsed = genutzteKontoIds(entries, konten);
   const kontoNameById = Object.fromEntries(konten.map((k) => [k.id, k.name]));
+  const kontoById = Object.fromEntries(konten.map((k) => [k.id, k]));
+  const verlauf = kontenVerlauf(entries, konten);
+  const serien = verlauf.ids.map((id) => ({ key: id, name: kontoNameById[id] ?? id, farbe: farbeFuerKonto(kontoById[id]), oben: 0.45, unten: 0.04 }));
   const tabellenSpalten: Spalte[] = kontoIdsUsed.map((id) => ({
     id,
     label: kontoNameById[id],
@@ -69,6 +74,10 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
               vormonat={prevEntry.konten[k.id] ?? 0}
             />
           ))}
+      </div>
+
+      <div className="diagramm-raster">
+        <EntwicklungsKarte kennung="konten" daten={verlauf.zeilen} serien={serien} />
       </div>
 
       <Karte titel="Monatsübersicht">

@@ -15,6 +15,8 @@ import Karte from "./Karte.tsx";
 import LeerHinweis from "./LeerHinweis.tsx";
 import Legende from "./Legende.tsx";
 import Kennzahl from "./Kennzahl.tsx";
+import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
+import ZeitraumSchalter from "./ZeitraumSchalter.tsx";
 
 // Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
 const kontoWert = (zeile: ChartZeile, id: string): number => {
@@ -22,29 +24,8 @@ const kontoWert = (zeile: ChartZeile, id: string): number => {
   return typeof wert === "number" ? wert : 0;
 };
 
-const ZEITRAUM_OPTIONEN = [
-  { key: "1J", label: "1J" },
-  { key: "YTD", label: "YTD" },
-  { key: "MAX", label: "MAX" },
-];
-
-// Zeitraum-Schalter 1J / YTD / MAX; jedes Diagramm hat seinen eigenen (Entscheidung 04.12.2026).
-function ZeitraumSchalter({ wert, onWahl, name }: { wert: string; onWahl: (k: string) => void; name: string }) {
-  return (
-    <div className="range-row" role="group" aria-label={`Zeitraum ${name}`}>
-      {ZEITRAUM_OPTIONEN.map((o) => (
-        <button key={o.key} type="button" className={`tab-btn small ${wert === o.key ? "active" : ""}`}
-          aria-pressed={wert === o.key} onClick={() => onWahl(o.key)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeKey }: { entries: Eintrag[]; konten: Konto[]; depotFarbe: string }) {
   const farbeDepot = depotFarbe(depotFarbeKey);
-  const [zeitraumEntwicklung, setZeitraumEntwicklung] = useState("MAX");
   const [zeitraumAufteilung, setZeitraumAufteilung] = useState("MAX");
 
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(entries, konten);
@@ -74,7 +55,6 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
   const { last, prev, neuesterMonat, unfertigerMonatVorhanden } = kopf;
   const { delta, deltaPct, isUp } = vergleichMitVormonat(last.Gesamt, prev.Gesamt);
 
-  const datenEntwicklung = zeitraumDaten(fullData, zeitraumEntwicklung, last);
   const datenAufteilung = zeitraumDaten(fullData, zeitraumAufteilung, last);
   const serienEntwicklung: Serie[] = [
     { key: "Depot", name: "Depot", farbe: farbeDepot, oben: 0.55, unten: 0.05 },
@@ -122,17 +102,7 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
       </div>
 
       <div className="diagramm-raster">
-      <section className="panel-card karte diagramm-karte">
-      <div className="karten-kopf">
-        <h2 className="karten-titel">Entwicklung</h2>
-        <ZeitraumSchalter name="Entwicklung" wert={zeitraumEntwicklung} onWahl={setZeitraumEntwicklung} />
-      </div>
-      <ZeitDiagramm kennung="g" daten={datenEntwicklung} serien={serienEntwicklung} gestapelt mitSumme hoch />
-      <Legende eintraege={[
-        { id: "Depot", name: "Depot", farbe: farbeDepot },
-        ...kontoIdsUsed.map((id) => ({ id, name: kontoNameById[id], farbe: farbeFuerId(id) })),
-      ]} />
-      </section>
+      <EntwicklungsKarte kennung="g" daten={fullData} serien={serienEntwicklung} />
 
       <section className="panel-card karte diagramm-karte">
       <div className="karten-kopf">

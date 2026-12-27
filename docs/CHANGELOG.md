@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-27 (Entwicklung in Konten und Depot, noch nicht veröffentlicht)
+
+### Added
+- Diagramm „Entwicklung“ auch auf den Seiten Konten (je Konto) und Depot (je Position), mit Schalter 1J / YTD / MAX.
+
 ## 2026-12-27 (Version 0.12.2: Überschriften am iPhone)
 
 ### Changed

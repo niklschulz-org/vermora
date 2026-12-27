@@ -68,6 +68,8 @@ Alle in `src/components/`.
 | `MehrSeite` | Seite „Mehr“: Werkzeuge, Sicherung, Einstellungen |
 | `NeuEintragEintraege` | Menü „Neuer Eintrag“ in Sidebar und hinter „+“ |
 | `ZeitDiagramm` | Flächendiagramm über die Monate |
+| `EntwicklungsKarte` | Karte „Entwicklung“ mit Schalter, Diagramm und Legende (Übersicht, Konten, Depot) |
+| `ZeitraumSchalter` | Schalter 1J / YTD / MAX |
 
 Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer Höhe liegen.
 
