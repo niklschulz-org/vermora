@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-27 (iPhone-Gerüst, noch nicht veröffentlicht)
+## 2026-12-27 (Version 0.12.0: iPhone-Gerüst)
 
 ### Added
 - Unter 768 px Breite: schwebende Leiste unten (Übersicht, Konten, Depot, Mehr) statt der Sidebar, „+“ oben rechts, Seite „Mehr“ mit Rebalancing, Sicherung und Einstellungen, Abstand zu Kamera-Aussparung und Home-Balken ([ADR 0018](decisions/0018-glas-leiste-am-iphone.md)).
