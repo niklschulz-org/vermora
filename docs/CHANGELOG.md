@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Fixed
 - Beim Scrollen verschwammen Überschrift und „+“ unter der Statusleiste. Am iPhone scrollt jetzt nur noch der Inhalt darunter ([ADR 0019](decisions/0019-iphone-nur-inhalt-scrollt.md)).
 
+### Changed
+- Überschrift und „+“ am iPhone weiter vom Rand, bündig mit den Inhalten der Karten.
+
 ## 2026-12-27 (Version 0.12.0: iPhone-Gerüst)
 
 ### Added
