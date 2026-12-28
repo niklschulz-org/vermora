@@ -84,6 +84,32 @@ export default function useBlatt(overlayRef: RefObject<HTMLDivElement | null>, o
     };
   }, [overlayRef]);
 
+  // Merkt am Blatt, ob Inhalt hinter der Überschrift oder hinter den Knöpfen liegt.
+  useEffect(() => {
+    const karte = overlayRef.current?.querySelector<HTMLElement>(".modal-card");
+    const inhalt = karte?.querySelector<HTMLElement>(".dialog-inhalt");
+    if (!karte || !inhalt) return;
+    const pruefe = () => {
+      const unten = inhalt.getBoundingClientRect().bottom;
+      karte.classList.toggle("oben-verdeckt", inhalt.scrollTop > 1);
+      karte.classList.toggle("unten-verdeckt", [...inhalt.children].some((kind) => kind.getBoundingClientRect().bottom > unten + 1));
+    };
+    const groesse = new ResizeObserver(pruefe);
+    const beobachte = () => {
+      [inhalt, ...inhalt.children].forEach((el) => groesse.observe(el));
+      pruefe();
+    };
+    const aenderung = new MutationObserver(beobachte);
+    aenderung.observe(inhalt, { childList: true });
+    inhalt.addEventListener("scroll", pruefe, { passive: true });
+    beobachte();
+    return () => {
+      groesse.disconnect();
+      aenderung.disconnect();
+      inhalt.removeEventListener("scroll", pruefe);
+    };
+  }, [overlayRef]);
+
   // Der Dialog ist beim Schließen schon entfernt, deshalb übernimmt ein Abbild ohne Funktion die
   // Bewegung. Folgt direkt ein anderes Blatt („+“ → Formular), bleibt das Abbild still darunter liegen,
   // und das neue legt sich darüber.

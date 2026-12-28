@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Feinschliff der Blätter, noch nicht veröffentlicht)
+
+### Changed
+- Das ✕ der Blätter am iPhone ist ein runder Glasknopf (44 px).
+- Linien unter der Überschrift und über den Knöpfen erscheinen nur, wenn dort Inhalt verdeckt ist.
+- Der Rebalancing-Rechner hat am iPhone unten kein „Schließen“ mehr.
+
 ## 2026-12-28 (Version 0.16.1: Schließen der Blätter)
 
 ### Fixed

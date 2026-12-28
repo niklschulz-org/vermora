@@ -78,7 +78,8 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
       titel="Rebalancing-Rechner"
       onClose={onClose}
       aktionen={<>
-        <button type="button" className="btn-secondary" onClick={onClose}>Schließen</button>
+        {/* Am iPhone genügt das ✕ oben. */}
+        {!iphone && <button type="button" className="btn-secondary" onClick={onClose}>Schließen</button>}
         <button
           type="button"
           className="btn-primary"
