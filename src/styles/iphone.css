@@ -243,6 +243,9 @@
   .arbeit-ergebnis { margin: var(--abstand-2) calc(-1 * var(--abstand-4)) 0; border-radius: var(--rundung-xl); }
 
   /* Diagramme: seitliches Wischen gehört dem Diagramm, hoch und runter rollt die Seite. */
+  /* Steht beim Antippen kurz anstelle des Felds (Dialog.tsx), damit es nicht wackelt. */
+  .modal-card input.feld-abbild { position: absolute; top: 0; left: 0; margin: 0; pointer-events: none; }
+
   .diagramm-innen { touch-action: pan-y; }
 
   /* „+“: zwei Einträge in einem hellblauen Block. */

@@ -44,6 +44,9 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
     const sicht = window.visualViewport;
     if (!sicht) return;
     let bild = 0;
+    const nachbarzeile = 96;
+    let waehlt = false;
+    let getippt: HTMLElement | null = null;
     // Oberkante der Tastatur, gemessen vom Fenster aus: Das beginnt oben am sichtbaren Ausschnitt.
     // (iOS zählt Positionen bei verschobenem Ausschnitt anders als andere Browser.)
     const tastaturKante = () => (overlayRef.current?.getBoundingClientRect().top ?? 0) + sicht.height;
@@ -57,17 +60,22 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
         if (!overlayRef.current?.classList.contains("mit-tastatur")) return;
         if (!inhalt || !(feld instanceof HTMLElement) || !inhalt.contains(feld)) return;
         // Beim Antippen kurz verschoben: erst messen, wenn das Feld wieder an seinem Platz ist.
-        if (feld.style.transform) return;
+        if (waehlt) return;
         const oben = inhalt.getBoundingClientRect().top;
         // Sichtbar ist der Inhalt nur bis zur Tastatur.
         const unten = Math.min(inhalt.getBoundingClientRect().bottom, tastaturKante());
         const rahmen = { top: oben, bottom: unten, height: unten - oben };
         const platz = feld.getBoundingClientRect();
-        const nachbarzeile = 96;
+        // Ein angetipptes, ganz sichtbares Feld bleibt liegen, sonst springt das Blatt beim Antippen.
+        if (feld === getippt && platz.top >= rahmen.top && platz.bottom <= rahmen.bottom) return;
         const luft = Math.max(0, Math.min(nachbarzeile, (rahmen.height - platz.height) / 2));
         const weg = platz.bottom + luft > rahmen.bottom ? platz.bottom + luft - rahmen.bottom
           : platz.top - luft < rahmen.top ? platz.top - luft - rahmen.top : 0;
-        if (weg) inhalt.scrollBy({ top: weg, behavior: "smooth" });
+        // Nie weiter als der Inhalt reicht: iOS rollt beim weichen Rollen sonst darüber hinaus und
+        // springt beim nächsten Antippen zurück.
+        const rest = inhalt.scrollHeight - inhalt.clientHeight - inhalt.scrollTop;
+        const moeglich = Math.max(-inhalt.scrollTop, Math.min(weg, rest));
+        if (moeglich) inhalt.scrollBy({ top: moeglich, behavior: "smooth" });
       });
     };
     const passe = () => {
@@ -98,12 +106,39 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       if (!start || !finger || Math.hypot(finger.clientX - start.x, finger.clientY - start.y) > 10) return;
       if (document.activeElement === feld) return;
       e.preventDefault();
-      // Nur bis an den oberen Rand des Inhalts: Liegt das Feld außerhalb, rollt iOS ihm hinterher,
-      // und das Blatt bleibt leer.
-      const oben = inhaltRef.current?.getBoundingClientRect().top ?? 0;
-      feld.style.transform = `translateY(${oben - feld.getBoundingClientRect().top}px)`;
+      const inhalt = inhaltRef.current;
+      // Das Feld für iOS nur so weit hochsetzen, dass es sicher frei liegt: Ganz aus dem Bild oder
+      // direkt an den Rand, und iOS rollt ihm hinterher.
+      const platz = feld.getBoundingClientRect();
+      const hoch = Math.min(0, (inhalt?.getBoundingClientRect().top ?? 0) + nachbarzeile - platz.top);
+      // Ein Abbild bleibt derweil an der Stelle stehen, sonst wackelt das Feld sichtbar.
+      let abbild: HTMLInputElement | null = null;
+      if (hoch) {
+        abbild = feld.cloneNode() as HTMLInputElement;
+        abbild.removeAttribute("id");
+        abbild.value = feld.value;
+        abbild.tabIndex = -1;
+        abbild.setAttribute("aria-hidden", "true");
+        abbild.classList.add("feld-abbild");
+        abbild.style.width = `${platz.width}px`;
+        abbild.style.height = `${platz.height}px`;
+        feld.after(abbild);
+        const dort = abbild.getBoundingClientRect();
+        abbild.style.left = `${platz.left - dort.left}px`;
+        abbild.style.top = `${platz.top - dort.top}px`;
+        feld.style.opacity = "0";
+        feld.style.transform = `translateY(${hoch}px)`;
+      }
+      waehlt = true;
+      getippt = feld;
       feld.focus({ preventScroll: true });
-      setTimeout(() => { feld.style.transform = ""; rolleZumFeld(); }, 50);
+      setTimeout(() => {
+        feld.style.transform = "";
+        feld.style.opacity = "";
+        abbild?.remove();
+        waehlt = false;
+        rolleZumFeld();
+      }, 50);
     };
     passe();
     sicht.addEventListener("resize", passe);

@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Wackeln am iPhone, noch nicht veröffentlicht)
+
+### Fixed
+- Felder wackeln beim Antippen nicht mehr nach oben.
+- Beim Wechsel vom untersten Feld nach oben springt das Blatt nicht mehr.
+
 ## 2026-12-28 (Version 0.15.4: Feldwechsel am iPhone)
 
 ### Fixed
