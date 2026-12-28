@@ -116,6 +116,8 @@
   --auf-farbe: #FFFFFF;
   --auf-farbe-linie: rgba(255, 255, 255, 0.2);
   --abdunkeln: rgba(15, 23, 42, 0.5);
+  --knopf-glas-rand: rgba(15, 23, 42, 0.14); /* ✕ der Blätter */
+  --knopf-glas-schatten: 0 2px 6px rgba(15, 23, 42, 0.08), 0 6px 28px rgba(15, 23, 42, 0.14);
   --schleier: rgba(0, 0, 0, 0.5);      /* hinter Blättern am iPhone, wie fitlog */
 
   /* Warnungen und Hinweise (gelb) */

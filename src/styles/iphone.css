@@ -255,7 +255,7 @@
   .modal-card.arbeit .modal-head > .icon-btn { position: absolute; top: 0; right: 0; }
   .arbeit-titel > span:first-child { display: flex; align-items: center; min-height: var(--hoehe-touch); padding-right: calc(var(--hoehe-touch) + var(--abstand-2)); }
 
-  /* ✕ als runder Glasknopf, wie in fitlog. */
+  /* ✕ als runder Glasknopf wie in iOS; Rand und Schatten heben ihn vom weißen Blatt ab. */
   .modal-card .modal-head > .icon-btn {
     flex: none;
     align-items: center;
@@ -263,12 +263,10 @@
     width: var(--hoehe-touch);
     height: var(--hoehe-touch);
     padding: 0;
-    border: 1px solid var(--glas-rand);
+    border: 1px solid var(--knopf-glas-rand);
     border-radius: var(--rundung-voll);
-    background: var(--glas-flaeche);
-    box-shadow: var(--glas-schatten);
-    -webkit-backdrop-filter: var(--glas-unschaerfe);
-    backdrop-filter: var(--glas-unschaerfe);
+    background: var(--paper);
+    box-shadow: var(--knopf-glas-schatten);
     color: var(--ink);
   }
   .modal-card .modal-head > .icon-btn:active { background: var(--glas-zeiger); transform: scale(0.96); }
