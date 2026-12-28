@@ -1,0 +1,114 @@
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { IPHONE } from "./useIstIPhone.ts";
+
+// Wie sich das Blatt am iPhone anfühlt (ADR 0021, Vorbild fitlog): am Kopf nach unten wischen
+// schließt, beim Schließen gleitet es hinaus, und die Seite dahinter bleibt stehen.
+
+/** So weit muss gezogen werden, damit das Blatt schließt (wie in fitlog). */
+const ZUG_SCHLIESST = 120;
+const DAUER = 220;
+
+/** Liegt zwischen Ziel und Fenster etwas, das sich selbst rollen lässt? */
+function rollbar(ziel: EventTarget | null, grenze: HTMLElement): boolean {
+  for (let el = ziel instanceof Element ? ziel : null; el && el !== grenze; el = el.parentElement) {
+    if (el.matches("[popover]")) return true;
+    const stil = getComputedStyle(el);
+    if (/auto|scroll/.test(stil.overflowY) && el.scrollHeight > el.clientHeight) return true;
+    if (/auto|scroll/.test(stil.overflowX) && el.scrollWidth > el.clientWidth) return true;
+  }
+  return false;
+}
+
+export default function useBlatt(overlayRef: RefObject<HTMLDivElement | null>, onClose: () => void) {
+  const schliessen = useRef(onClose);
+  schliessen.current = onClose;
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    const karte = overlay?.querySelector<HTMLElement>(".modal-card");
+    if (!overlay || !karte) return;
+    let start: number | null = null;
+    let zurueck: ReturnType<typeof setTimeout> | undefined;
+
+    const stelle = (weg: number) => {
+      karte.style.transform = weg ? `translateY(${weg}px)` : "";
+      overlay.style.setProperty("--zug", String(1 - Math.min(weg / karte.offsetHeight, 1)));
+    };
+    const beiDruck = (e: PointerEvent) => {
+      const ziel = e.target instanceof Element ? e.target : null;
+      if (!window.matchMedia(IPHONE).matches || !ziel?.closest(".modal-head") || ziel.closest("button, a, input, select")) return;
+      clearTimeout(zurueck);
+      start = e.clientY;
+      karte.style.transition = "none";
+      overlay.classList.remove("federt");
+      // Ohne Capture geht es auch, nur kann ein schneller Finger den Kopf verlassen.
+      try { karte.setPointerCapture(e.pointerId); } catch { /* kein aktiver Zeiger */ }
+    };
+    const beiZug = (e: PointerEvent) => {
+      if (start !== null) stelle(Math.max(0, e.clientY - start));
+    };
+    const beiEnde = (e: PointerEvent) => {
+      if (start === null) return;
+      const weg = e.type === "pointerup" ? e.clientY - start : 0;
+      start = null;
+      // Weit genug: Das Blatt gleitet von dort weiter hinaus (Abbild unten).
+      if (weg > ZUG_SCHLIESST) {
+        schliessen.current();
+        return;
+      }
+      karte.style.transition = `transform ${DAUER}ms ease`;
+      overlay.classList.add("federt");
+      stelle(0);
+      zurueck = setTimeout(() => {
+        karte.style.transition = "";
+        overlay.classList.remove("federt");
+      }, DAUER);
+    };
+    // iOS zieht sonst die Seite hinter dem Blatt mit.
+    const beiWischen = (e: TouchEvent) => {
+      if (window.matchMedia(IPHONE).matches && e.cancelable && !rollbar(e.target, overlay)) e.preventDefault();
+    };
+
+    karte.addEventListener("pointerdown", beiDruck);
+    karte.addEventListener("pointermove", beiZug);
+    karte.addEventListener("pointerup", beiEnde);
+    karte.addEventListener("pointercancel", beiEnde);
+    overlay.addEventListener("touchmove", beiWischen, { passive: false });
+    return () => {
+      clearTimeout(zurueck);
+      karte.removeEventListener("pointerdown", beiDruck);
+      karte.removeEventListener("pointermove", beiZug);
+      karte.removeEventListener("pointerup", beiEnde);
+      karte.removeEventListener("pointercancel", beiEnde);
+      overlay.removeEventListener("touchmove", beiWischen);
+    };
+  }, [overlayRef]);
+
+  // Der Dialog ist beim Schließen schon entfernt, deshalb übernimmt ein Abbild ohne Funktion die
+  // Bewegung. Folgt direkt ein anderes Blatt („+“ → Formular), bleibt das Abbild still darunter liegen,
+  // und das neue legt sich darüber.
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    return () => {
+      if (!overlay || !window.matchMedia(IPHONE).matches) return;
+      const rollstand = overlay.querySelector(".dialog-inhalt")?.scrollTop ?? 0;
+      const abbild = overlay.cloneNode(true) as HTMLElement;
+      queueMicrotask(() => {
+        // Noch da: Der Dialog wurde gar nicht geschlossen (Entwicklungsmodus hängt ihn zweimal ein).
+        if (overlay.isConnected) return;
+        const nachfolger = document.querySelector(".modal-overlay:not(.schliesst):not(.bleibt)");
+        nachfolger?.classList.add("folgt");
+        abbild.classList.remove("folgt", "federt");
+        abbild.classList.add(nachfolger ? "bleibt" : "schliesst");
+        abbild.inert = true;
+        abbild.setAttribute("aria-hidden", "true");
+        abbild.querySelectorAll("[id], [role]").forEach((el) => { el.removeAttribute("id"); el.removeAttribute("role"); });
+        // Ganz vorn in die Seite: So liegt es unter jedem offenen Blatt.
+        document.body.prepend(abbild);
+        const inhalt = abbild.querySelector(".dialog-inhalt");
+        if (inhalt) inhalt.scrollTop = rollstand;
+        setTimeout(() => abbild.remove(), DAUER);
+      });
+    };
+  }, [overlayRef]);
+}

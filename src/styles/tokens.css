@@ -70,6 +70,7 @@
   /* Höhen von Bedienelementen */
   --hoehe-zeile: 48px;      /* Listenzeile in den Einstellungen */
   --sicht-oben: 0px; /* sichtbarer Bereich über der Bildschirmtastatur, setzt der Dialog */
+  --zug: 1;                /* wie weit die Abdunklung beim Ziehen bleibt (useBlatt.ts) */
   --verdeckt: 0px; /* so viel Inhalt liegt hinter der Tastatur */
   --hoehe-touch: 44px;      /* gut mit dem Finger treffbar */
   --hoehe-klein: 32px;      /* kleine Symbolknöpfe */
@@ -88,7 +89,7 @@
   --rundung-m: 10px;
   --rundung-l: 12px;
   --rundung-xl: 16px;
-  --rundung-blatt: var(--rundung-xl) var(--rundung-xl) 0 0; /* Blatt von unten: nur oben rund */
+  --rundung-blatt: 26px 26px 0 0; /* Blatt von unten: nur oben rund, wie fitlog */
   --rundung-voll: 999px;
 
   /* Schatten */
@@ -115,6 +116,7 @@
   --auf-farbe: #FFFFFF;
   --auf-farbe-linie: rgba(255, 255, 255, 0.2);
   --abdunkeln: rgba(15, 23, 42, 0.5);
+  --schleier: rgba(0, 0, 0, 0.5);      /* hinter Blättern am iPhone, wie fitlog */
 
   /* Warnungen und Hinweise (gelb) */
   --warn-text: #8A6510;

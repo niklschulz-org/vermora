@@ -91,7 +91,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 | `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |
 | `Avatar`, `SymbolName` | Symbol im farbigen Kästchen, mit Namen |
 
-Am iPhone ist jedes Fenster ein Blatt von unten ([ADR 0021](decisions/0021-iphone-fenster-als-blaetter.md)). Blatt und Abdunklung gleiten in `--dauer-blatt` herein und hinaus, wie in fitlog; bei „Bewegung reduzieren“ ohne Bewegung.
+Am iPhone ist jedes Fenster ein Blatt von unten ([ADR 0021](decisions/0021-iphone-fenster-als-blaetter.md)). Blatt und Abdunklung (`--schleier`) gleiten in `--dauer-blatt` herein und hinaus, wie in fitlog; bei „Bewegung reduzieren“ ohne Bewegung. Wischen am Kopf, Wechsel zwischen zwei Blättern und gesperrter Hintergrund stecken in `src/components/useBlatt.ts`.
 
 Felder stehen in `.field` (Fenster) oder `.asset-feld` (Einstellungen) und sehen gleich aus. Beschriftung 14 px darüber.
 

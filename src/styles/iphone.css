@@ -212,8 +212,20 @@
     bottom: auto;
     height: 100%;
     padding: calc(var(--abstand-2) + env(safe-area-inset-top)) 0 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Die Abdunklung liegt auf eigener Ebene und wird nur ein- und ausgeblendet: Das läuft flüssig. */
+  .modal-overlay::before {
+    content: "";
+    position: fixed;
+    inset: -50% 0;
+    background: var(--schleier);
+    opacity: var(--zug);
     animation: schleier-auf var(--dauer-blatt) ease-out;
   }
+  .modal-overlay.federt::before { transition: opacity var(--dauer-blatt) ease; }
   .modal-card, .modal-card.wide, .modal-card.arbeit {
     max-width: none;
     max-height: 100%;
@@ -221,12 +233,20 @@
     border-width: 1px 0 0;
     border-radius: var(--rundung-blatt);
     animation: blatt-hoch var(--dauer-blatt) ease-out;
+    position: relative;
   }
+  /* Am Kopf lässt sich das Blatt nach unten ziehen (useBlatt.ts). */
+  .modal-head { touch-action: none; user-select: none; -webkit-user-select: none; }
   .modal-card.arbeit { height: 100%; }
   /* Beim Schließen (Abbild aus Dialog.tsx). */
-  .modal-overlay.schliesst { animation: schleier-zu var(--dauer-blatt) ease-in forwards; pointer-events: none; }
+  .modal-overlay.schliesst, .modal-overlay.bleibt { pointer-events: none; }
+  .modal-overlay.schliesst::before { animation: schleier-zu var(--dauer-blatt) ease-in forwards; }
+  /* Folgt ein Blatt auf ein anderes, bleibt es gleich dunkel: Das alte liegt still darunter. */
+  .modal-overlay.folgt::before { animation: none; }
+  .modal-overlay.bleibt::before { display: none; }
+  .bleibt .modal-card { animation: none; }
   .schliesst .modal-card { animation: blatt-runter var(--dauer-blatt) ease-in forwards; }
-  .dialog-inhalt { margin: 0 calc(-1 * var(--abstand-4)); padding: var(--abstand-1) var(--abstand-4) calc(var(--abstand-1) + var(--verdeckt)); }
+  .dialog-inhalt { overscroll-behavior: contain; margin: 0 calc(-1 * var(--abstand-4)); padding: var(--abstand-1) var(--abstand-4) calc(var(--abstand-1) + var(--verdeckt)); }
   .modal-card .modal-actions { flex-wrap: wrap; }
   .modal-card .modal-actions > button { flex: 1; min-height: var(--hoehe-touch); }
 
@@ -287,14 +307,14 @@
 }
 
 @keyframes schleier-auf {
-  from { background-color: transparent; }
+  from { opacity: 0; }
 }
 
 @keyframes schleier-zu {
-  to { background-color: transparent; }
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tab-zeiger, .tab-reiter { transition: none !important; }
-  .modal-overlay, .modal-card { animation: none !important; }
+  .modal-overlay::before, .modal-card { animation: none !important; }
 }

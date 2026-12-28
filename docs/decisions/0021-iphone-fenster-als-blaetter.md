@@ -16,3 +16,7 @@ Am iPhone schwebten die Fenster wie am Mac in der Mitte, und die Verwaltung zeig
 ## Folgen
 
 - Wie sich die Tastatur verhält und das Sortieren mit dem Finger funktioniert, lässt sich nur am echten iPhone prüfen.
+
+## Ergänzung: Gefühl wie in fitlog
+
+Am Kopf lässt sich ein Blatt nach unten ziehen; ab 120 px schließt es, auch bei Eingabemasken. Anders als beim Klick daneben ist das eine bewusste Geste, die auf Wunsch gleich wie in fitlog wirkt; die Eingaben sind dann verworfen wie bei „Abbrechen“. „Abbrechen“ und „Speichern“ bleiben unten (kein ✓ im Kopf wie in fitlog).

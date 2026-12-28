@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Blätter wie in fitlog, noch nicht veröffentlicht)
+
+### Changed
+- Blätter am iPhone lassen sich am Kopf nach unten wischen und schließen; Eingaben werden dabei verworfen wie bei „Abbrechen“.
+- Vom „+“-Menü zum Formular legt sich das neue Blatt ruhig über das alte.
+- Eigene, neutrale Abdunklung, stärker gerundete Ecken, die Seite dahinter bleibt beim Wischen stehen.
+
 ## 2026-12-28 (Version 0.15.6: Weiche Blätter am iPhone)
 
 ### Changed
