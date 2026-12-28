@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Blätter wie in fitlog, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.16.0: Blätter wie in fitlog)
 
 ### Changed
 - Blätter am iPhone lassen sich am Kopf nach unten wischen und schließen; Eingaben werden dabei verworfen wie bei „Abbrechen“.
