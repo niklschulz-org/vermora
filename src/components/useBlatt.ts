@@ -107,7 +107,11 @@ export default function useBlatt(overlayRef: RefObject<HTMLDivElement | null>, o
         document.body.prepend(abbild);
         const inhalt = abbild.querySelector(".dialog-inhalt");
         if (inhalt) inhalt.scrollTop = rollstand;
-        setTimeout(() => abbild.remove(), DAUER);
+        // Erst entfernen, wenn das Blatt wirklich unten ist: Am iPhone beginnt die Bewegung etwas
+        // verzögert, eine feste Frist von ihrer Dauer schnitte das Ende ab.
+        abbild.addEventListener("animationend", (e) => { if (e.target !== abbild) abbild.remove(); });
+        // Für das still liegende Abbild und bei „Bewegung reduzieren“.
+        setTimeout(() => abbild.remove(), DAUER * 3);
       });
     };
   }, [overlayRef]);
