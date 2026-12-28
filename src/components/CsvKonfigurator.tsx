@@ -118,7 +118,6 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
       onClose={onClose}
       breit
       aktionen={<>
-        <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>
         <button type="button" className="btn-primary" disabled={!speicherbar} onClick={() => { if (gewaehlt) onSave(gewaehlt); }}>
           Format speichern
         </button>

@@ -77,9 +77,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
     <Arbeitsfenster
       titel="Rebalancing-Rechner"
       onClose={onClose}
-      aktionen={<>
-        {/* Am iPhone genügt das ✕ oben. */}
-        {!iphone && <button type="button" className="btn-secondary" onClick={onClose}>Schließen</button>}
+      aktionen={
         <button
           type="button"
           className="btn-primary"
@@ -88,7 +86,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         >
           Als Investition übernehmen
         </button>
-      </>}
+      }
       ergebnis={<>
         {/* Erst melden, wenn ein Betrag da ist: Beim Öffnen hat man noch nichts falsch gemacht. */}
         <div className="rebalancing-status" role="status">{einzahlung > 0 && ergebnis.fehler}</div>

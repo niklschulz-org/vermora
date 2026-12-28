@@ -103,7 +103,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
       monat={<MonatsWahl {...monatsWahl} />}
       onClose={onClose}
       onSubmit={handleSubmit}
-      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben} />}
+      aktionen={<SpeichernAktionen saving={saving} trotzdem={confirmUeberschreiben} />}
       hinweise={<>
         {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rechner sind zum bereits Erfassten addiert.</div>}
         {confirmUeberschreiben && (

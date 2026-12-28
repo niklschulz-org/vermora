@@ -153,7 +153,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       monat={<MonatsWahl {...monatsWahl} />}
       onClose={onClose}
       onSubmit={handleSubmit}
-      aktionen={<SpeichernAktionen onClose={onClose} saving={saving} trotzdem={confirmUeberschreiben} />}
+      aktionen={<SpeichernAktionen saving={saving} trotzdem={confirmUeberschreiben} />}
       hinweise={<>
         {confirmUeberschreiben && (
           <Warnung>

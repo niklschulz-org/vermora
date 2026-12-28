@@ -118,7 +118,6 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
             onClose={() => setConfirmDeleteMonat(null)}
             schliessenBeiKlickDaneben
             aktionen={<>
-              <button type="button" className="btn-secondary" onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
               <button type="button" className="btn-gefahr gefuellt" onClick={() => { onDelete?.(confirmDeleteMonat); setConfirmDeleteMonat(null); }}>
                 {loeschWort} löschen
               </button>

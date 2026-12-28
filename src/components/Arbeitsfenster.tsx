@@ -1,7 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import Dialog from "./Dialog.tsx";
-import useIstIPhone from "./useIstIPhone.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import { jahreOptionen } from "../lib/eingabeHelpers.ts";
@@ -49,16 +48,11 @@ export default function Arbeitsfenster({ titel, monat, onClose, onSubmit, aktion
 }
 
 /** Knöpfe unter den Erfassungsmasken. `trotzdem`: Es steht noch eine Warnung an. */
-export function SpeichernAktionen({ onClose, saving, trotzdem }: { onClose: () => void; saving: boolean; trotzdem: boolean }) {
-  const iphone = useIstIPhone();
+export function SpeichernAktionen({ saving, trotzdem }: { saving: boolean; trotzdem: boolean }) {
   return (
-    <>
-      {/* Am iPhone genügt das ✕ oben. */}
-      {!iphone && <button type="button" className="btn-secondary" onClick={onClose}>Abbrechen</button>}
-      <button type="submit" className="btn-primary" disabled={saving}>
-        {trotzdem ? "Trotzdem speichern" : "Speichern"}
-      </button>
-    </>
+    <button type="submit" className="btn-primary" disabled={saving}>
+      {trotzdem ? "Trotzdem speichern" : "Speichern"}
+    </button>
   );
 }
 

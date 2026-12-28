@@ -20,3 +20,5 @@ Am iPhone schwebten die Fenster wie am Mac in der Mitte, und die Verwaltung zeig
 ## Ergänzung: Gefühl wie in fitlog
 
 Am Kopf lässt sich ein Blatt nach unten ziehen; ab 120 px schließt es, auch bei Eingabemasken. Anders als beim Klick daneben ist das eine bewusste Geste, die auf Wunsch gleich wie in fitlog wirkt; die Eingaben sind dann verworfen wie bei „Abbrechen“. Die Knöpfe bleiben unten (kein ✓ im Kopf wie in fitlog). Bei neuen Einträgen und im Rebalancing-Rechner steht dort nur noch die Hauptaktion, weil das ✕ oben schon schließt.
+
+Seit 28.12.2026 gibt es in keinem Fenster mit ✕ unten mehr „Abbrechen“ oder „Schließen“, auch nicht am Mac.

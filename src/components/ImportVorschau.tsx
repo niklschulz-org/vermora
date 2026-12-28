@@ -49,7 +49,6 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
       onClose={onAbbrechen}
       aktionen={
         <>
-          <button type="button" className="btn-secondary" onClick={onAbbrechen}>Abbrechen</button>
           <button type="button" className="btn-gefahr gefuellt" onClick={onBestaetigen}>Importieren</button>
         </>
       }

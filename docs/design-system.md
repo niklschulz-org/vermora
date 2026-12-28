@@ -100,7 +100,7 @@ Felder stehen in `.field` (Fenster) oder `.asset-feld` (Einstellungen) und sehen
 | Klasse | Wofür |
 |---|---|
 | `btn-primary` | Die eine Hauptaktion (Speichern) |
-| `btn-secondary` | Abbrechen, Schließen, Nebenaktionen |
+| `btn-secondary` | Nebenaktionen (Fenster mit ✕ haben kein „Abbrechen“ oder „Schließen“) |
 | `btn-gefahr` | Löschen oder Ersetzen, das erst nachfragt (roter Rahmen) |
 | `btn-gefahr gefuellt` | Führt das Löschen oder Ersetzen aus |
 | Zusatz `klein` | Nachfrage innerhalb einer Tabellenzeile |
