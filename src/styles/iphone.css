@@ -210,7 +210,7 @@
     align-items: flex-end;
     top: var(--sicht-oben);
     bottom: auto;
-    height: var(--sicht-hoehe);
+    height: 100%;
     padding: calc(var(--abstand-2) + env(safe-area-inset-top)) 0 0;
   }
   .modal-card, .modal-card.wide, .modal-card.arbeit {
@@ -222,9 +222,7 @@
     animation: blatt-hoch var(--dauer-kurz) ease-out;
   }
   .modal-card.arbeit { height: 100%; }
-  /* Mit offener Tastatur verdeckt diese den Home-Balken: kein Rand dafür. */
-  .mit-tastatur > .modal-card { padding-bottom: var(--abstand-3); }
-  .dialog-inhalt { margin: 0 calc(-1 * var(--abstand-4)); padding: var(--abstand-1) var(--abstand-4); }
+  .dialog-inhalt { margin: 0 calc(-1 * var(--abstand-4)); padding: var(--abstand-1) var(--abstand-4) calc(var(--abstand-1) + var(--verdeckt)); }
   .modal-card .modal-actions { flex-wrap: wrap; }
   .modal-card .modal-actions > button { flex: 1; min-height: var(--hoehe-touch); }
 

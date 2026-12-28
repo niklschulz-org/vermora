@@ -10,9 +10,8 @@ import { SYMBOL } from "../lib/symbolGroessen.ts";
 // - Die Seite dahinter scrollt nicht mit; Vorleseprogramme erkennen Dialog und Titel.
 // - Klick neben den Dialog schließt nur, wenn `schliessenBeiKlickDaneben` gesetzt ist – bei
 //   Eingabemasken nicht, damit Eingaben nicht versehentlich verloren gehen.
-// Am iPhone erscheint derselbe Baustein als Blatt von unten (Plan 7.10, src/styles/iphone.css). Der
-// sichtbare Bereich über der Bildschirmtastatur steht als --sicht-oben/--sicht-hoehe bereit, damit
-// Titel und Knöpfe darin bleiben.
+// Am iPhone erscheint derselbe Baustein als Blatt von unten (Plan 7.10, src/styles/iphone.css). Es
+// bleibt unten stehen; die Bildschirmtastatur legt sich darüber, und nur der Inhalt rollt weiter.
 
 interface Props {
   titel: ReactNode;
@@ -46,6 +45,9 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
     const sicht = window.visualViewport;
     if (!sicht) return;
     let bild = 0;
+    // Oberkante der Tastatur, gemessen vom Fenster aus: Das beginnt oben am sichtbaren Ausschnitt.
+    // (iOS zählt Positionen bei verschobenem Ausschnitt anders als andere Browser.)
+    const tastaturKante = () => (overlayRef.current?.getBoundingClientRect().top ?? 0) + sicht.height;
     // Das gewählte Feld samt Nachbarzeile sichtbar halten: iOS lässt die Pfeile der Tastatur nur zu
     // Feldern springen, die zu sehen sind.
     const rolleZumFeld = () => {
@@ -55,7 +57,10 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
         const feld = document.activeElement;
         if (!overlayRef.current?.classList.contains("mit-tastatur")) return;
         if (!inhalt || !(feld instanceof HTMLElement) || !inhalt.contains(feld)) return;
-        const rahmen = inhalt.getBoundingClientRect();
+        const oben = inhalt.getBoundingClientRect().top;
+        // Sichtbar ist der Inhalt nur bis zur Tastatur.
+        const unten = Math.min(inhalt.getBoundingClientRect().bottom, tastaturKante());
+        const rahmen = { top: oben, bottom: unten, height: unten - oben };
         const platz = feld.getBoundingClientRect();
         const nachbarzeile = 96;
         const luft = Math.max(0, Math.min(nachbarzeile, (rahmen.height - platz.height) / 2));
@@ -69,9 +74,11 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       const lage = sichtbereich(window.innerHeight, sicht.height, sicht.offsetTop);
       overlay.classList.toggle("mit-tastatur", lage !== null);
       overlay.style.setProperty("--sicht-oben", `${lage?.oben ?? 0}px`);
-      overlay.style.setProperty("--sicht-hoehe", lage ? `${lage.hoehe}px` : "100%");
-      // Nach dem Verkleinern kann das gewählte Feld außerhalb liegen.
-      rolleZumFeld();
+      // So viel vom Inhalt liegt hinter der Tastatur: Um diese Höhe lässt er sich weiter rollen.
+      const inhalt = inhaltRef.current;
+      const verdeckt = lage && inhalt ? Math.max(0, inhalt.getBoundingClientRect().bottom - tastaturKante()) : 0;
+      overlay.style.setProperty("--verdeckt", `${verdeckt}px`);
+      if (lage) rolleZumFeld();
     };
     passe();
     sicht.addEventListener("resize", passe);

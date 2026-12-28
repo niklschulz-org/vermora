@@ -70,7 +70,7 @@
   /* Höhen von Bedienelementen */
   --hoehe-zeile: 48px;      /* Listenzeile in den Einstellungen */
   --sicht-oben: 0px; /* sichtbarer Bereich über der Bildschirmtastatur, setzt der Dialog */
-  --sicht-hoehe: 100%;
+  --verdeckt: 0px; /* so viel Inhalt liegt hinter der Tastatur */
   --hoehe-touch: 44px;      /* gut mit dem Finger treffbar */
   --hoehe-klein: 32px;      /* kleine Symbolknöpfe */
   --hoehe-leiste: 66px;     /* Tab-Leiste am iPhone */
