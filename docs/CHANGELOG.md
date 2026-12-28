@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Version 63: fortlaufende Versionsnummer)
+
+### Changed
+- Die Version ist jetzt eine fortlaufende Zahl mit Commit („63 · abc1234“), bisher 0.18.0.
+
 ## 2026-12-28 (Version 0.18.0: Fenster ohne „Abbrechen“ und „Schließen“)
 
 ### Changed

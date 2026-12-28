@@ -41,6 +41,8 @@ const schutzregel = {
 // (auf GitHub aus dem Ablauf, lokal aus dem Repo).
 function appVersion() {
   const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  // Gezählt wird fortlaufend (ADR 0022); npm verlangt drei Stellen, angezeigt wird nur die erste.
+  const nummer = version.split(".")[0];
   let stand = process.env.GITHUB_SHA?.slice(0, 7) ?? "";
   if (!stand) {
     try {
@@ -49,7 +51,7 @@ function appVersion() {
       stand = "";
     }
   }
-  return stand ? `${version} (${stand})` : version;
+  return stand ? `${nummer} · ${stand}` : nummer;
 }
 
 // Installierbare App mit Offline-Betrieb (Plan Phase 6): Manifest und Service Worker.

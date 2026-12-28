@@ -37,13 +37,7 @@ Das Repo wird öffentlich auf GitHub liegen. Niemals hinein: echte Daten, lokale
 
 ## Versionsnummer
 
-Erhöht wird nur beim Veröffentlichen (Änderung an `main`), in `package.json` und `package-lock.json` (`npm version X.Y.Z --no-git-tag-version`):
-
-- **mittlere Stelle** (0.6.0 → 0.7.0): neue Funktion oder etwas verhält sich anders,
-- **letzte Stelle** (0.6.0 → 0.6.1): Fehler behoben, Gestaltung, Paket-Updates,
-- **erste Stelle** (1.0.0): Umzug mit den echten Daten, die App ist im richtigen Gebrauch.
-
-Reine Änderungen an Doku oder Tests erhöhen nichts.
+Eine fortlaufende Zahl wie in fitlog ([ADR 0022](docs/decisions/0022-fortlaufende-versionsnummer.md)). Bei jedem Veröffentlichen (Änderung an `main`) um eins erhöhen: `npm version major --no-git-tag-version` (ändert `package.json` und `package-lock.json`). Die App zeigt „Version 63 · <Commit>“. Reine Änderungen an Doku oder Tests erhöhen nichts.
 
 ## Fachliche Regeln, die erhalten bleiben müssen
 
