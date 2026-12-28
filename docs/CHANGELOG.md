@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Feldwechsel am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.15.4: Feldwechsel am iPhone)
 
 ### Fixed
 - Ein zweites Feld anzutippen, während die Tastatur offen ist, leert das Blatt nicht mehr.
