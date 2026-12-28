@@ -2,10 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Monatsreihenfolge am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Korrekturen am iPhone, noch nicht veröffentlicht)
 
 ### Changed
 - Die Monatsübersicht am iPhone beginnt wie am Mac mit dem ersten Monat des Jahres.
+- Das Werte-Kästchen der Diagramme springt am iPhone ohne Gleiten mit; seitliches Wischen rollt nicht mehr die Seite.
+
+### Fixed
+- Fenster am iPhone bleiben bei offener Tastatur vollständig sichtbar, unabhängig davon, wo das gewählte Feld liegt.
 
 ## 2026-12-28 (Version 0.15.0: Fenster am iPhone)
 

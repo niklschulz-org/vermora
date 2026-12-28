@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import CustomTooltip from "./CustomTooltip.tsx";
+import useIstIPhone from "./useIstIPhone.ts";
 import { berechneAchsenTicks, berechneWertTicks, type ChartZeile } from "../lib/uebersicht.ts";
 import { fmtAchse } from "../lib/format.ts";
 
@@ -98,6 +99,7 @@ const maxBeschriftungen = (breite: number) =>
 // Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSumme = false, hoch }: Props) {
   const [ref, breite] = useBreite();
+  const iphone = useIstIPhone();
   const monate = daten.map((d) => d.monat);
   // Nur die Beschriftung der X-Achse wird reduziert — die Datenpunkte selbst bleiben alle erhalten,
   // damit die Linien nicht verfälscht werden.
@@ -120,7 +122,8 @@ export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSum
           <XAxis dataKey="monat" tick={<AchsenTick sichtbareTicks={ticks} monate={monate} />}
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis {...WERT_ACHSE} ticks={wertTicks} domain={wertBereich} interval={0} />
-          <Tooltip content={<CustomTooltip mitSumme={mitSumme} />} />
+          {/* Am iPhone ohne Gleiten: Das Kästchen hinkt sonst dem Finger hinterher. */}
+          <Tooltip content={<CustomTooltip mitSumme={mitSumme} />} {...(iphone ? { isAnimationActive: false } : {})} />
           {serien.map((s) => (
             <Area key={s.key} type="linear" dataKey={s.key} name={s.name} {...(gestapelt ? { stackId: "1" } : {})}
               stroke={s.farbe} strokeWidth={1.5} fill={`url(#${kennung}-${s.key})`} connectNulls={false} isAnimationActive={false} />

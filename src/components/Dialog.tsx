@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { sichtbereich } from "../lib/sichtbereich.ts";
 import { X } from "lucide-react";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 
@@ -9,8 +10,9 @@ import { SYMBOL } from "../lib/symbolGroessen.ts";
 // - Die Seite dahinter scrollt nicht mit; Vorleseprogramme erkennen Dialog und Titel.
 // - Klick neben den Dialog schließt nur, wenn `schliessenBeiKlickDaneben` gesetzt ist – bei
 //   Eingabemasken nicht, damit Eingaben nicht versehentlich verloren gehen.
-// Am iPhone erscheint derselbe Baustein als Blatt von unten (Plan 7.10, src/styles/iphone.css). Die
-// Höhe der Bildschirmtastatur steht als --tastatur bereit, damit die Knöpfe darüber bleiben.
+// Am iPhone erscheint derselbe Baustein als Blatt von unten (Plan 7.10, src/styles/iphone.css). Der
+// sichtbare Bereich über der Bildschirmtastatur steht als --sicht-oben/--sicht-hoehe bereit, damit
+// Titel und Knöpfe darin bleiben.
 
 interface Props {
   titel: ReactNode;
@@ -43,16 +45,44 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
   useEffect(() => {
     const sicht = window.visualViewport;
     if (!sicht) return;
+    let bild = 0;
+    // Das gewählte Feld samt Nachbarzeile sichtbar halten: iOS lässt die Pfeile der Tastatur nur zu
+    // Feldern springen, die zu sehen sind.
+    const rolleZumFeld = () => {
+      cancelAnimationFrame(bild);
+      bild = requestAnimationFrame(() => {
+        const inhalt = inhaltRef.current;
+        const feld = document.activeElement;
+        if (!overlayRef.current?.classList.contains("mit-tastatur")) return;
+        if (!inhalt || !(feld instanceof HTMLElement) || !inhalt.contains(feld)) return;
+        const rahmen = inhalt.getBoundingClientRect();
+        const platz = feld.getBoundingClientRect();
+        const nachbarzeile = 96;
+        const luft = Math.max(0, Math.min(nachbarzeile, (rahmen.height - platz.height) / 2));
+        if (platz.bottom + luft > rahmen.bottom) inhalt.scrollTop += platz.bottom + luft - rahmen.bottom;
+        else if (platz.top - luft < rahmen.top) inhalt.scrollTop -= rahmen.top - platz.top + luft;
+      });
+    };
     const passe = () => {
-      const verdeckt = Math.max(0, window.innerHeight - sicht.height - sicht.offsetTop);
-      overlayRef.current?.style.setProperty("--tastatur", `${verdeckt}px`);
+      const overlay = overlayRef.current;
+      if (!overlay) return;
+      const lage = sichtbereich(window.innerHeight, sicht.height, sicht.offsetTop);
+      overlay.classList.toggle("mit-tastatur", lage !== null);
+      overlay.style.setProperty("--sicht-oben", `${lage?.oben ?? 0}px`);
+      overlay.style.setProperty("--sicht-hoehe", lage ? `${lage.hoehe}px` : "100%");
+      // Nach dem Verkleinern kann das gewählte Feld außerhalb liegen.
+      rolleZumFeld();
     };
     passe();
     sicht.addEventListener("resize", passe);
     sicht.addEventListener("scroll", passe);
+    const overlay = overlayRef.current;
+    overlay?.addEventListener("focusin", rolleZumFeld);
     return () => {
+      cancelAnimationFrame(bild);
       sicht.removeEventListener("resize", passe);
       sicht.removeEventListener("scroll", passe);
+      overlay?.removeEventListener("focusin", rolleZumFeld);
     };
   }, []);
   // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.
