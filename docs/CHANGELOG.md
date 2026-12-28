@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Weiche Blätter am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.15.6: Weiche Blätter am iPhone)
 
 ### Changed
 - Blätter gleiten in 220 ms herein und auch wieder hinaus, die Abdunklung blendet mit (wie in fitlog).
