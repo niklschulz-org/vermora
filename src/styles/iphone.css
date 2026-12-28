@@ -277,7 +277,8 @@
   .modal-card.oben-verdeckt .modal-head { border-bottom-color: var(--paper-line); }
   .modal-card.unten-verdeckt .modal-actions { border-top-color: var(--paper-line); }
   .arbeit-titel { flex-direction: column; align-items: stretch; gap: var(--abstand-2); margin: 0; }
-  .modal-card.arbeit .monats-wahl { justify-content: center; }
+  /* Linksbündig; der Einzug gleicht den Innenabstand des Pfeilknopfs aus. */
+  .modal-card.arbeit .monats-wahl { justify-content: flex-start; margin-left: calc(-1 * var(--abstand-2)); }
   .modal-section { padding: 0; border: 0; }
   .modal-section-head { color: var(--ink-soft); font-size: var(--schrift-klein); letter-spacing: var(--sperrung-knopf); text-transform: uppercase; }
   .modal-card .field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

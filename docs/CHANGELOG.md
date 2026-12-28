@@ -7,6 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Changed
 - „Neuer Bestand“ und „Neue Investition“ haben am iPhone unten nur noch „Speichern“; geschlossen wird mit ✕ oder Wischen.
 - Das ✕ ist weiß mit kräftigerem Rand und weichem Schatten, damit es sich vom Blatt abhebt.
+- Die Monatsauswahl steht am iPhone linksbündig unter der Überschrift.
 
 ## 2026-12-28 (Version 0.16.2: Feinschliff der Blätter)
 
