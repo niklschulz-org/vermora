@@ -124,8 +124,10 @@ export default function useBlatt(overlayRef: RefObject<HTMLDivElement | null>, o
   // und das neue legt sich darüber.
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
+    // Farben und Schrift gelten nur innerhalb dieses Rahmens; außerhalb wäre das Abbild durchsichtig.
+    const rahmen = overlay?.closest(".ledger-root");
     return () => {
-      if (!overlay || !window.matchMedia(IPHONE).matches) return;
+      if (!overlay || !rahmen || !window.matchMedia(IPHONE).matches) return;
       const rollstand = overlay.querySelector(".dialog-inhalt")?.scrollTop ?? 0;
       const abbild = overlay.cloneNode(true) as HTMLElement;
       queueMicrotask(() => {
@@ -138,8 +140,8 @@ export default function useBlatt(overlayRef: RefObject<HTMLDivElement | null>, o
         abbild.inert = true;
         abbild.setAttribute("aria-hidden", "true");
         abbild.querySelectorAll("[id], [role]").forEach((el) => { el.removeAttribute("id"); el.removeAttribute("role"); });
-        // Ganz vorn in die Seite: So liegt es unter jedem offenen Blatt.
-        document.body.prepend(abbild);
+        // Ganz vorn in den Rahmen: So liegt es unter jedem offenen Blatt.
+        rahmen.prepend(abbild);
         const inhalt = abbild.querySelector(".dialog-inhalt");
         if (inhalt) inhalt.scrollTop = rollstand;
         // Erst entfernen, wenn das Blatt wirklich unten ist: Am iPhone beginnt die Bewegung etwas
