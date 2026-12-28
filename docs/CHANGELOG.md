@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Korrekturen am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.15.1: Korrekturen am iPhone)
 
 ### Changed
 - Die Monatsübersicht am iPhone beginnt wie am Mac mit dem ersten Monat des Jahres.
