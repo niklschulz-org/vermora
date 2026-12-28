@@ -90,7 +90,8 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         </button>
       </>}
       ergebnis={<>
-        <div className="rebalancing-status" role="status">{ergebnis.fehler}</div>
+        {/* Erst melden, wenn ein Betrag da ist: Beim Öffnen hat man noch nichts falsch gemacht. */}
+        <div className="rebalancing-status" role="status">{einzahlung > 0 && ergebnis.fehler}</div>
         {/* Positionen mit Kauf zuerst. */}
         {[...ergebnis.positionen].sort((x, y) => y.kaufWert - x.kaufWert).map((p) => (
           <KaufKarte

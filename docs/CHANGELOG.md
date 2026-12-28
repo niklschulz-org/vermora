@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Removed
 - Nach dem Speichern erscheint kein Hinweis mehr, ein Backup zu machen. „Exportieren“ bleibt.
 
+### Fixed
+- Der Rebalancing-Rechner meldet fehlende Kurse erst, wenn ein Betrag eingegeben ist, nicht schon beim Öffnen.
+
 ## 2026-12-28 (Version 0.16.4: Schließen der Blätter)
 
 ### Fixed
