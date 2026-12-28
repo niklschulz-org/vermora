@@ -56,6 +56,8 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
         const feld = document.activeElement;
         if (!overlayRef.current?.classList.contains("mit-tastatur")) return;
         if (!inhalt || !(feld instanceof HTMLElement) || !inhalt.contains(feld)) return;
+        // Beim Antippen kurz verschoben: erst messen, wenn das Feld wieder an seinem Platz ist.
+        if (feld.style.transform) return;
         const oben = inhalt.getBoundingClientRect().top;
         // Sichtbar ist der Inhalt nur bis zur Tastatur.
         const unten = Math.min(inhalt.getBoundingClientRect().bottom, tastaturKante());
@@ -96,9 +98,12 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       if (!start || !finger || Math.hypot(finger.clientX - start.x, finger.clientY - start.y) > 10) return;
       if (document.activeElement === feld) return;
       e.preventDefault();
-      feld.style.transform = "translateY(-2000px)";
+      // Nur bis an den oberen Rand des Inhalts: Liegt das Feld außerhalb, rollt iOS ihm hinterher,
+      // und das Blatt bleibt leer.
+      const oben = inhaltRef.current?.getBoundingClientRect().top ?? 0;
+      feld.style.transform = `translateY(${oben - feld.getBoundingClientRect().top}px)`;
       feld.focus({ preventScroll: true });
-      setTimeout(() => { feld.style.transform = ""; }, 50);
+      setTimeout(() => { feld.style.transform = ""; rolleZumFeld(); }, 50);
     };
     passe();
     sicht.addEventListener("resize", passe);
