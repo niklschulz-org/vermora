@@ -5,7 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ## 2026-12-28 (Fenster ohne „Abbrechen“ und „Schließen“, noch nicht veröffentlicht)
 
 ### Changed
-- In allen Fenstern und Blättern mit ✕ entfallen unten „Abbrechen“ und „Schließen“, am Mac und am iPhone.
+- In allen Fenstern und Blättern mit ✕ entfallen unten „Abbrechen“ und „Schließen“, am Mac und am iPhone. Ausnahme: Lösch-Rückfragen behalten „Abbrechen“.
 
 ## 2026-12-28 (Version 0.17.0: Backup-Erinnerung entfernt)
 

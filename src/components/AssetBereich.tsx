@@ -359,6 +359,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           schliessenBeiKlickDaneben
           aktionen={
             <>
+              <button type="button" className="btn-secondary" onClick={() => setLoeschenFrage(false)}>Abbrechen</button>
               <button
                 type="button"
                 className="btn-secondary"
