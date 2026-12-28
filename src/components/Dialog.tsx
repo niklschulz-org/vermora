@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { IPHONE } from "./useIstIPhone.ts";
 import { sichtbereich } from "../lib/sichtbereich.ts";
 import { X } from "lucide-react";
@@ -154,6 +154,30 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       overlay?.removeEventListener("focusin", rolleZumFeld);
       overlay?.removeEventListener("touchstart", beiStart);
       overlay?.removeEventListener("touchend", beiEnde);
+    };
+  }, []);
+  // Am iPhone gleitet das Blatt beim Schließen hinaus. Der Dialog ist dann schon entfernt, deshalb
+  // übernimmt das ein Abbild ohne Funktion, das danach wieder verschwindet.
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    return () => {
+      if (!overlay || !window.matchMedia(IPHONE).matches) return;
+      const rollstand = inhaltRef.current?.scrollTop ?? 0;
+      const abbild = overlay.cloneNode(true) as HTMLElement;
+      queueMicrotask(() => {
+        // Noch da: Der Dialog wurde gar nicht geschlossen (Entwicklungsmodus hängt ihn zweimal ein).
+        if (overlay.isConnected) return;
+        abbild.classList.add("schliesst");
+        abbild.inert = true;
+        abbild.setAttribute("aria-hidden", "true");
+        abbild.querySelectorAll("[id], [role]").forEach((el) => { el.removeAttribute("id"); el.removeAttribute("role"); });
+        document.body.append(abbild);
+        const inhalt = abbild.querySelector(".dialog-inhalt");
+        if (inhalt) inhalt.scrollTop = rollstand;
+        abbild.addEventListener("animationend", (e) => { if (e.target === abbild) abbild.remove(); });
+        // Falls die Bewegung ausbleibt (weniger Bewegung eingestellt).
+        setTimeout(() => abbild.remove(), 400);
+      });
     };
   }, []);
   // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.

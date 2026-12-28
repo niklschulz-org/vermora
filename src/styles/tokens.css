@@ -78,6 +78,7 @@
   --glas-unschaerfe: blur(20px) saturate(160%);
 
   --dauer-kurz: 0.12s;
+  --dauer-blatt: 0.22s;     /* Blatt und Abdunklung am iPhone, wie fitlog */
 
   /* Rundungen */
   --rundung-punkt: 2px;     /* Legendenpunkte */
