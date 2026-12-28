@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Schließen der Blätter, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.16.1: Schließen der Blätter)
 
 ### Fixed
 - Beim Schließen gleitet das Blatt ganz hinaus und die Abdunklung blendet zu Ende aus, statt vorher abzubrechen.
