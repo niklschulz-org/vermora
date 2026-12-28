@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Backup-Erinnerung entfernt, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.17.0: Backup-Erinnerung entfernt)
 
 ### Removed
 - Nach dem Speichern erscheint kein Hinweis mehr, ein Backup zu machen. „Exportieren“ bleibt.
