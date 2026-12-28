@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Tastatur am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.15.2: Tastatur am iPhone)
 
 ### Changed
 - Fenster am iPhone bleiben bei offener Tastatur unten stehen; „Abbrechen“ und „Speichern“ liegen dahinter, nur der Inhalt rollt.
