@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Backup-Erinnerung entfernt, noch nicht veröffentlicht)
+
+### Removed
+- Nach dem Speichern erscheint kein Hinweis mehr, ein Backup zu machen. „Exportieren“ bleibt.
+
 ## 2026-12-28 (Version 0.16.4: Schließen der Blätter)
 
 ### Fixed

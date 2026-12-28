@@ -12,7 +12,7 @@ Ohne Server gibt es keinen automatischen Abgleich zwischen den Geräten und kein
 - Der Import erkennt zusätzlich das alte Exportformat (ohne Versionskennung) und wandelt es um.
 - Speichern über den Teilen-Dialog (iPhone) bzw. Download (Mac), Dateiname mit Datum, Ablage z. B. in iCloud Drive. Unverschlüsselt.
 - Vor jedem Import: Vorschau (Monate, Konten, Positionen, Zeitraum), Warnung, wenn das Gerät neuere Änderungen hat als die Datei, und Angebot, den aktuellen Stand vorher zu sichern. Der Import ersetzt alles in einer einzigen Transaktion.
-- Nach dem Speichern von Werten erinnert die App an ein Backup.
+- Eine Erinnerung nach dem Speichern gab es bis Dezember 2026; sie ist entfernt, weil die Anbindung an einen Server folgen soll. Bis dahin sichert nur „Exportieren“.
 
 ## Konsequenzen
 

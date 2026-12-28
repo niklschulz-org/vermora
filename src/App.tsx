@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { X, Plus, ChevronLeft } from "lucide-react";
+import { Plus, ChevronLeft } from "lucide-react";
 import "./styles/global.css";
 import UebersichtTab from "./components/UebersichtTab.tsx";
 import KontenTab from "./components/KontenTab.tsx";
@@ -47,8 +47,6 @@ export default function App() {
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
   const [neuBlatt, setNeuBlatt] = useState(false);
   // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
-  // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
-  const [backupHinweis, setBackupHinweis] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ dateiname: string; sicherung: GeleseneSicherung; warnung: ImportWarnung | null } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inhaltRef = useRef<HTMLElement>(null);
@@ -96,14 +94,7 @@ export default function App() {
   const closeEntryModal = () => setEntryModal({ open: false, art: null, monat: null });
   const handleEntrySaved = () => {
     closeEntryModal();
-    nachDemBlatt(() => {
-      refresh();
-      setBackupHinweis(true);
-    });
-  };
-  const sichern = async () => {
-    await exportBackup();
-    setBackupHinweis(false);
+    nachDemBlatt(() => void refresh());
   };
   const waehleSeite = (neu: Seite) => {
     setSeite(neu);
@@ -185,7 +176,7 @@ export default function App() {
         onNeuerBestand={openCreateBestand}
         onNeueInvestition={openCreateInvestition}
         onRebalancing={() => setRebalancingOpen(true)}
-        onExport={sichern}
+        onExport={exportBackup}
         onImport={() => fileInputRef.current?.click()}
       />
       <input
@@ -225,16 +216,6 @@ export default function App() {
 
         <UpdateHinweis eingabeOffen={entryModal.open || rebalancingOpen || pendingImport !== null} />
 
-        {backupHinweis && (
-          <div className="backup-hinweis" role="status">
-            <span>Gespeichert. Denk an ein Backup, damit deine Daten nicht nur in diesem Browser liegen.</span>
-            <button type="button" className="btn-secondary" onClick={sichern}>Jetzt sichern</button>
-            <button type="button" className="icon-btn" onClick={() => setBackupHinweis(false)} aria-label="Hinweis schließen">
-              <X size={SYMBOL.text} />
-            </button>
-          </div>
-        )}
-
         {pendingImport && (
           <ImportVorschau
             dateiname={pendingImport.dateiname}
@@ -268,7 +249,7 @@ export default function App() {
         {seite === "mehr" && (
           <MehrSeite
             onRebalancing={() => setRebalancingOpen(true)}
-            onExport={sichern}
+            onExport={exportBackup}
             onImport={() => fileInputRef.current?.click()}
             onEinstellungen={() => waehleSeite("einstellungen")}
           />

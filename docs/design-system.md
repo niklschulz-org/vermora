@@ -111,7 +111,7 @@ In Nachfragen heißt der Knopf wie die Aktion („Löschen“, nicht „Ja“).
 
 ## Meldungen
 
-Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Erinnerung und Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
+Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
 
 ## Zahlen und Texte
 
