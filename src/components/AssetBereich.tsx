@@ -12,12 +12,14 @@ import Avatar from "./Avatar.tsx";
 import IconAuswahl from "./IconAuswahl.tsx";
 import FarbAuswahl from "./FarbAuswahl.tsx";
 import Karte from "./Karte.tsx";
+import useIstIPhone from "./useIstIPhone.ts";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 
 // Liste und Detail für Konten bzw. Positionen (Einstellungen). Links die Einträge mit Griff zum
 // Sortieren (Maus, Finger und Tastatur über dnd-kit), rechts alles zum gewählten Eintrag. Die Zeile
 // „Neu“ legt sofort einen Eintrag an. Löschen steht nur im Detail und fragt nach. Auf schmalen
 // Karten stehen Liste und Detail untereinander (Container Query, src/styles/einstellungen.css).
+// Am iPhone steht nur die Liste da; die Details öffnen sich als Blatt (Plan 7.10).
 
 export interface AssetEintrag {
   id: string;
@@ -100,6 +102,7 @@ function Zeile({ item, Symbol, gewaehlt, onWaehlen, sortierbar }: ZeileProps) {
         <span className="asset-zeile-text">
           <span className="asset-zeile-name">{item.name}</span>
         </span>
+        <ChevronRight size={SYMBOL.text} aria-hidden="true" className="asset-weiter" />
       </button>
     </div>
   );
@@ -112,6 +115,8 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   const [inaktivOffen, setInaktivOffen] = useState(false);
   const [loeschenFrage, setLoeschenFrage] = useState(false);
   const [fehler, setFehler] = useState("");
+  const [blattOffen, setBlattOffen] = useState(false);
+  const iphone = useIstIPhone();
   // Reihenfolge direkt nach dem Loslassen, bis die gespeicherten Daten nachgezogen sind.
   const [lokaleReihenfolge, setLokaleReihenfolge] = useState<string[] | null>(null);
   const detailId = useId();
@@ -136,10 +141,12 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   // kurz zu niedrig und scrollt dann nach oben, deshalb behält sie solange ihre Höhe.
   const karte = () => rasterRef.current?.closest<HTMLElement>(".asset-karte");
   const halteHoehe = () => {
+    if (iphone) return;
     const element = karte();
     if (element) element.style.minHeight = `${element.offsetHeight}px`;
   };
   const waehle = (id: string) => {
+    setBlattOffen(true);
     if (id === gewaehlt?.id) return;
     halteHoehe();
     setAuswahlId(id);
@@ -166,7 +173,15 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
     halteHoehe();
     setAuswahlId(id);
     setFrischId(id);
+    setBlattOffen(true);
   });
+
+  // Vor dem Schließen das Feld verlassen: Erst dabei wird die Eingabe gespeichert.
+  const schliesseBlatt = () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setBlattOffen(false);
+    setFrischId(null);
+  };
 
   // Ansagen für Vorleseprogramme beim Sortieren, mit Namen statt interner IDs.
   const nameVon = (id: string | number) => items.find((i) => i.id === String(id))?.name ?? "Eintrag";
@@ -198,13 +213,80 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
     if (!gewaehlt) return;
     await onLoeschen(gewaehlt);
     setLoeschenFrage(false);
+    setBlattOffen(false);
     halteHoehe();
     setAuswahlId(null);
   });
 
   const Symbol = gewaehlt ? getIcon(gewaehlt.icon) : null;
 
+  const detail = gewaehlt && Symbol ? (
+      <div className="asset-detail" id={detailId} key={gewaehlt.id}>
+        <div className="asset-detail-kopf">
+          <Avatar Symbol={Symbol} farbe={resolveFarbe(gewaehlt.farbe)} />
+          <span className="asset-detail-titel">{gewaehlt.name}</span>
+        </div>
+
+        <div className="asset-feld">
+          <label htmlFor={`${detailId}-name`}>Name</label>
+          <input
+            id={`${detailId}-name`}
+            type="text"
+            defaultValue={gewaehlt.name}
+            autoFocus={frischId === gewaehlt.id}
+            onFocus={frischId === gewaehlt.id ? (e) => e.target.select() : undefined}
+            onBlur={(e) => {
+              const name = e.target.value.trim();
+              if (name && name !== gewaehlt.name) void ausfuehren(() => onAendern(gewaehlt, { name }));
+            }}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+          />
+        </div>
+
+        <div className="asset-feld-paar">
+          <div className="asset-feld">
+            <span className="asset-feld-label">Symbol</span>
+            <IconAuswahl
+              value={gewaehlt.icon}
+              onChange={(icon) => void ausfuehren(() => onAendern(gewaehlt, { icon }))}
+              optionen={iconOptionen}
+              getIcon={getIcon}
+            />
+          </div>
+          <div className="asset-feld">
+            <span className="asset-feld-label">Farbe</span>
+            <FarbAuswahl
+              value={gewaehlt.farbe}
+              onChange={(farbe) => void ausfuehren(() => onAendern(gewaehlt, { farbe }))}
+            />
+          </div>
+        </div>
+
+        {detailFelder(gewaehlt, (a) => void ausfuehren(() => onAendern(gewaehlt, a)))}
+
+        <div className="asset-schalter-zeile">
+          <span id={`${detailId}-aktiv`}>Aktiv</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={gewaehlt.aktiv}
+            aria-labelledby={`${detailId}-aktiv`}
+            className="schalter"
+            onClick={() => void ausfuehren(() => onAendern(gewaehlt, { aktiv: !gewaehlt.aktiv }))}
+          />
+        </div>
+
+        <div className="asset-detail-fuss">
+          <button type="button" className="btn-gefahr" onClick={() => setLoeschenFrage(true)}>
+            {art} löschen
+          </button>
+        </div>
+      </div>
+  ) : null;
+
+  // Die Fenster stehen neben der Karte: In ihr (Container Query) würden sie sich an ihr ausrichten.
   return (
+    <>
     <Karte titel={titel} className="asset-karte">
       {kopf}
       <div className="asset-raster" ref={rasterRef}>
@@ -252,73 +334,24 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           )}
         </div>
 
-        {gewaehlt && Symbol ? (
-          <div className="asset-detail" id={detailId} key={gewaehlt.id}>
-            <div className="asset-detail-kopf">
-              <Avatar Symbol={Symbol} farbe={resolveFarbe(gewaehlt.farbe)} />
-              <span className="asset-detail-titel">{gewaehlt.name}</span>
-            </div>
-
-            <div className="asset-feld">
-              <label htmlFor={`${detailId}-name`}>Name</label>
-              <input
-                id={`${detailId}-name`}
-                type="text"
-                defaultValue={gewaehlt.name}
-                autoFocus={frischId === gewaehlt.id}
-                onFocus={frischId === gewaehlt.id ? (e) => e.target.select() : undefined}
-                onBlur={(e) => {
-                  const name = e.target.value.trim();
-                  if (name && name !== gewaehlt.name) void ausfuehren(() => onAendern(gewaehlt, { name }));
-                }}
-                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              />
-            </div>
-
-            <div className="asset-feld-paar">
-              <div className="asset-feld">
-                <span className="asset-feld-label">Symbol</span>
-                <IconAuswahl
-                  value={gewaehlt.icon}
-                  onChange={(icon) => void ausfuehren(() => onAendern(gewaehlt, { icon }))}
-                  optionen={iconOptionen}
-                  getIcon={getIcon}
-                />
-              </div>
-              <div className="asset-feld">
-                <span className="asset-feld-label">Farbe</span>
-                <FarbAuswahl
-                  value={gewaehlt.farbe}
-                  onChange={(farbe) => void ausfuehren(() => onAendern(gewaehlt, { farbe }))}
-                />
-              </div>
-            </div>
-
-            {detailFelder(gewaehlt, (a) => void ausfuehren(() => onAendern(gewaehlt, a)))}
-
-            <div className="asset-schalter-zeile">
-              <span id={`${detailId}-aktiv`}>Aktiv</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={gewaehlt.aktiv}
-                aria-labelledby={`${detailId}-aktiv`}
-                className="schalter"
-                onClick={() => void ausfuehren(() => onAendern(gewaehlt, { aktiv: !gewaehlt.aktiv }))}
-              />
-            </div>
-
-            <div className="asset-detail-fuss">
-              <button type="button" className="btn-gefahr" onClick={() => setLoeschenFrage(true)}>
-                {art} löschen
-              </button>
-            </div>
-          </div>
-        ) : (
+        {!iphone && (detail ?? (
           <div className="asset-detail leer">Noch keine Einträge. Lege mit „Neu“ einen an.</div>
-        )}
+        ))}
       </div>
       {fehler && <div className="form-error">{fehler}</div>}
+
+    </Karte>
+      {iphone && blattOffen && !loeschenFrage && detail && (
+        <Dialog
+          titel={art}
+          onClose={schliesseBlatt}
+          ohneFeldFokus
+          aktionen={<button type="button" className="btn-primary" onClick={schliesseBlatt}>Fertig</button>}
+        >
+          {detail}
+          {fehler && <div className="form-error">{fehler}</div>}
+        </Dialog>
+      )}
 
       {loeschenFrage && gewaehlt && (
         <Dialog
@@ -331,7 +364,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={() => void ausfuehren(async () => { await onAendern(gewaehlt, { aktiv: false }); setLoeschenFrage(false); })}
+                onClick={() => void ausfuehren(async () => { await onAendern(gewaehlt, { aktiv: false }); setLoeschenFrage(false); setBlattOffen(false); })}
               >
                 Stattdessen deaktivieren
               </button>
@@ -344,6 +377,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           </p>
         </Dialog>
       )}
-    </Karte>
+    </>
   );
 }

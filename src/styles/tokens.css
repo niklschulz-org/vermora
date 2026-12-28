@@ -69,6 +69,7 @@
 
   /* Höhen von Bedienelementen */
   --hoehe-zeile: 48px;      /* Listenzeile in den Einstellungen */
+  --tastatur: 0px; /* Höhe der Bildschirmtastatur, setzt der Dialog */
   --hoehe-touch: 44px;      /* gut mit dem Finger treffbar */
   --hoehe-klein: 32px;      /* kleine Symbolknöpfe */
   --hoehe-leiste: 66px;     /* Tab-Leiste am iPhone */
@@ -85,6 +86,7 @@
   --rundung-m: 10px;
   --rundung-l: 12px;
   --rundung-xl: 16px;
+  --rundung-blatt: var(--rundung-xl) var(--rundung-xl) 0 0; /* Blatt von unten: nur oben rund */
   --rundung-voll: 999px;
 
   /* Schatten */

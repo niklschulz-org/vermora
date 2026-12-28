@@ -61,6 +61,7 @@
   border-radius: var(--rundung-s);
 }
 .asset-zeile-text { display: flex; flex-direction: column; min-width: 0; }
+.asset-weiter { display: none; }
 .asset-zeile-name { font-size: var(--schrift-text); font-weight: var(--gewicht-stark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .asset-neu, .asset-inaktiv-kopf {
   display: flex;

@@ -205,18 +205,71 @@
   .monats-details dl { margin: 0; padding: var(--abstand-2) 0; }
   .monats-knoepfe { display: flex; gap: var(--abstand-2); }
 
-  /* Fenster halten Abstand zu Aussparung und Home-Balken. */
-  .modal-overlay {
-    padding-top: calc(var(--abstand-5) + env(safe-area-inset-top));
-    padding-bottom: calc(var(--abstand-5) + env(safe-area-inset-bottom));
+  /* --- Fenster als Blatt von unten (Plan 7.10). Über der Tastatur bleibt Platz für die Knöpfe. --- */
+  .modal-overlay, .modal-overlay.arbeit-overlay {
+    align-items: flex-end;
+    padding: calc(var(--abstand-2) + env(safe-area-inset-top)) 0 var(--tastatur);
   }
-  .modal-overlay.arbeit-overlay { padding: 0; }
-  .modal-card.arbeit {
-    padding-top: calc(var(--abstand-6) + env(safe-area-inset-top));
-    padding-bottom: calc(var(--abstand-5) + env(safe-area-inset-bottom));
+  .modal-card, .modal-card.wide, .modal-card.arbeit {
+    max-width: none;
+    max-height: 100%;
+    padding: var(--abstand-4) var(--abstand-4) calc(var(--abstand-3) + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--rundung-blatt);
+    animation: blatt-hoch var(--dauer-kurz) ease-out;
   }
+  .modal-card.arbeit { height: 100%; }
+  .dialog-inhalt { margin: 0 calc(-1 * var(--abstand-4)); padding: var(--abstand-1) var(--abstand-4); }
+  .modal-card .modal-actions { flex-wrap: wrap; }
+  .modal-card .modal-actions > button { flex: 1; min-height: var(--hoehe-touch); }
+
+  /* Erfassungsmasken: Monat in eigener Zeile, Überschriften klein, Name links und Feld rechts. */
+  .modal-card.arbeit .modal-head { position: relative; }
+  .modal-card.arbeit .modal-head > .icon-btn { position: absolute; top: 0; right: 0; }
+  .arbeit-titel { flex-direction: column; align-items: stretch; gap: var(--abstand-2); margin: 0; }
+  .modal-card.arbeit .monats-wahl { justify-content: center; }
+  .modal-section { padding: 0; border: 0; }
+  .modal-section-head { color: var(--ink-soft); font-size: var(--schrift-klein); letter-spacing: var(--sperrung-knopf); text-transform: uppercase; }
+  .modal-card .field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) { flex-wrap: nowrap; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) > :first-child { flex: 1 1 0; min-width: 0; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) .feld-mit-einheit { flex: none; }
+  .csv-zeile .zeilen-feld:has(.csv-ablage) input { width: 120px; }
+
+  /* Rebalancing: Das Ergebnis liegt als eigene Karte über die ganze Breite. */
+  .arbeit-ergebnis { margin: var(--abstand-2) calc(-1 * var(--abstand-4)) 0; border-radius: var(--rundung-xl); }
+
+  /* „+“: zwei Einträge in einem hellblauen Block. */
+  .neu-eintrag-liste { overflow: hidden; border: 1px solid var(--btn-secondary-border); border-radius: var(--rundung-l); background: var(--btn-secondary-bg); }
+  .neu-eintrag-liste button {
+    display: flex;
+    align-items: center;
+    gap: var(--abstand-3);
+    width: 100%;
+    min-height: var(--hoehe-zeile);
+    padding: 0 var(--abstand-4);
+    border: 0;
+    background: none;
+    color: var(--btn-secondary-text);
+    font-family: var(--schrift-art);
+    font-size: var(--schrift-betont);
+    text-align: left;
+    cursor: pointer;
+  }
+  .neu-eintrag-liste button + button { border-top: 1px solid var(--btn-secondary-border); }
+  .neu-eintrag-liste span { flex: 1; }
+
+  /* Verwaltung: nur die Liste; die Details stehen im Blatt. */
+  .asset-zeile.gewaehlt { background: var(--paper); }
+  .asset-weiter { display: block; flex: none; margin-left: auto; color: var(--ink-soft); }
+  .modal-card .asset-detail-kopf { display: none; }
+}
+
+@keyframes blatt-hoch {
+  from { transform: translateY(100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tab-zeiger, .tab-reiter { transition: none !important; }
+  .modal-card { animation: none !important; }
 }

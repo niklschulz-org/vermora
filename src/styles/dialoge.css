@@ -60,10 +60,8 @@
 .ergebnis-zeile .num { text-align: right; }
 .zusatzzeile { display: block; font-size: var(--schrift-klein); color: var(--ink-soft); }
 .ergebnis-hinweis { font-size: var(--schrift-klein); color: var(--ink-soft); line-height: var(--zeile-hinweis); margin-top: var(--abstand-3); }
-/* iPhone: ganzer Bildschirm, Ergebnis unter den Eingaben. */
+/* iPhone: Ergebnis unter den Eingaben (die Blatt-Form steht in iphone.css). */
 @media (max-width: 767px) {
-  .modal-overlay.arbeit-overlay { padding: 0; }
-  .modal-card.arbeit { height: 100dvh; max-height: 100dvh; border-radius: 0; }
   .arbeit-raster { grid-template-columns: minmax(0, 1fr); min-height: 0; align-content: start; }
   .arbeit-ergebnis { position: static; min-height: 0; }
 }

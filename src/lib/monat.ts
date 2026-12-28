@@ -34,6 +34,14 @@ export function schluesselZuMonat(schluessel: string): string {
   return `${name} ${treffer[1]}`;
 }
 
+const MONAT_LANG = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+// Ausgeschrieben für Sätze, z. B. "Dez 26" -> "Dezember 2026".
+export function monatLang(monat: string): string {
+  const [name, jahr] = monat.split(" ");
+  return `${MONAT_LANG[monatsIndex(name)] ?? name} 20${jahr}`;
+}
+
 // Letzter Kalendertag des angegebenen Monats, z. B. "Jun 26" -> Date(2026, 5, 30).
 export function letzterTagDesMonats(monat: string): Date {
   const [name, jahrKurz] = monat.split(" ");

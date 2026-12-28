@@ -13,8 +13,7 @@ import UpdateHinweis from "./components/UpdateHinweis.tsx";
 import Sidebar from "./components/Sidebar.tsx";
 import TabLeiste from "./components/TabLeiste.tsx";
 import MehrSeite from "./components/MehrSeite.tsx";
-import PopupAuswahl from "./components/PopupAuswahl.tsx";
-import NeuEintragEintraege from "./components/NeuEintragEintraege.tsx";
+import NeuEintragBlatt from "./components/NeuEintragBlatt.tsx";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
 import { sichereDauerhaftenSpeicher } from "./daten/speicher.ts";
@@ -45,6 +44,7 @@ export default function App() {
   const [actionError, setActionError] = useState("");
   const [entryModal, setEntryModal] = useState<EintragsMaske>({ open: false, art: null, monat: null });
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
+  const [neuBlatt, setNeuBlatt] = useState(false);
   // Geprüfte, noch nicht eingelesene Sicherung (Vorschau wird angezeigt).
   // Hinweis nach dem Speichern eines Monats, ein Backup zu machen (bis zum Sichern oder Schließen).
   const [backupHinweis, setBackupHinweis] = useState(false);
@@ -210,19 +210,15 @@ export default function App() {
             )}
           </div>
           {seite !== "einstellungen" && seite !== "mehr" && (
-            <PopupAuswahl
-              beschriftung="Neuer Eintrag"
-              breite={200}
-              knopfKlasse="kopf-neu"
-              feldKlasse="sidebar-menu"
-              knopf={<Plus size={SYMBOL.leiste} aria-hidden="true" />}
-            >
-              {(schliessen) => (
-                <NeuEintragEintraege schliessen={schliessen} onNeuerBestand={openCreateBestand} onNeueInvestition={openCreateInvestition} />
-              )}
-            </PopupAuswahl>
+            <button type="button" className="kopf-neu" aria-label="Neuer Eintrag" aria-haspopup="dialog" onClick={() => setNeuBlatt(true)}>
+              <Plus size={SYMBOL.leiste} aria-hidden="true" />
+            </button>
           )}
         </header>
+
+        {neuBlatt && (
+          <NeuEintragBlatt onClose={() => setNeuBlatt(false)} onNeuerBestand={openCreateBestand} onNeueInvestition={openCreateInvestition} />
+        )}
 
         <UpdateHinweis eingabeOffen={entryModal.open || rebalancingOpen || pendingImport !== null} />
 

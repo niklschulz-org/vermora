@@ -1,7 +1,7 @@
 import { Wallet, TrendingUp } from "lucide-react";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 
-// Die zwei Einträge des Menüs „Neuer Eintrag“: in der Sidebar (Mac) und hinter „+“ (iPhone).
+// Die zwei Einträge des Menüs „Neuer Eintrag“: in der Sidebar (Mac). Am iPhone: NeuEintragBlatt.
 
 interface Props {
   schliessen: () => void;

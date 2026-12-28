@@ -9,7 +9,8 @@ import { SYMBOL } from "../lib/symbolGroessen.ts";
 // - Die Seite dahinter scrollt nicht mit; Vorleseprogramme erkennen Dialog und Titel.
 // - Klick neben den Dialog schließt nur, wenn `schliessenBeiKlickDaneben` gesetzt ist – bei
 //   Eingabemasken nicht, damit Eingaben nicht versehentlich verloren gehen.
-// Am iPhone (Plan Teil B) bekommt derselbe Baustein die Darstellung „Blatt von unten“.
+// Am iPhone erscheint derselbe Baustein als Blatt von unten (Plan 7.10, src/styles/iphone.css). Die
+// Höhe der Bildschirmtastatur steht als --tastatur bereit, damit die Knöpfe darüber bleiben.
 
 interface Props {
   titel: ReactNode;
@@ -22,6 +23,8 @@ interface Props {
   /** Großes Fenster mit fester Größe für die Werkzeuge (ADR 0010). */
   arbeitsfenster?: boolean;
   schliessenBeiKlickDaneben?: boolean;
+  /** Beim Öffnen kein Feld wählen, damit am iPhone nicht sofort die Tastatur aufgeht. */
+  ohneFeldFokus?: boolean;
   /** Gesetzt: Der Dialog ist ein Formular, Enter bzw. der Submit-Knopf ruft dies auf. */
   onSubmit?: ((e: FormEvent<HTMLFormElement>) => void) | undefined;
 }
@@ -31,10 +34,27 @@ const FOKUSSIERBAR =
 
 const sichtbar = (el: HTMLElement) => el.offsetParent !== null || el === document.activeElement;
 
-export default function Dialog({ titel, onClose, children, aktionen, breit = false, arbeitsfenster = false, schliessenBeiKlickDaneben = false, onSubmit }: Props) {
+export default function Dialog({ titel, onClose, children, aktionen, breit = false, arbeitsfenster = false, schliessenBeiKlickDaneben = false, ohneFeldFokus = false, onSubmit }: Props) {
   const titelId = useId();
   const karteRef = useRef<HTMLElement | null>(null);
   const inhaltRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sicht = window.visualViewport;
+    if (!sicht) return;
+    const passe = () => {
+      const verdeckt = Math.max(0, window.innerHeight - sicht.height - sicht.offsetTop);
+      overlayRef.current?.style.setProperty("--tastatur", `${verdeckt}px`);
+    };
+    passe();
+    sicht.addEventListener("resize", passe);
+    sicht.addEventListener("scroll", passe);
+    return () => {
+      sicht.removeEventListener("resize", passe);
+      sicht.removeEventListener("scroll", passe);
+    };
+  }, []);
   // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.
   const schliessen = useRef(onClose);
   schliessen.current = onClose;
@@ -45,7 +65,7 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
 
     // Fokus ins erste Feld des Inhalts, sofern nicht schon ein Feld (autoFocus) gewählt ist.
     if (karte && !karte.contains(document.activeElement)) {
-      const ziele = inhaltRef.current ? [...inhaltRef.current.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar) : [];
+      const ziele = !ohneFeldFokus && inhaltRef.current ? [...inhaltRef.current.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar) : [];
       (ziele[0] ?? karte).focus();
     }
 
@@ -110,6 +130,7 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
 
   return (
     <div
+      ref={overlayRef}
       className={`modal-overlay${arbeitsfenster ? " arbeit-overlay" : ""}`}
       onMouseDown={(ev) => {
         if (schliessenBeiKlickDaneben && ev.target === ev.currentTarget) onClose();

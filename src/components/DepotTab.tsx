@@ -53,7 +53,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
         <LeerHinweis>
           Noch keine Depot-Werte erfasst. Über {iphone ? "„Bearbeiten“" : "den Stift"} bei einem Monat unten lassen sich welche nachtragen.
         </LeerHinweis>
-        <MonatsUebersicht entries={entries} spalten={[]} gesamtFn={depotWertOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
+        <MonatsUebersicht entries={entries} spalten={[]} gesamtFn={depotWertOderNull} editable={true} bereich="depot" onEdit={onEditEntry} onDelete={onDeleteEntry} />
       </div>
     );
   }
@@ -179,6 +179,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
         spalten={tabellenSpalten}
         gesamtFn={depotWertOderNull}
         editable={true}
+        bereich="depot"
         onEdit={onEditEntry}
         onDelete={onDeleteEntry}
       />

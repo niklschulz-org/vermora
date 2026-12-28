@@ -6,6 +6,8 @@ import type { Eintrag } from "../lib/typen.ts";
 import BlaetterKnopf from "./BlaetterKnopf.tsx";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 import Karte from "./Karte.tsx";
+import Dialog from "./Dialog.tsx";
+import { monatLang } from "../lib/monat.ts";
 import useIstIPhone from "./useIstIPhone.ts";
 
 export interface Spalte {
@@ -20,6 +22,8 @@ interface Props {
   gesamtLabel?: string;
   gesamtFn: (e: Eintrag) => number | null;
   editable?: boolean;
+  /** Welcher Teil des Monats beim Löschen geleert wird (für den Text der Rückfrage). */
+  bereich?: "konten" | "depot";
   onEdit?: (e: Eintrag) => void;
   onDelete?: (monat: string) => void;
 }
@@ -27,7 +31,7 @@ interface Props {
 // Karte „Monatsübersicht“ mit Jahres-Navigation, genutzt in Übersicht (nur lesend), Depot und Konten
 // (jeweils bearbeitbar, aber nur für ihren eigenen Datenbereich). Am Mac eine Tabelle; am iPhone
 // zunächst zugeklappt, darin je Monat aufklappbar (Plan 7.9).
-export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesamt", gesamtFn, editable, onEdit, onDelete }: Props) {
+export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesamt", gesamtFn, editable, bereich = "konten", onEdit, onDelete }: Props) {
   const [jahrIndex, setJahrIndex] = useState(0);
   const [confirmDeleteMonat, setConfirmDeleteMonat] = useState<string | null>(null);
   const [offen, setOffen] = useState(false);
@@ -67,6 +71,8 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
     </div>
   );
 
+  const loeschWort = bereich === "depot" ? "Depotwerte" : "Kontostände";
+
   if (iphone) {
     return (
       <section className="panel-card monats-liste">
@@ -94,17 +100,38 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
                         <div key={s.id}><dt>{s.label}</dt><dd className="num">{fmtOrDash(s.wert(entry))}</dd></div>
                       ))}
                     </dl>
-                    {editable && (confirmDeleteMonat === entry.monat ? rueckfrage(entry.monat) : (
+                    {editable && (
                       <div className="monats-knoepfe">
                         <button type="button" className="btn-secondary klein" onClick={() => onEdit?.(entry)}>Bearbeiten</button>
                         <button type="button" className="btn-gefahr klein" onClick={() => setConfirmDeleteMonat(entry.monat)}>Löschen</button>
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </div>
             ))}
           </>
+        )}
+        {confirmDeleteMonat && (
+          <Dialog
+            titel={`${loeschWort} löschen?`}
+            onClose={() => setConfirmDeleteMonat(null)}
+            schliessenBeiKlickDaneben
+            aktionen={<>
+              <button type="button" className="btn-secondary" onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
+              <button type="button" className="btn-gefahr gefuellt" onClick={() => { onDelete?.(confirmDeleteMonat); setConfirmDeleteMonat(null); }}>
+                {loeschWort} löschen
+              </button>
+            </>}
+          >
+            <p className="asset-loeschen-text">
+              {bereich === "depot" ? (
+                <>Gelöscht werden <b>Anteile, Kurse und Investitionen</b> aller Positionen im <b>{monatLang(confirmDeleteMonat)}</b>. Die Kontostände dieses Monats bleiben erhalten.</>
+              ) : (
+                <>Gelöscht werden die <b>Kontostände</b> aller Konten im <b>{monatLang(confirmDeleteMonat)}</b>. Depotwerte und Investitionen dieses Monats bleiben erhalten.</>
+              )}
+            </p>
+          </Dialog>
         )}
       </section>
     );

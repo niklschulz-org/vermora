@@ -63,6 +63,7 @@ Alle in `src/components/`.
 | `Kennzahl` | Wert mit Beschriftung, in einer `.kennzahl-reihe` |
 | `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken |
 | `MonatsTabelle` | Karte „Monatsübersicht“: am Mac Tabelle, am iPhone aufklappbar |
+| `NeuEintragBlatt` | „+“ am iPhone: Neuer Bestand oder Neue Investition |
 | `KontoListe` | Kontokarten: am Mac nebeneinander, am iPhone eine Liste |
 | `LeerHinweis` | Karte, solange Daten fehlen |
 | `TabLeiste` | Schwebende Glas-Leiste am iPhone ([ADR 0018](decisions/0018-glas-leiste-am-iphone.md)) |

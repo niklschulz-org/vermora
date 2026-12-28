@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Fenster am iPhone, noch nicht veröffentlicht)
+
+### Changed
+- Am iPhone erscheinen Fenster als Blätter von unten; „+“, Löschen eines Monats und die Verwaltung von Konten und Positionen sind neu gestaltet ([ADR 0021](decisions/0021-iphone-fenster-als-blaetter.md)).
+
 ## 2026-12-27 (Version 0.14.0: Hauptseiten am iPhone)
 
 ### Changed
