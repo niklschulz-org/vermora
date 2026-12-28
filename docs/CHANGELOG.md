@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Wackeln am iPhone, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.15.5: Wackeln und Sprung am iPhone)
 
 ### Fixed
 - Felder wackeln beim Antippen nicht mehr nach oben.
