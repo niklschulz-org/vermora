@@ -85,7 +85,7 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
         {offen && (
           <>
             {jahresWahl}
-            {[...tableData].reverse().map((entry) => (
+            {tableData.map((entry) => (
               <div key={entry.monat} className="monats-eintrag">
                 <button type="button" className="monats-zeile" aria-expanded={offenerMonat === entry.monat}
                   onClick={() => { setOffenerMonat((m) => (m === entry.monat ? null : entry.monat)); setConfirmDeleteMonat(null); }}>
