@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Schließen der Blätter, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.16.4: Schließen der Blätter)
 
 ### Fixed
 - Beim Schließen bleiben weiße Fläche und Abdunklung bis zum Ende sichtbar; vorher schwebte nur die Schrift über der Seite.
