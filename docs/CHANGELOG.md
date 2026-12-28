@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Neue Einträge ohne „Abbrechen“, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.16.3: Blätter bei neuen Einträgen)
 
 ### Changed
 - „Neuer Bestand“ und „Neue Investition“ haben am iPhone unten nur noch „Speichern“; geschlossen wird mit ✕ oder Wischen.
