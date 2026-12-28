@@ -14,6 +14,7 @@ import Sidebar from "./components/Sidebar.tsx";
 import TabLeiste from "./components/TabLeiste.tsx";
 import MehrSeite from "./components/MehrSeite.tsx";
 import NeuEintragBlatt from "./components/NeuEintragBlatt.tsx";
+import { nachDemBlatt } from "./components/useBlatt.ts";
 import { getState, updateEntry, deleteEntry, exportBackup, pruefeSicherung, importiereSicherung, letzteAenderung } from "./daten/api.ts";
 import { importWarnung, type GeleseneSicherung, type ImportWarnung } from "./daten/backup.ts";
 import { sichereDauerhaftenSpeicher } from "./daten/speicher.ts";
@@ -95,8 +96,10 @@ export default function App() {
   const closeEntryModal = () => setEntryModal({ open: false, art: null, monat: null });
   const handleEntrySaved = () => {
     closeEntryModal();
-    refresh();
-    setBackupHinweis(true);
+    nachDemBlatt(() => {
+      refresh();
+      setBackupHinweis(true);
+    });
   };
   const sichern = async () => {
     await exportBackup();

@@ -8,6 +8,15 @@ import { IPHONE } from "./useIstIPhone.ts";
 const ZUG_SCHLIESST = 120;
 const DAUER = 220;
 
+/** Führt `tue` erst aus, wenn kein Blatt mehr hinausgleitet. Ein Neuaufbau der Seite mitten in der
+ * Bewegung lässt sie am iPhone stocken oder abbrechen. */
+export function nachDemBlatt(tue: () => void) {
+  setTimeout(function pruefe() {
+    if (document.querySelector(".modal-overlay.schliesst")) setTimeout(pruefe, 50);
+    else tue();
+  }, 50);
+}
+
 /** Liegt zwischen Ziel und Fenster etwas, das sich selbst rollen lässt? */
 function rollbar(ziel: EventTarget | null, grenze: HTMLElement): boolean {
   for (let el = ziel instanceof Element ? ziel : null; el && el !== grenze; el = el.parentElement) {
