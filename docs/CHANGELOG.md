@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## 2026-12-28 (Fenster ohne „Abbrechen“ und „Schließen“, noch nicht veröffentlicht)
+## 2026-12-28 (Version 0.18.0: Fenster ohne „Abbrechen“ und „Schließen“)
 
 ### Changed
 - In allen Fenstern und Blättern mit ✕ entfallen unten „Abbrechen“ und „Schließen“, am Mac und am iPhone. Ausnahme: Lösch-Rückfragen behalten „Abbrechen“.
