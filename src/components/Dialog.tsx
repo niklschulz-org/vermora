@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { IPHONE } from "./useIstIPhone.ts";
 import { sichtbereich } from "../lib/sichtbereich.ts";
 import { X } from "lucide-react";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
@@ -24,8 +25,6 @@ interface Props {
   /** Großes Fenster mit fester Größe für die Werkzeuge (ADR 0010). */
   arbeitsfenster?: boolean;
   schliessenBeiKlickDaneben?: boolean;
-  /** Beim Öffnen kein Feld wählen, damit am iPhone nicht sofort die Tastatur aufgeht. */
-  ohneFeldFokus?: boolean;
   /** Gesetzt: Der Dialog ist ein Formular, Enter bzw. der Submit-Knopf ruft dies auf. */
   onSubmit?: ((e: FormEvent<HTMLFormElement>) => void) | undefined;
 }
@@ -35,7 +34,7 @@ const FOKUSSIERBAR =
 
 const sichtbar = (el: HTMLElement) => el.offsetParent !== null || el === document.activeElement;
 
-export default function Dialog({ titel, onClose, children, aktionen, breit = false, arbeitsfenster = false, schliessenBeiKlickDaneben = false, ohneFeldFokus = false, onSubmit }: Props) {
+export default function Dialog({ titel, onClose, children, aktionen, breit = false, arbeitsfenster = false, schliessenBeiKlickDaneben = false, onSubmit }: Props) {
   const titelId = useId();
   const karteRef = useRef<HTMLElement | null>(null);
   const inhaltRef = useRef<HTMLDivElement>(null);
@@ -64,8 +63,9 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
         const platz = feld.getBoundingClientRect();
         const nachbarzeile = 96;
         const luft = Math.max(0, Math.min(nachbarzeile, (rahmen.height - platz.height) / 2));
-        if (platz.bottom + luft > rahmen.bottom) inhalt.scrollTop += platz.bottom + luft - rahmen.bottom;
-        else if (platz.top - luft < rahmen.top) inhalt.scrollTop -= rahmen.top - platz.top + luft;
+        const weg = platz.bottom + luft > rahmen.bottom ? platz.bottom + luft - rahmen.bottom
+          : platz.top - luft < rahmen.top ? platz.top - luft - rahmen.top : 0;
+        if (weg) inhalt.scrollBy({ top: weg, behavior: "smooth" });
       });
     };
     const passe = () => {
@@ -80,16 +80,40 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
       overlay.style.setProperty("--verdeckt", `${verdeckt}px`);
       if (lage) rolleZumFeld();
     };
+    // iOS schiebt beim Antippen eines tief liegenden Felds den ganzen Ausschnitt hoch; das Blatt müsste
+    // hinterherlaufen und ruckelt. Deshalb wird das Feld selbst gewählt, während es für iOS ganz oben
+    // liegt: Dann bleibt der Ausschnitt stehen und nur der Inhalt rollt.
+    let start: { x: number; y: number } | null = null;
+    const beiStart = (e: TouchEvent) => {
+      const finger = e.touches.length === 1 ? e.touches[0] : undefined;
+      start = finger ? { x: finger.clientX, y: finger.clientY } : null;
+    };
+    const beiEnde = (e: TouchEvent) => {
+      const feld = e.target;
+      const finger = e.changedTouches[0];
+      if (!(feld instanceof HTMLInputElement) || feld.matches('[type="checkbox"], [type="radio"], [type="file"]')) return;
+      // Gewischt statt getippt, oder schon gewählt (dann setzt der Finger nur die Schreibmarke).
+      if (!start || !finger || Math.hypot(finger.clientX - start.x, finger.clientY - start.y) > 10) return;
+      if (document.activeElement === feld) return;
+      e.preventDefault();
+      feld.style.transform = "translateY(-2000px)";
+      feld.focus({ preventScroll: true });
+      setTimeout(() => { feld.style.transform = ""; }, 50);
+    };
     passe();
     sicht.addEventListener("resize", passe);
     sicht.addEventListener("scroll", passe);
     const overlay = overlayRef.current;
     overlay?.addEventListener("focusin", rolleZumFeld);
+    overlay?.addEventListener("touchstart", beiStart, { passive: true });
+    overlay?.addEventListener("touchend", beiEnde);
     return () => {
       cancelAnimationFrame(bild);
       sicht.removeEventListener("resize", passe);
       sicht.removeEventListener("scroll", passe);
       overlay?.removeEventListener("focusin", rolleZumFeld);
+      overlay?.removeEventListener("touchstart", beiStart);
+      overlay?.removeEventListener("touchend", beiEnde);
     };
   }, []);
   // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.
@@ -102,7 +126,8 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
 
     // Fokus ins erste Feld des Inhalts, sofern nicht schon ein Feld (autoFocus) gewählt ist.
     if (karte && !karte.contains(document.activeElement)) {
-      const ziele = !ohneFeldFokus && inhaltRef.current ? [...inhaltRef.current.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar) : [];
+      // Am iPhone nicht: Sonst geht beim Öffnen sofort die Tastatur auf.
+    const ziele = !window.matchMedia(IPHONE).matches && inhaltRef.current ? [...inhaltRef.current.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(sichtbar) : [];
       (ziele[0] ?? karte).focus();
     }
 

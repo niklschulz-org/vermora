@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import useIstIPhone from "./useIstIPhone.ts";
 import { berechneRebalancing, kaufZusammenfassung, type RebalancingPosition } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
@@ -47,6 +48,7 @@ interface Props {
 }
 
 export default function RebalancingModal({ positionen, onClose, onUebernehmen }: Props) {
+  const iphone = useIstIPhone();
   const [einzahlungStr, setEinzahlungStr] = useState("");
   const einzahlung = parseBetrag(einzahlungStr);
   const hatKandidaten = positionen.some(hatZielAnteil);
@@ -124,7 +126,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
                   value={einzahlungStr}
                   onChange={(e) => { if (betragEingabeErlaubt(e.target.value)) setEinzahlungStr(e.target.value); }}
                   onBlur={() => setEinzahlungStr(formatBetragEingabe)}
-                  autoFocus
+                  autoFocus={!iphone}
                 />
               </MitEinheit>
             </label>

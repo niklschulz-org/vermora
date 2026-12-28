@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-28 (Antippen von Feldern am iPhone, noch nicht veröffentlicht)
+
+### Fixed
+- Beim Antippen eines Felds ruckelt das Blatt nicht mehr, weil iOS den Ausschnitt nicht mehr verschiebt.
+- „Neue Investition“ und „Rebalancing“ öffnen am iPhone ohne Tastatur.
+
 ## 2026-12-28 (Version 0.15.2: Tastatur am iPhone)
 
 ### Changed

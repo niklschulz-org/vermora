@@ -345,7 +345,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
         <Dialog
           titel={art}
           onClose={schliesseBlatt}
-          ohneFeldFokus
           aktionen={<button type="button" className="btn-primary" onClick={schliesseBlatt}>Fertig</button>}
         >
           {detail}
