@@ -2,7 +2,7 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
-## Noch nicht veröffentlicht
+## 2026-12-29 (Version 70: Tastaturbedienung)
 
 ### Fixed
 - Rebalancing-Rechner am Mac: Nach dem Schließen springt die Tastaturauswahl zurück zum Knopf, der ihn geöffnet hat.
