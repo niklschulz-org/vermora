@@ -79,6 +79,30 @@ export default function PopupAuswahl({ beschriftung, knopf, children, breite = 3
     };
   }, [offen]);
 
+  // Pfeiltasten wandern durch die Einträge. Sonst rollt die Seite, und das Feld schließt sich.
+  useEffect(() => {
+    if (!offen) return;
+    const taste = (e: KeyboardEvent) => {
+      const feld = feldRef.current;
+      const ziel = e.target;
+      if (!feld || !(ziel instanceof HTMLElement) || ziel instanceof HTMLInputElement) return;
+      if (ziel !== knopfRef.current && !feld.contains(ziel)) return;
+      const eintraege = [...feld.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
+      const hier = eintraege.indexOf(ziel as HTMLButtonElement);
+      const gewaehlt = Math.max(0, eintraege.findIndex((b) => b.getAttribute("aria-pressed") === "true"));
+      const schritt = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      let neu: number;
+      if (e.key === "Home") neu = 0;
+      else if (e.key === "End") neu = eintraege.length - 1;
+      else if (schritt) neu = hier < 0 ? gewaehlt : (hier + schritt + eintraege.length) % eintraege.length;
+      else return;
+      e.preventDefault();
+      eintraege[neu]?.focus();
+    };
+    document.addEventListener("keydown", taste);
+    return () => document.removeEventListener("keydown", taste);
+  }, [offen]);
+
   return (
     <>
       <button

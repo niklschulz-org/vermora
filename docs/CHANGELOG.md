@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## Noch nicht veröffentlicht
+
+### Fixed
+- Rebalancing-Rechner am Mac: Nach dem Schließen springt die Tastaturauswahl zurück zum Knopf, der ihn geöffnet hat.
+- Monatsübersicht am Mac: Bei „Löschen?“ ist „Abbrechen“ vorausgewählt, zweimal Enter löscht nicht mehr. Danach liegt die Auswahl wieder auf dem Papierkorb.
+- Aufklappende Auswahlen: Pfeiltasten wandern durch die Einträge, statt die Liste zu schließen.
+
 ## 2026-12-29 (Version 68: Kleinigkeiten)
 
 ### Changed

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { IPHONE } from "./useIstIPhone.ts";
 import useBlatt from "./useBlatt.ts";
 import { sichtbereich } from "../lib/sichtbereich.ts";
@@ -158,13 +158,18 @@ export default function Dialog({ titel, onClose, children, aktionen, breit = fal
     };
   }, []);
   useBlatt(overlayRef, onClose);
+  // Gemerkt, bevor ein Feld mit autoFocus die Auswahl übernimmt.
+  const [beimZeichnen] = useState(() => document.activeElement);
   // Aktuelle Schließen-Funktion, ohne dass die Effekte bei jedem Neuzeichnen neu starten.
   const schliessen = useRef(onClose);
   schliessen.current = onClose;
 
   useEffect(() => {
-    const vorher = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const karte = karteRef.current;
+    // Wohin die Auswahl beim Schließen zurückkehrt. Liegt sie schon im Dialog (autoFocus), gilt der
+    // Stand von vorher.
+    const jetzt = karte?.contains(document.activeElement) ? beimZeichnen : document.activeElement;
+    const vorher = jetzt instanceof HTMLElement ? jetzt : null;
 
     // Fokus ins erste Feld des Inhalts, sofern nicht schon ein Feld (autoFocus) gewählt ist.
     if (karte && !karte.contains(document.activeElement)) {

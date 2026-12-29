@@ -82,7 +82,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 |---|---|
 | `Dialog` | Jedes Fenster: Kopf und Knöpfe fest, Escape, Fokus bleibt drin |
 | `Arbeitsfenster` | Erfassen und Rechnen ([ADR 0010](decisions/0010-arbeitsfenster.md)) |
-| `PopupAuswahl` | Aufklappende Auswahl; darauf bauen `FarbAuswahl`, `IconAuswahl` und das Menü „Neuer Eintrag“ |
+| `PopupAuswahl` | Aufklappende Auswahl (Pfeiltasten, Pos1/Ende); darauf bauen `FarbAuswahl`, `IconAuswahl` und das Menü „Neuer Eintrag“ |
 | `AuswahlListe` | Einträge mit Haken in einer aufklappenden Auswahl |
 | `MitEinheit` | Eingabefeld mit „€“, „Stk.“ oder „%“ im Feld |
 | `LinkFeld` | Adresse mit Knopf zum Öffnen |

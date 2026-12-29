@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
 import { ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { fmtOrDash } from "../lib/format.ts";
 import { jahrVon } from "../lib/berechnungen.ts";
@@ -37,6 +37,8 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
   const [offen, setOffen] = useState(false);
   const [offenerMonat, setOffenerMonat] = useState<string | null>(null);
   const iphone = useIstIPhone();
+  // Nach „Abbrechen“ kehrt die Auswahl auf den Löschen-Knopf der Zeile zurück.
+  const abgebrochen = useRef<string | null>(null);
 
   const jahre = [...new Set(entries.map((e) => jahrVon(e.monat)))];
   const letzterEintrag = entries.at(-1);
@@ -64,10 +66,10 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
   );
 
   const rueckfrage = (monat: string) => (
-    <div className="confirm-inline">
+    <div key="rueckfrage" className="confirm-inline">
       <span>Löschen?</span>
       <button type="button" className="btn-gefahr gefuellt klein" onClick={() => { onDelete?.(monat); setConfirmDeleteMonat(null); }}>Löschen</button>
-      <button type="button" className="btn-secondary klein" onClick={() => setConfirmDeleteMonat(null)}>Abbrechen</button>
+      <button type="button" className="btn-secondary klein" autoFocus onClick={() => { abgebrochen.current = monat; setConfirmDeleteMonat(null); }}>Abbrechen</button>
     </div>
   );
 
@@ -159,11 +161,12 @@ export default function MonatsUebersicht({ entries, spalten, gesamtLabel = "Gesa
                 {editable && (
                   <td className="actions-cell">
                     {confirmDeleteMonat === entry.monat ? rueckfrage(entry.monat) : (
-                      <div className="row-actions">
+                      <div key="knoepfe" className="row-actions">
                         <button className="icon-btn" aria-label="Bearbeiten" onClick={() => onEdit?.(entry)}>
                           <Pencil size={SYMBOL.text} />
                         </button>
-                        <button className="icon-btn danger" aria-label="Löschen" onClick={() => setConfirmDeleteMonat(entry.monat)}>
+                        <button className="icon-btn danger" aria-label="Löschen" onClick={() => setConfirmDeleteMonat(entry.monat)}
+                          ref={(el) => { if (el && abgebrochen.current === entry.monat) { abgebrochen.current = null; el.focus(); } }}>
                           <Trash2 size={SYMBOL.text} />
                         </button>
                       </div>
