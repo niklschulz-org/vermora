@@ -175,6 +175,8 @@
     box-shadow: none;
   }
   .positionen-liste > .account-card + .account-card { margin-top: var(--abstand-4); border-top: 1px solid var(--paper-line); }
+  /* Position ohne Wert: nur Symbol und Name. */
+  .positionen-liste .ohne-wert .account-head { margin: 0; }
   .pos-investition, .monats-details dl { margin: var(--abstand-2) 0 0; font-size: var(--schrift-text); }
   .pos-investition div, .monats-details dl div { display: flex; justify-content: space-between; gap: var(--abstand-3); padding: var(--abstand-1) 0; }
   .pos-investition dt, .monats-details dt { color: var(--ink-soft); }

@@ -10,19 +10,12 @@ import KopfKarte from "./KopfKarte.tsx";
 import KontoKarte from "./KontoKarte.tsx";
 import KontoListe from "./KontoListe.tsx";
 import MonatsUebersicht, { type Spalte } from "./MonatsTabelle.tsx";
-import type { ChartZeile } from "../lib/uebersicht.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 import LeerHinweis from "./LeerHinweis.tsx";
 import Legende from "./Legende.tsx";
 import Kennzahl from "./Kennzahl.tsx";
 import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
 import ZeitraumSchalter from "./ZeitraumSchalter.tsx";
-
-// Wert eines Kontos in einer Diagrammzeile; Lücken (null) zählen wie bisher als 0.
-const kontoWert = (zeile: ChartZeile, id: string): number => {
-  const wert = zeile[id];
-  return typeof wert === "number" ? wert : 0;
-};
 
 export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeKey }: { entries: Eintrag[]; konten: Konto[]; depotFarbe: string }) {
   const farbeDepot = depotFarbe(depotFarbeKey);
@@ -36,23 +29,22 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
   if (entries.length === 0) {
     return (
       <LeerHinweis>
-        Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
+        Noch keine Einträge vorhanden.
       </LeerHinweis>
     );
   }
 
-  const kopf = kopfzahlMonate(entries, chartEntries, fullData);
+  const kopf = kopfzahlMonate(fullData);
 
   if (kopf === null) {
     return (
       <LeerHinweis>
-        Noch kein vollständiger Monat vorhanden — trage zuerst Konten-Werte ein, damit ein
-        Gesamtvermögen berechnet werden kann.
+        Noch keine Werte vorhanden.
       </LeerHinweis>
     );
   }
 
-  const { last, prev, neuesterMonat, unfertigerMonatVorhanden } = kopf;
+  const { last, prev } = kopf;
   const { delta, deltaPct, isUp } = vergleichMitVormonat(last.Gesamt, prev.Gesamt);
 
   const datenAufteilung = zeitraumDaten(fullData, zeitraumAufteilung, last);
@@ -65,15 +57,20 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
     { key: "Depot", name: "Depot", farbe: farbeDepot, oben: 0.4, unten: 0.03 },
   ];
 
+  // Die Karten lesen den Eintrag selbst, nicht die Diagrammzeile: Dort stehen Lücken als 0.
+  const eintragVon = (monat: string) => chartEntries.find((e) => e.monat === monat);
+  const lastEintrag = eintragVon(last.monat);
+  const prevEintrag = eintragVon(prev.monat);
+
   const accounts = [
-    { key: "Depot", label: "Depot", icon: TrendingUp, color: farbeDepot, val: last.Depot ?? 0, prevVal: prev.Depot ?? 0 },
+    { key: "Depot", label: "Depot", icon: TrendingUp, color: farbeDepot, val: last.Depot, prevVal: prev.Depot },
     ...konten.filter((k) => k.aktiv).map((k) => ({
       key: k.id,
       label: k.name,
       icon: getKontoIcon(k.icon),
       color: farbeFuerId(k.id),
-      val: kontoWert(last, k.id),
-      prevVal: kontoWert(prev, k.id),
+      val: lastEintrag?.konten[k.id] ?? null,
+      prevVal: prevEintrag?.konten[k.id] ?? null,
     })),
   ];
 
@@ -86,14 +83,7 @@ export default function UebersichtTab({ entries, konten, depotFarbe: depotFarbeK
   // (nebeneinander, sobald der Platz reicht), Monatsübersicht. Am iPhone später untereinander.
   return (
     <div className="seiten-raster">
-      <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen">
-      {unfertigerMonatVorhanden && (
-        <div className="headline-hinweis">
-          {neuesterMonat} ist noch nicht vollständig erfasst (Konten-Werte fehlen oder im Depot fehlen
-          Anteile oder Kurs) — Gesamtvermögen zeigt weiterhin den Stand {last.monat}.
-        </div>
-      )}
-      </KopfKarte>
+      <KopfKarte betrag={last.Gesamt} delta={delta} deltaPct={deltaPct} isUp={isUp} label="Gesamtvermögen" />
 
       <KontoListe>
         {accounts.map((a) => (

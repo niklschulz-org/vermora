@@ -33,7 +33,7 @@ export default function UpdateHinweis({ eingabeOffen }: Props) {
   if (!neueVersion || eingabeOffen) return null;
   return (
     <div className="backup-hinweis update-hinweis" role="status">
-      <span>Eine neue Version von Vermora ist da. Deine Daten bleiben erhalten.</span>
+      <span>Eine neue Version von Vermora ist da.</span>
       <button type="button" className="btn-primary" onClick={() => updateServiceWorker(true)}>
         Neu laden
       </button>

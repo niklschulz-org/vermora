@@ -1,4 +1,4 @@
-import { round, depotWert, bekannterWert, kontenGesamt, istDepotUnvollstaendig } from "./berechnungen.ts";
+import { round, depotWert, bekannterWert, kontenGesamt } from "./berechnungen.ts";
 import { kontenMonate, depotMonate } from "./monatsauswahl.ts";
 import { genutzteKontoIds, nulleIsolierteNullphasen, type ChartZeile } from "./uebersicht.ts";
 import type { Eintrag, Konto, Position } from "./typen.ts";
@@ -25,10 +25,10 @@ export function kontenVerlauf(entries: readonly Eintrag[], konten: readonly Kont
   return { ids, zeilen };
 }
 
-/** Nur Monate mit vollständigem Depot-Stand; ein unvollständiger Monat fehlt wie auf der Übersicht (ADR 0016). */
+/** Alle Monate mit Depot-Stand; jeder zählt mit den Positionen, die Anteile und Kurs haben (ADR 0023). */
 export function depotVerlauf(entries: readonly Eintrag[], positionen: readonly Position[]): Verlauf {
   const ids = positionen.filter((p) => entries.some((e) => e.positionen[p.id] !== undefined)).map((p) => p.id);
-  const zeilen = depotMonate(entries).filter((e) => !istDepotUnvollstaendig(e)).map((e) => {
+  const zeilen = depotMonate(entries).map((e) => {
     const summe = round(depotWert(e), 2);
     const zeile: ChartZeile = { monat: e.monat, Depot: summe, Konten: null, Gesamt: summe };
     ids.forEach((id) => { zeile[id] = round(bekannterWert(e.positionen[id]) ?? 0, 2); });

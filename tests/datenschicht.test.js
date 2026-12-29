@@ -171,8 +171,7 @@ test('Monat anlegen: kein Wert (null), 0 und nicht erfasst bleiben unterscheidba
 
 test('Bestand und Investition werden getrennt gespeichert und wieder zusammengesetzt', async () => {
   const { db, schicht } = await mitGrunddaten();
-  // Mit Stand im Depot braucht jede Position Anteile und Kurs (ADR 0016); ohne Stand sind Positionen
-  // nur mit Investition oder ganz leer erlaubt. Deshalb zwei Monate.
+  // Ein Monat mit Stand und einer ohne: Positionen nur mit Investition oder ganz leer.
   await schicht.createEntry({
     monat: 'Apr 26',
     konten: {},
@@ -336,15 +335,15 @@ test('Import ersetzt alle bisherigen Daten', async () => {
 test('Ungültige Sicherung: Fehler, und die bisherigen Daten bleiben vollständig erhalten', async () => {
   const { schicht } = await mitGrunddaten([{ monat: 'Jan 26', konten: { giro: 100 }, positionen: {} }]);
   const vorher = await schicht.getState();
-  await assert.rejects(schicht.importState({ konten: [] }), { message: 'Ungültiges Backup-Format.' });
-  await assert.rejects(schicht.importState(null), { message: 'Ungültiges Backup-Format.' });
+  await assert.rejects(schicht.importState({ konten: [] }), { message: 'Die Sicherung ist beschädigt oder unvollständig.' });
+  await assert.rejects(schicht.importState(null), { message: 'Die Sicherung ist beschädigt oder unvollständig.' });
   await assert.rejects(
     schicht.importState({ konten: [GIRO], positionen: [], entries: [{ monat: 'Jan 26', konten: {} }, { monat: 'Kaputt', konten: {} }] }),
     /Ungültiger Monat/,
   );
   await assert.rejects(
     schicht.importState({ konten: [GIRO], positionen: [], entries: [{ monat: 'Jan 26' }, { monat: 'Jan 26' }] }),
-    /Monat doppelt/,
+    /kommt in der Sicherung doppelt vor/,
   );
   assert.deepEqual(await schicht.getState(), vorher);
 });

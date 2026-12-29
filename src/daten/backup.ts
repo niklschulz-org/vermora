@@ -1,4 +1,4 @@
-import { monatSortKey, monatZuSchluessel } from "../lib/monat.ts";
+import { monatLang, monatSortKey, monatZuSchluessel } from "../lib/monat.ts";
 import type { Zustand } from "./datenschicht.ts";
 
 // Backup-Datei nach ADR 0005: ein Kopf mit App-Kennung, Formatversion, Zeitpunkt und Gerät, darunter
@@ -43,7 +43,7 @@ export interface GeleseneSicherung {
   vorschau: Vorschau;
 }
 
-const UNGUELTIG = "Ungültiges Backup-Format.";
+const UNGUELTIG = "Die Sicherung ist beschädigt oder unvollständig.";
 
 function istObjekt(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -134,7 +134,7 @@ function vorschauFuer(daten: Record<string, unknown>): Vorschau {
   for (const e of entries) {
     if (!istObjekt(e) || typeof e.monat !== "string") throw new Error(UNGUELTIG);
     const schluessel = monatZuSchluessel(e.monat);
-    if (gesehen.has(schluessel)) throw new Error(`Monat doppelt in der Sicherung: ${e.monat}`);
+    if (gesehen.has(schluessel)) throw new Error(`${monatLang(e.monat)} kommt in der Sicherung doppelt vor.`);
     gesehen.add(schluessel);
     monate.push(e.monat);
   }

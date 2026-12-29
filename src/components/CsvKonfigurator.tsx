@@ -9,7 +9,6 @@ import { SYMBOL } from "../lib/symbolGroessen.ts";
 import { MONAT_NAMEN } from "../lib/monat.ts";
 import Dialog from "./Dialog.tsx";
 import PopupAuswahl from "./PopupAuswahl.tsx";
-import Warnung from "./Warnung.tsx";
 import AuswahlListe from "./AuswahlListe.tsx";
 import { useDateiAblage, leseCsvDatei } from "./useDateiAblage.ts";
 
@@ -133,7 +132,7 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
         <span>{text === null ? "Beispiel-Export deiner Bank hierher ziehen oder klicken" : "Andere Datei wählen"}</span>
       </button>
       <input {...ablage.feld} accept=".csv,.txt" />
-      {fehler && <div className="form-error">{fehler}</div>}
+      {fehler && <div className="csv-ergebnis fehler" role="status">{fehler}</div>}
 
       {format && text !== null && (
         <>
@@ -164,7 +163,7 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
               </table>
               <p className="csv-format-hinweis">{lesbar} von {gesamt} Zeilen lesbar.</p>
               {lesbar < gesamt && (
-                <Warnung>Prüfe die Auswahl, falls in den nicht lesbaren Zeilen Buchungen stehen.</Warnung>
+                <div className="warn-box">Prüfe die ausgelesenen Zeilen vor dem Speichern.</div>
               )}
             </>
           )}

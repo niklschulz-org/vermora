@@ -7,7 +7,7 @@ import { kontostandNachUmsaetzen } from '../src/lib/kontenKennzahlen.ts';
 import { berechneRebalancing, kaufZusammenfassung } from '../src/lib/rebalancing.ts';
 import { investitionMitKauf } from '../src/lib/investition.ts';
 import { fmtEURFull } from '../src/lib/format.ts';
-import { parseNum } from '../src/lib/eingabeHelpers.ts';
+import { parseNum, mitCent } from '../src/lib/eingabeHelpers.ts';
 import { kontenGesamt, depotWert, gesamtWert } from '../src/lib/berechnungen.ts';
 
 const FAELLE = 3000;
@@ -71,4 +71,20 @@ test('Monatstabelle: angezeigtes Gesamt = angezeigtes Depot + angezeigte Konten 
     const abweichung = Math.abs(gelesen(gesamtWert(eintrag)) - (gelesen(depotWert(eintrag)) + gelesen(kontenGesamt(eintrag))));
     assert.ok(abweichung < 0.0101, `Fall ${i}: ${abweichung}`);
   }
+});
+
+test("istKeineZahl: nur ein ausgefülltes, unlesbares Feld ist fehlerhaft", async () => {
+  const { istKeineZahl } = await import("../src/lib/eingabeHelpers.ts");
+  assert.equal(istKeineZahl(",,"), true);
+  assert.equal(istKeineZahl("abc"), true);
+  assert.equal(istKeineZahl("12,50"), false);
+  assert.equal(istKeineZahl("  "), false);
+  assert.equal(istKeineZahl(undefined), false);
+});
+
+test('Kontofeld: ganze Beträge bekommen ,00 – alles andere bleibt', () => {
+  assert.equal(mitCent('500'), '500,00');
+  assert.equal(mitCent(' -20 '), '-20,00');
+  assert.equal(mitCent('1.500'), '1.500,00');
+  for (const roh of ['', '500,5', '500,00', '12.5', '0.500', 'abc']) assert.equal(mitCent(roh), roh);
 });

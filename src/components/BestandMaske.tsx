@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { parseNum, alsEingabe, unvollstaendigePositionen, luckeAlsText, anteileEingabeErlaubt } from "../lib/eingabeHelpers.ts";
+import { parseNum, alsEingabe, unvollstaendigePositionen, anteileEingabeErlaubt, istKeineZahl, ZAHLEN_FEHLER, mitCent } from "../lib/eingabeHelpers.ts";
 import { hatEchtenDepotBestand, istDepotUnvollstaendig, farbeFuerKonto, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getKontoIcon, getPositionIcon } from "../lib/iconKatalog.ts";
@@ -7,8 +7,11 @@ import CsvImportKonto from "./CsvImportKonto.tsx";
 import type { Eintrag, Konto, Position, PositionsWert } from "../lib/typen.ts";
 import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { MonatsWahl, SpeichernAktionen } from "./Arbeitsfenster.tsx";
+import { monatLang } from "../lib/monat.ts";
 import { useMonatsMaske, feldEintraege } from "./useMonatsMaske.ts";
 import Warnung from "./Warnung.tsx";
+
+const LUECKEN_FEHLER = "Bitte Anteile und Kurs vollständig eintragen";
 
 interface Props {
   konten: Konto[];
@@ -38,6 +41,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
 
   const [kontoWerte, setKontoWerte] = useState<Record<string, string>>({});
   const [positionWerte, setPositionWerte] = useState<Record<string, PositionEingabe>>({});
+  const [luecken, setLuecken] = useState<ReturnType<typeof unvollstaendigePositionen>>([]);
 
   // Lädt die Felder neu, sobald sich der ausgewählte Monat ändert (auch bei freier Monatswahl über
   // den "+"-Button) — so zeigt die Maske für jeden Monat automatisch die dafür schon vorhandenen
@@ -47,7 +51,8 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       Object.fromEntries(
         fieldKonten.map((k): [string, string] => [
           k.id,
-          bestehenderEintrag && bestehenderEintrag.konten[k.id] !== undefined ? alsEingabe(String(bestehenderEintrag.konten[k.id])) : "",
+          // Ein ausdrücklich leerer Stand (`null`) bleibt ein leeres Feld.
+          bestehenderEintrag && bestehenderEintrag.konten[k.id] != null ? mitCent(alsEingabe(String(bestehenderEintrag.konten[k.id]))) : "",
         ])
       )
     );
@@ -59,7 +64,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
             p.id,
             {
               anteile: vorhanden && vorhanden.anteile != null ? alsEingabe(vorhanden.anteile) : "",
-              kurs: vorhanden && vorhanden.kurs != null ? alsEingabe(vorhanden.kurs) : "",
+              kurs: vorhanden && vorhanden.kurs != null ? mitCent(alsEingabe(vorhanden.kurs)) : "",
             },
           ];
         })
@@ -75,6 +80,9 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
   const setPosition = (id: string, feld: keyof PositionEingabe) => (ev: ChangeEvent<HTMLInputElement>) => {
     setPositionWerte((w) => ({ ...w, [id]: { anteile: "", kurs: "", ...w[id], [feld]: ev.target.value } }));
   };
+
+  const kursMitCent = (id: string) =>
+    setPositionWerte((w) => ({ ...w, [id]: { anteile: "", ...w[id], kurs: mitCent(w[id]?.kurs ?? "") } }));
 
   // Bei freier Monatswahl (nicht über den Bearbeiten-Stift geöffnet) wird gewarnt, wenn für den
   // gewählten Monat schon echter Bestand existiert — beim gesperrten Monat (Stift) ist das Bearbeiten
@@ -101,7 +109,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       if (raw === "") continue;
       const n = parseNum(raw);
       if (Number.isNaN(n)) {
-        setError("Bitte nur gültige Zahlen eingeben.");
+        setError(ZAHLEN_FEHLER);
         return;
       }
       kontoZahlen[k.id] = n;
@@ -118,7 +126,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       const anteile = anteileStr === "" ? null : parseNum(anteileStr);
       const kurs = kursStr === "" ? null : parseNum(kursStr);
       if ((anteile !== null && Number.isNaN(anteile)) || (kurs !== null && Number.isNaN(kurs))) {
-        setError("Bitte nur gültige Zahlen eingeben.");
+        setError(ZAHLEN_FEHLER);
         return;
       }
       eingegeben.push({ name: p.name, anteile, kurs });
@@ -131,19 +139,28 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       }
     }
 
-    // Anteile und Kurs gehören zusammen. Steht im Depot ein Stand, braucht auch jede Position mit
-    // Investition beides (ADR 0016). Sonst wird nicht gespeichert.
-    const namen = Object.fromEntries(positionen.map((p) => [p.id, p.name]));
-    const luecken = unvollstaendigePositionen(
-      Object.entries(positionZahlen).map(([id, w]) => ({ name: namen[id] ?? id, anteile: w.anteile, kurs: w.kurs })),
+    // Anteile und Kurs gehören zusammen (ADR 0024). Sonst wird nicht gespeichert.
+    // Als „Name“ geht die Kennung hinein, damit sich die Felder der Lücke eindeutig markieren lassen.
+    const gefunden = unvollstaendigePositionen(
+      Object.entries(positionZahlen).map(([id, w]) => ({ name: id, anteile: w.anteile, kurs: w.kurs })),
     );
-    if (luecken.length > 0) {
-      setError(`Bitte Anteile und Kurs vollständig eintragen: ${luecken.map(luckeAlsText).join(", ")}.`);
+    setLuecken(gefunden);
+    if (gefunden.length > 0) {
+      const namen = Object.fromEntries(positionen.map((p) => [p.id, p.name]));
+      setError(`${LUECKEN_FEHLER}: ${gefunden.map((l) => namen[l.name] ?? l.name).join(", ")}.`);
       return;
     }
 
     await speichere({ konten: kontoZahlen, positionen: positionZahlen });
   };
+
+  // Nach der Meldung bekommen alle Felder ohne gültige Zahl einen roten Rahmen, bis sie berichtigt sind.
+  const fehlerhaft = (roh: string | undefined) => error === ZAHLEN_FEHLER && istKeineZahl(roh);
+
+  // Ebenso das Feld, das bei einer Position noch fehlt, bis etwas darin steht.
+  const fehlt = (id: string, feld: "Anteile" | "Kurs") =>
+    error.startsWith(LUECKEN_FEHLER) && !(positionWerte[id]?.[feld === "Anteile" ? "anteile" : "kurs"] ?? "").trim()
+    && luecken.some((l) => l.name === id && l.fehlt.includes(feld));
 
   const titel = istGesperrt ? "Bestand bearbeiten" : "Neuer Bestand";
 
@@ -157,7 +174,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
       hinweise={<>
         {confirmUeberschreiben && (
           <Warnung>
-            Für {monat} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
+            Für {monatLang(monat)} sind bereits Bestandswerte hinterlegt. Speichern überschreibt diese.
           </Warnung>
         )}
         {error && <div className="form-error">{error}</div>}
@@ -179,7 +196,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
                 name={<SymbolName Symbol={getKontoIcon(k.icon)} farbe={farbeFuerKonto(k)} name={k.name} />}
                 feld={
                   <MitEinheit einheit="€">
-                    <input aria-label={`Kontostand ${k.name}`} inputMode="decimal" placeholder="0,00" value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} />
+                    <input aria-label={`Kontostand ${k.name}`} inputMode="decimal" placeholder="0,00" aria-invalid={fehlerhaft(kontoWerte[k.id])} value={kontoWerte[k.id] ?? ""} onChange={setKonto(k.id)} onBlur={() => setKontoWerte((w) => ({ ...w, [k.id]: mitCent(w[k.id] ?? "") }))} />
                   </MitEinheit>
                 }
               />
@@ -200,6 +217,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
                       <input
                         inputMode="decimal"
                         placeholder="0"
+                        aria-invalid={fehlerhaft(positionWerte[p.id]?.anteile) || fehlt(p.id, "Anteile")}
                         value={positionWerte[p.id]?.anteile ?? ""}
                         onChange={(ev) => { if (anteileEingabeErlaubt(ev.target.value)) setPosition(p.id, "anteile")(ev); }}
                       />
@@ -208,7 +226,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
                   <label className="field">
                     <span>Kurs</span>
                     <MitEinheit einheit="€">
-                      <input inputMode="decimal" placeholder="0,00" value={positionWerte[p.id]?.kurs ?? ""} onChange={setPosition(p.id, "kurs")} />
+                      <input inputMode="decimal" placeholder="0,00" aria-invalid={fehlerhaft(positionWerte[p.id]?.kurs) || fehlt(p.id, "Kurs")} value={positionWerte[p.id]?.kurs ?? ""} onChange={setPosition(p.id, "kurs")} onBlur={() => kursMitCent(p.id)} />
                     </MitEinheit>
                   </label>
                 </div>
@@ -219,7 +237,7 @@ export default function BestandMaske({ konten, positionen, entries, lockedMonat,
 
         {fieldKonten.length === 0 && fieldPositionen.length === 0 && (
           <div className="form-error">
-            Keine aktiven Konten oder Positionen. Lege zuerst welche unter „Einstellungen“ an.
+            Keine aktiven Konten oder Positionen vorhanden.
           </div>
         )}
     </Arbeitsfenster>

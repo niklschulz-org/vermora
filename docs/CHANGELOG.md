@@ -2,6 +2,39 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-29 (Version 67: Meldungen und Gesamtvermögen)
+
+### Changed
+- Sobald in einem Monat ein Wert eingetragen ist, werden Gesamtvermögen, Konten- und Depotstand aus den vorhandenen Werten berechnet. Depotpositionen zählen mit Anteilen und Kurs ([ADR 0023](decisions/0023-gesamtvermoegen-ab-einem-wert.md)).
+- Leere Ansichten kürzer: „Noch keine Einträge vorhanden.“ und „Noch keine Konto-Werte / Depot-Werte vorhanden.“
+- Einstellungen am Mac: Der Hinweis bei leerer Konten- bzw. Positionsliste ist entfallen.
+- Neuer Bestand / Neue Investition: Bei „Bitte nur gültige Zahlen eingeben.“ bekommen die fehlerhaften Felder einen roten Rahmen.
+- Hinweis vor dem Überschreiben: Monat und Jahr ausgeschrieben („Dezember 2026“).
+- Neuer Bestand: „Bitte Anteile und Kurs vollständig eintragen“ nennt nur noch die Positionen (ohne Klammer); das fehlende Feld bekommt einen roten Rahmen.
+- Neuer Bestand / Neue Investition: „Keine aktiven Konten oder Positionen vorhanden.“ (ohne Verweis auf die Einstellungen).
+- Neue Investition aus dem Rechner: „Die Käufe aus dem Rebalancing-Rechner wurden zu bereits erfassten Investitionen addiert.“
+- Investitionen lassen sich immer speichern, auch wenn der Position im Monat noch Anteile und Kurs fehlen ([ADR 0024](decisions/0024-investition-ohne-bestand-speichern.md)).
+- CSV-Import: Meldungen ohne Warnzeichen; „Für dieses Konto ist noch kein CSV-Format eingerichtet.“ ohne Verweis auf die Einstellungen.
+- CSV-Import ohne Umsätze: Monat und Jahr ausgeschrieben, das leere Kontofeld bekommt einen roten Rahmen.
+- CSV-Import ohne Vormonatsstand: „Für den Vormonat ist kein Kontostand verfügbar. Der neue Bestand kann nicht berechnet werden.“
+- CSV-Import: Passt die Datei nicht zum Format (Spalten, Datum oder Betrag), heißt die Meldung „Unerwartetes CSV-Format.“
+- CSV-Format einrichten: Fehlermeldungen rot hinterlegt wie beim Import.
+- CSV-Format einrichten: „Prüfe die ausgelesenen Zeilen vor dem Speichern.“ ohne Warnzeichen.
+- Rebalancing-Rechner: „Trage für jede Position einen Kurs ein.“ wird nicht mehr angezeigt; „Kurs fehlt“ steht weiter bei der Position.
+- Rebalancing-Rechner ohne Zielanteil: „Lege für mindestens eine Depot-Position einen Zielanteil fest.“
+- Konto/Position löschen: ohne „Deaktivieren behält die Historie.“ und ohne „Abbrechen“ (✕ bleibt).
+- Konto-, Depot- und Positionskarten zeigen ohne eingetragenen Wert einen Strich statt 0,00 €; „ggü. Vormonat“ entfällt, wenn es nichts zu vergleichen gibt. Eine Position ohne Wert zeigt im Depot nur Symbol und Name.
+- Import-Warnung ohne Warnzeichen; bei neueren Daten auf dem Gerät: „Auf diesem Gerät sind aktuellere Bestände gespeichert als im ausgewählten Backup. Sie gehen beim Import verloren.“
+- Import: „Der Import ersetzt alle aktuellen Daten auf diesem Gerät.“ steht gelb hinterlegt statt in roter Schrift.
+- Update-Hinweis: nur noch „Eine neue Version von Vermora ist da.“
+- Ladefehler: Kopf und Leiste bleiben; statt des Inhalts stehen Meldung und „Neu laden“.
+- Import: „Ungültiges Backup-Format.“ heißt jetzt „Die Sicherung ist beschädigt oder unvollständig.“
+- Import: doppelter Monat heißt jetzt z. B. „Oktober 2026 kommt in der Sicherung doppelt vor.“
+- Neuer Bestand / Neue Investition: Eine Fehlermeldung verschwindet beim Wechsel des Monats.
+- Bestand bearbeiten: Ein leerer Kontostand zeigt ein leeres Feld statt „null“.
+- Ganze Kontostände, Kurse und Investitionen erscheinen mit „,00“ (beim Verlassen des Felds und beim Öffnen).
+- Übersicht: Die Meldung heißt jetzt „Noch keine Werte vorhanden.“; der gelbe Hinweis zum neuesten Monat ist entfallen.
+
 ## 2026-12-29 (Version 66: Markieren)
 
 ### Changed

@@ -13,11 +13,14 @@ import { SEITEN_SYMBOL } from "./seitenSymbole.ts";
 interface Props {
   seite: Seite;
   onSeite: (seite: Seite) => void;
-  onNeuerBestand: () => void;
-  onNeueInvestition: () => void;
-  onRebalancing: () => void;
-  onExport: () => void;
-  onImport: () => void;
+  /** Fehlen die Aktionen (Daten nicht geladen), zeigt die Leiste nur die Seiten. */
+  aktionen?: {
+    onNeuerBestand: () => void;
+    onNeueInvestition: () => void;
+    onRebalancing: () => void;
+    onExport: () => void;
+    onImport: () => void;
+  };
 }
 
 interface EintragProps {
@@ -43,7 +46,7 @@ function SidebarEintrag({ label, Symbol, onClick, aktiv = false }: EintragProps)
 }
 
 export default function Sidebar(props: Props) {
-  const { seite, onSeite } = props;
+  const { seite, onSeite, aktionen } = props;
   return (
     <nav className="sidebar" aria-label="Hauptmenü">
       <div className="sidebar-marke">
@@ -51,18 +54,20 @@ export default function Sidebar(props: Props) {
         <span className="sidebar-text">Vermora</span>
       </div>
 
-      <PopupAuswahl
-        beschriftung="Neuer Eintrag"
-        kurzname="Neuer Eintrag"
-        breite={190}
-        knopfKlasse="sidebar-item sidebar-neu"
-        feldKlasse="sidebar-menu"
-        knopf={<><Plus size={SYMBOL.gross} aria-hidden="true" /><span className="sidebar-text">Neuer Eintrag</span></>}
-      >
-        {(schliessen) => (
-          <NeuEintragEintraege schliessen={schliessen} onNeuerBestand={props.onNeuerBestand} onNeueInvestition={props.onNeueInvestition} />
-        )}
-      </PopupAuswahl>
+      {aktionen && (
+        <PopupAuswahl
+          beschriftung="Neuer Eintrag"
+          kurzname="Neuer Eintrag"
+          breite={190}
+          knopfKlasse="sidebar-item sidebar-neu"
+          feldKlasse="sidebar-menu"
+          knopf={<><Plus size={SYMBOL.gross} aria-hidden="true" /><span className="sidebar-text">Neuer Eintrag</span></>}
+        >
+          {(schliessen) => (
+            <NeuEintragEintraege schliessen={schliessen} onNeuerBestand={aktionen.onNeuerBestand} onNeueInvestition={aktionen.onNeueInvestition} />
+          )}
+        </PopupAuswahl>
+      )}
 
       <div className="sidebar-gruppe">
         {HAUPTSEITEN.map((s) => (
@@ -70,14 +75,20 @@ export default function Sidebar(props: Props) {
         ))}
       </div>
 
-      <div className="sidebar-gruppe">
-        <div className="sidebar-gruppe-titel"><span className="sidebar-text">Werkzeuge</span></div>
-        <SidebarEintrag label="Rebalancing" Symbol={Scale} onClick={props.onRebalancing} />
-      </div>
+      {aktionen && (
+        <div className="sidebar-gruppe">
+          <div className="sidebar-gruppe-titel"><span className="sidebar-text">Werkzeuge</span></div>
+          <SidebarEintrag label="Rebalancing" Symbol={Scale} onClick={aktionen.onRebalancing} />
+        </div>
+      )}
 
       <div className="sidebar-gruppe sidebar-fuss">
-        <SidebarEintrag label="Exportieren" Symbol={Download} onClick={props.onExport} />
-        <SidebarEintrag label="Importieren" Symbol={Upload} onClick={props.onImport} />
+        {aktionen && (
+          <>
+            <SidebarEintrag label="Exportieren" Symbol={Download} onClick={aktionen.onExport} />
+            <SidebarEintrag label="Importieren" Symbol={Upload} onClick={aktionen.onImport} />
+          </>
+        )}
         <SidebarEintrag
           label={SEITEN_TITEL.einstellungen}
           Symbol={SEITEN_SYMBOL.einstellungen}

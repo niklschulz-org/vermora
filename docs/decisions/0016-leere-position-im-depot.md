@@ -1,6 +1,6 @@
 # 0016 – Leere Position neben einem Depotstand
 
-**Status:** Gültig
+**Status:** Überholt durch ADR 0024
 
 ## Ausgangslage
 

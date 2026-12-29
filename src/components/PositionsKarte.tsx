@@ -9,6 +9,18 @@ import Geldbetrag from "./Geldbetrag.tsx";
 
 export default function PositionsKarte({ p, children }: { p: PositionMitAnteil; children?: ReactNode }) {
   const Symbol = p.icon;
+  // Ohne Anteile oder Kurs hat die Position keinen Wert: Dann bleiben wie bei einem Konto ohne Wert
+  // nur Symbol und Name, alle weiteren Angaben entfallen.
+  if (p.anteile === null || p.kurs === null) {
+    return (
+      <div className="account-card ohne-wert">
+        <div className="account-head">
+          <Avatar Symbol={Symbol} farbe={p.color} />
+          {p.name}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="account-card">
       <div className="account-head">
@@ -16,10 +28,9 @@ export default function PositionsKarte({ p, children }: { p: PositionMitAnteil; 
         {p.name}
       </div>
       <div className="account-value num"><Geldbetrag value={p.wert} /></div>
-      {/* Fehlende Anteile oder Kurse erscheinen wie bisher als 0. */}
       <div className="pos-details num">
-        <span>{fmtAnteileGanz(p.anteile ?? 0)} Anteile</span>
-        <span>Kurs {fmtEURFull(p.kurs ?? 0)}</span>
+        <span>{fmtAnteileGanz(p.anteile)} Anteile</span>
+        <span>Kurs {fmtEURFull(p.kurs)}</span>
       </div>
       <div className="alloc-track">
         <div className="alloc-fill" style={{ width: `${p.anteilAmDepot}%`, background: p.color }} />

@@ -89,7 +89,7 @@ Diagramme nebeneinander nutzen `.diagramm-karte`, damit die x-Achsen auf einer H
 | `CsvImportKonto` | Kontozeile mit kleiner CSV-Ablagefläche (`.csv-ablage`); unter 768 px nur das Symbol |
 | `CsvFormatFeld`, `CsvKonfigurator` | CSV-Format eines Kontos anzeigen und einrichten |
 | `BlaetterKnopf` | Pfeil für Jahr und Monat |
-| `Warnung` | Gelber Kasten: Speichern oder Importieren hat Folgen |
+| `Warnung` | Gelber Kasten mit Warnzeichen: Speichern überschreibt etwas. Gelbe Kästen ohne Zeichen (Import, CSV-Format) nutzen nur die Klasse `warn-box` |
 | `Avatar`, `SymbolName` | Symbol im farbigen Kästchen, mit Namen |
 
 Am iPhone ist jedes Fenster ein Blatt von unten ([ADR 0021](decisions/0021-iphone-fenster-als-blaetter.md)). Blatt und Abdunklung (`--schleier`) gleiten in `--dauer-blatt` herein und hinaus, wie in fitlog; bei „Bewegung reduzieren“ ohne Bewegung. Wischen am Kopf, Wechsel zwischen zwei Blättern und gesperrter Hintergrund stecken in `src/components/useBlatt.ts`. Das ✕ ist ein runder Glasknopf; Linien am Kopf und über den Knöpfen erscheinen nur, wenn dort Inhalt verdeckt ist.
@@ -101,7 +101,7 @@ Felder stehen in `.field` (Fenster) oder `.asset-feld` (Einstellungen) und sehen
 | Klasse | Wofür |
 |---|---|
 | `btn-primary` | Die eine Hauptaktion (Speichern) |
-| `btn-secondary` | Nebenaktionen (Fenster mit ✕ haben kein „Abbrechen“ oder „Schließen“, außer Lösch-Rückfragen) |
+| `btn-secondary` | Nebenaktionen (Fenster mit ✕ haben kein „Abbrechen“ oder „Schließen“, außer Lösch-Rückfragen ohne andere Nebenaktion; beim Löschen eines Kontos oder einer Position steht „Stattdessen deaktivieren“ da) |
 | `btn-gefahr` | Löschen oder Ersetzen, das erst nachfragt (roter Rahmen) |
 | `btn-gefahr gefuellt` | Führt das Löschen oder Ersetzen aus |
 | Zusatz `klein` | Nachfrage innerhalb einer Tabellenzeile |
@@ -112,7 +112,7 @@ In Nachfragen heißt der Knopf wie die Aktion („Löschen“, nicht „Ja“).
 
 ## Meldungen
 
-Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `headline-hinweis` (Stand der Daten, gelb), `backup-hinweis` (Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`).
+Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `backup-hinweis` (Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler, auch beim Einrichten des Formats), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`). Liegt der Fehler an bestimmten Eingabefeldern, bekommen diese zusätzlich einen roten Rahmen (`aria-invalid`). Ebenso das leere Kontofeld, wenn die CSV-Datei keine Umsätze für den Monat enthält. Können die Daten nicht geladen werden, bleiben Kopf und Menü stehen; statt des Inhalts folgen `save-error`, der technische Grund klein und grau (`ladefehler-grund`) und „Neu laden“.
 
 ## Zahlen und Texte
 

@@ -1,5 +1,5 @@
 import { luckenImDepot } from "../lib/berechnungen.ts";
-import { monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
+import { monatLang, monatZuSchluessel, schluesselZuMonat } from "../lib/monat.ts";
 import { normalizeKontoIcon, normalizePositionIcon, DEFAULT_KONTO_ICON, DEFAULT_POSITION_ICON } from "../lib/iconSchluessel.ts";
 import { normalizeFarbe, normalizeDepotFarbe, type FarbKey } from "../lib/farbKeys.ts";
 import { normalisiereCsvFormat, type CsvFormat } from "../lib/csvFormat.ts";
@@ -241,10 +241,9 @@ function zerlegeWerte(
   return ergebnis;
 }
 
-// Im Depot eines Monats darf keine Lücke stehen (ADR 0015 und 0016): Anteile und Kurs gehören zusammen,
-// und steht im Depot ein Stand, braucht auch eine Position mit Investition beides. Sonst wird der Monat
-// nicht gespeichert. Eine Lücke, die so schon im Monat steht (z. B. aus einer älteren Sicherung), darf
-// bleiben, damit sich in einem solchen Monat weiter eine Investition erfassen lässt.
+// Anteile und Kurs gehören zusammen (ADR 0015 und 0024), sonst wird der Monat nicht gespeichert. Eine Lücke,
+// die so schon im Monat steht (z. B. aus einer älteren Sicherung), darf bleiben, damit sich in einem solchen
+// Monat weiter eine Investition erfassen lässt.
 function pruefeDepotVollstaendig(positionen: unknown, bisher: Eintrag | null): void {
   if (!istObjekt(positionen)) return;
   const neu: Record<string, { anteile: number | null; kurs: number | null }> = {};
@@ -260,8 +259,7 @@ function pruefeDepotVollstaendig(positionen: unknown, bisher: Eintrag | null): v
   });
   if (neueLuecken.length > 0) {
     throw new Error(
-      "Bei jeder Position müssen Anteile und Kurs zusammen eingetragen werden. " +
-        "Eine Position mit Investition braucht beides, sobald im Depot ein Stand steht.",
+      "Bei jeder Position müssen Anteile und Kurs zusammen eingetragen werden.",
     );
   }
 }
@@ -611,7 +609,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         !Array.isArray(daten.positionen) ||
         !Array.isArray(daten.entries)
       ) {
-        throw new Error("Ungültiges Backup-Format.");
+        throw new Error("Die Sicherung ist beschädigt oder unvollständig.");
       }
       const { konten, positionen, entries, depotLink, depotFarbe } = daten;
       await db.transaction("rw", alleTabellen, async () => {
@@ -621,7 +619,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         await depotFarbeSchreiben(depotFarbe, zeit);
 
         for (const [i, k] of konten.entries()) {
-          if (!istObjekt(k) || typeof k.id !== "string" || typeof k.name !== "string") throw new Error("Ungültiges Backup-Format.");
+          if (!istObjekt(k) || typeof k.id !== "string" || typeof k.name !== "string") throw new Error("Die Sicherung ist beschädigt oder unvollständig.");
           await db.konten.put({
             id: k.id, name: k.name, aktiv: !!k.aktiv, reihenfolge: i,
             icon: normalizeKontoIcon(k.icon), link: bereinigeLink(k.link), farbe: normalizeFarbe(k.farbe),
@@ -630,7 +628,7 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
           });
         }
         for (const [i, p] of positionen.entries()) {
-          if (!istObjekt(p) || typeof p.id !== "string" || typeof p.name !== "string") throw new Error("Ungültiges Backup-Format.");
+          if (!istObjekt(p) || typeof p.id !== "string" || typeof p.name !== "string") throw new Error("Die Sicherung ist beschädigt oder unvollständig.");
           await db.positionen.put({
             id: p.id, name: p.name, kuerzel: typeof p.kuerzel === "string" ? p.kuerzel : "", aktiv: !!p.aktiv, reihenfolge: i,
             icon: normalizePositionIcon(p.icon), zielAnteil: normalizeZielAnteil(p.zielAnteil), farbe: normalizeFarbe(p.farbe),
@@ -639,9 +637,9 @@ export function erstelleDatenschicht(db: VermoraDatenbank, optionen: Optionen = 
         }
         const gesehen = new Set<string>();
         for (const e of entries) {
-          if (!istObjekt(e) || typeof e.monat !== "string") throw new Error("Ungültiges Backup-Format.");
+          if (!istObjekt(e) || typeof e.monat !== "string") throw new Error("Die Sicherung ist beschädigt oder unvollständig.");
           const monat = monatZuSchluessel(e.monat);
-          if (gesehen.has(monat)) throw new Error(`Monat doppelt in der Sicherung: ${e.monat}`);
+          if (gesehen.has(monat)) throw new Error(`${monatLang(e.monat)} kommt in der Sicherung doppelt vor.`);
           gesehen.add(monat);
           const stand = typeof e.updatedAt === "string" && e.updatedAt ? e.updatedAt : zeit;
           const zeilen = zerlegeWerte(monat, e.konten, e.positionen, { createdAt: stand, updatedAt: stand });

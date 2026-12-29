@@ -8,7 +8,6 @@ import KontoListe from "./KontoListe.tsx";
 import MonatsUebersicht, { type Spalte } from "./MonatsTabelle.tsx";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 import LeerHinweis from "./LeerHinweis.tsx";
-import useIstIPhone from "./useIstIPhone.ts";
 import EntwicklungsKarte from "./EntwicklungsKarte.tsx";
 import { kontenVerlauf } from "../lib/verlauf.ts";
 
@@ -22,12 +21,11 @@ interface Props {
 }
 
 export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry }: Props) {
-  const iphone = useIstIPhone();
 
   if (entries.length === 0) {
     return (
       <LeerHinweis>
-        Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
+        Noch keine Einträge vorhanden.
       </LeerHinweis>
     );
   }
@@ -38,7 +36,7 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
     return (
       <div className="seiten-raster">
         <LeerHinweis>
-          Noch keine Konto-Werte erfasst. Über {iphone ? "„Bearbeiten“" : "den Stift"} bei einem Monat unten lassen sich welche nachtragen.
+          Noch keine Konto-Werte vorhanden.
         </LeerHinweis>
         <MonatsUebersicht entries={entries} spalten={[]} gesamtFn={kontenGesamtOderNull} editable={true} onEdit={onEditEntry} onDelete={onDeleteEntry} />
       </div>
@@ -71,8 +69,8 @@ export default function KontenTab({ entries, konten, onEditEntry, onDeleteEntry 
               label={k.name}
               Symbol={getKontoIcon(k.icon)}
               farbe={farbeFuerKonto(k)}
-              wert={last.konten[k.id] ?? 0}
-              vormonat={prevEntry.konten[k.id] ?? 0}
+              wert={last.konten[k.id] ?? null}
+              vormonat={prevEntry.konten[k.id] ?? null}
             />
           ))}
       </KontoListe>

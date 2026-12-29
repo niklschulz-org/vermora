@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { GeleseneSicherung, ImportWarnung } from "../daten/backup.ts";
 import { fmtZeitpunkt } from "../lib/format.ts";
 import Dialog from "./Dialog.tsx";
-import Warnung from "./Warnung.tsx";
 
 interface Props {
   dateiname: string;
@@ -18,7 +17,7 @@ interface Props {
 function warntext(warnung: ImportWarnung): string {
   const geraet = fmtZeitpunkt(warnung.geraetStand);
   return warnung.art === "geraetNeuer"
-    ? `Auf diesem Gerät wurde am ${geraet} etwas geändert, nach dem Stand dieser Datei (${fmtZeitpunkt(warnung.dateiStand)}). Diese Änderungen gehen beim Import verloren.`
+    ? "Auf diesem Gerät sind aktuellere Bestände gespeichert als im ausgewählten Backup. Sie gehen beim Import verloren."
     : `Die Datei enthält keinen Zeitpunkt. Auf diesem Gerät wurde zuletzt am ${geraet} etwas geändert; diese Änderungen könnten beim Import verloren gehen.`;
 }
 
@@ -60,7 +59,7 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
       <div>Konten: {vorschau.konten.join(", ") || "keine"}</div>
       <div>Positionen: {vorschau.positionen.join(", ") || "keine"}</div>
       {warnung && (
-        <Warnung className="import-warnung">
+        <div className="warn-box import-warnung">
           <div>
             {warntext(warnung)}
             <div className="import-warnung-aktion">
@@ -71,9 +70,9 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
               )}
             </div>
           </div>
-        </Warnung>
+        </div>
       )}
-      <div className="import-ersetzt">Der Import ersetzt alle aktuellen Daten auf diesem Gerät.</div>
+      <div className="warn-box import-warnung">Der Import ersetzt alle aktuellen Daten auf diesem Gerät.</div>
     </div>
     </Dialog>
   );

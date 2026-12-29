@@ -86,7 +86,6 @@
 .asset-inaktiv-kopf svg { width: 36px; flex: none; transition: transform var(--dauer-kurz) ease; }
 .asset-inaktiv-kopf svg.offen { transform: rotate(90deg); }
 .asset-detail { display: flex; flex-direction: column; gap: var(--abstand-4); }
-.asset-detail.leer { color: var(--ink-soft); font-size: var(--schrift-text); }
 .asset-detail-kopf { display: flex; align-items: center; gap: var(--abstand-3); }
 .asset-detail-titel { font-size: var(--schrift-betont); font-weight: var(--gewicht-stark); color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .asset-feld { display: flex; flex-direction: column; min-width: 0; }

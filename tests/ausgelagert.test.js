@@ -23,12 +23,11 @@ const monat = (m) => eintraege.find((e) => e.monat === m);
 
 test('Monatsauswahl je Bereich', () => {
   assert.deepEqual(monate(kontenMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
-  // Dez 25 hat neben dem Stand von welt eine Position nur mit Investition: Lücke, der Monat zählt nicht im Depot
-  assert.deepEqual(monate(depotMonate(eintraege)), ['Nov 25', 'Jan 26', 'Apr 26']);
+  // Dez 25 hat neben dem Stand von welt eine Position nur mit Investition: der Monat zählt trotzdem (ADR 0023)
+  assert.deepEqual(monate(depotMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Apr 26']);
   assert.deepEqual(monate(sichtbareMonate(eintraege)), monate(eintraege));
-  // Reine Investition ohne Bestand und ohne Konten (Mär 26) ist kein verlässlicher Monat
-  // und der unvollständige Dez 25 zählt gar nicht (ADR 0016)
-  assert.deepEqual(monate(verlaesslicheMonate(eintraege)), ['Nov 25', 'Jan 26', 'Feb 26', 'Apr 26']);
+  // Reine Investition ohne Bestand und ohne Konten (Mär 26) hat keinen Wert und zählt nicht
+  assert.deepEqual(monate(verlaesslicheMonate(eintraege)), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
   assert.deepEqual(sichtbareMonate([{ monat: 'Jan 26', konten: {}, positionen: {} }]), []);
 });
 
@@ -74,50 +73,48 @@ test('Nullphasen: nur Nullen ohne Nachbarwert werden zur Lücke', () => {
 test('Diagrammdaten der Übersicht', () => {
   const { kontoIdsUsed, chartEntries, fullData } = uebersichtsDaten(eintraege, konten);
   assert.deepEqual(kontoIdsUsed, ['giro', 'tagesgeld', 'altkonto']);
-  // Dez 25 ist unvollständig (Position nur mit Investition neben einem Stand) und fehlt im Diagramm
-  assert.deepEqual(monate(chartEntries), ['Nov 25', 'Jan 26', 'Feb 26', 'Apr 26']);
+  // Mär 26 (nur Investition) fehlt; Dez 25 zählt mit dem, was eingetragen ist
+  assert.deepEqual(monate(chartEntries), ['Nov 25', 'Dez 25', 'Jan 26', 'Feb 26', 'Apr 26']);
   assert.deepEqual(fullData, [
     { monat: 'Nov 25', Depot: 1000, Konten: 6200, Gesamt: 7200, giro: 1000, tagesgeld: 5000, altkonto: 200 },
     // Altkonto: 0 direkt nach einem Wert bleibt als Punkt, danach Lücke
-    { monat: 'Jan 26', Depot: 1860, Konten: 3950, Gesamt: 5810, giro: -50, tagesgeld: 4000, altkonto: 0 },
+    { monat: 'Dez 25', Depot: 1100, Konten: 1500.5, Gesamt: 2600.5, giro: 1500.5, tagesgeld: 0, altkonto: 0 },
+    { monat: 'Jan 26', Depot: 1860, Konten: 3950, Gesamt: 5810, giro: -50, tagesgeld: 4000, altkonto: null },
     // unfertiger Monat: fehlendes Tagesgeld erscheint als 0 neben einem Wert, Depot 0 neben einem Wert
     { monat: 'Feb 26', Depot: null, Konten: 800, Gesamt: 800, giro: 800, tagesgeld: 0, altkonto: null },
     { monat: 'Apr 26', Depot: 1500, Konten: 5000, Gesamt: 6500, giro: 900, tagesgeld: 4100, altkonto: null },
   ]);
 });
 
-test('Kopfzahl: letzter Monat mit Kontowerten, Hinweis bei unfertigem Monat', () => {
+test('Kopfzahl: letzter und vorletzter Monat mit Werten', () => {
   const alle = uebersichtsDaten(eintraege, konten);
-  const k = kopfzahlMonate(eintraege, alle.chartEntries, alle.fullData);
+  const k = kopfzahlMonate(alle.fullData);
   assert.equal(k.last.monat, 'Apr 26');
   assert.equal(k.prev.monat, 'Feb 26');
-  assert.equal(k.unfertigerMonatVorhanden, false);
 
   const bisMaerz = eintraege.slice(0, 5);
   const d = uebersichtsDaten(bisMaerz, konten);
-  const k2 = kopfzahlMonate(bisMaerz, d.chartEntries, d.fullData);
+  const k2 = kopfzahlMonate(d.fullData);
   assert.equal(k2.last.monat, 'Feb 26');
   assert.equal(k2.last.Gesamt, 800);
   assert.equal(k2.prev.monat, 'Jan 26');
-  assert.equal(k2.neuesterMonat, 'Mär 26');
-  assert.equal(k2.unfertigerMonatVorhanden, true);
 
   const nurInvestition = [monat('Mär 26')];
   const d3 = uebersichtsDaten(nurInvestition, konten);
-  assert.equal(kopfzahlMonate(nurInvestition, d3.chartEntries, d3.fullData), null);
+  assert.equal(kopfzahlMonate(d3.fullData), null);
 });
 
 test('Kopfzahl: bei nur einem Monat ist der Vormonat derselbe', () => {
   const eins = [monat('Nov 25')];
   const d = uebersichtsDaten(eins, konten);
-  const k = kopfzahlMonate(eins, d.chartEntries, d.fullData);
+  const k = kopfzahlMonate(d.fullData);
   assert.equal(k.prev, k.last);
 });
 
 test('Zeitraum: 1 Jahr, laufendes Jahr, alles', () => {
   const { fullData } = uebersichtsDaten(eintraege, konten);
   const last = fullData[fullData.length - 1];
-  assert.equal(zeitraumDaten(fullData, '1J', last).length, 4);
+  assert.equal(zeitraumDaten(fullData, '1J', last).length, 5);
   assert.deepEqual(zeitraumDaten(fullData, 'YTD', last).map((d) => d.monat), ['Jan 26', 'Feb 26', 'Apr 26']);
   assert.equal(zeitraumDaten(fullData, 'MAX', last), fullData);
   const lang = Array.from({ length: 20 }, (_, i) => ({ monat: `M ${i}` }));

@@ -90,7 +90,7 @@ test('Abgelehnt: keine lesbare Datei, fremde App, neuere Version', () => {
 });
 
 test('Abgelehnt: kaputter Kopf oder kaputte Daten', () => {
-  const ungueltig = { message: 'Ungültiges Backup-Format.' };
+  const ungueltig = { message: 'Die Sicherung ist beschädigt oder unvollständig.' };
   for (const text of [
     'null',
     '[]',
@@ -108,7 +108,7 @@ test('Abgelehnt: kaputter Kopf oder kaputte Daten', () => {
   assert.throws(() => leseSicherung(JSON.stringify({ konten: [], positionen: [], entries: [{ monat: 'Kaputt' }] })), /Ungültiger Monat/);
   assert.throws(
     () => leseSicherung(JSON.stringify({ konten: [], positionen: [], entries: [{ monat: 'Jan 26' }, { monat: 'Jan 26' }] })),
-    /Monat doppelt/,
+    /kommt in der Sicherung doppelt vor/,
   );
 });
 

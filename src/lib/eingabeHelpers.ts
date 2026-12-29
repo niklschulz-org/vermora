@@ -41,13 +41,18 @@ export function alsEingabe(wert: number | string): string {
   return text.replace(".", ",");
 }
 
+/** Ganzer Betrag in einem Konto-, Kurs- oder Investitionsfeld bekommt „,00“ ("500" -> "500,00"); alles andere bleibt, wie es ist. */
+export function mitCent(roh: string): string {
+  const text = roh.trim();
+  return /^[+-]?\d+$/.test(text) || NUR_TAUSENDERPUNKTE.test(text) ? `${text},00` : roh;
+}
+
 // Feld „Anteile“: nur 0 oder positive Zahlen, auch mit Nachkommastellen ("12", "12,5", "1.234,5").
 export const anteileEingabeErlaubt = (str: string): boolean =>
   /^(\d*([.,]\d*)?|\d{1,3}(\.\d{0,3})+(,\d*)?)$/.test(str);
 
 /**
- * Positionen mit Lücke und was davon fehlt (Regel: `luckenImDepot`): nur Anteile oder nur Kurs, oder beides
- * leer trotz Investition, während im Depot sonst ein Stand steht. Die Liste enthält alle Positionen des Monats.
+ * Positionen mit Lücke und was davon fehlt (Regel: `luckenImDepot`): nur Anteile oder nur Kurs.
  */
 export function unvollstaendigePositionen(
   werte: readonly { name: string; anteile: number | null; kurs: number | null }[],
@@ -55,10 +60,6 @@ export function unvollstaendigePositionen(
   const nachNummer = Object.fromEntries(werte.map((w, i) => [String(i), w]));
   return luckenImDepot(nachNummer).map((l) => ({ name: werte[Number(l.positionId)]!.name, fehlt: l.fehlt }));
 }
-
-/** Satz für die Meldung zu einer Lücke, z. B. "ETF (Kurs fehlt)". */
-export const luckeAlsText = (l: { name: string; fehlt: DepotLuecke }): string =>
-  `${l.name} (${l.fehlt} ${l.fehlt === "Anteile und Kurs" ? "fehlen" : "fehlt"})`;
 
 export function jahreOptionen(): string[] {
   const jetzt = new Date().getFullYear();
@@ -79,3 +80,11 @@ export function startMonat(lockedMonat: string | null): { name: string; jahr: st
 
 // Meldung für die Masken, wenn Speichern scheitert.
 export const fehlertext = (e: unknown): string => (e instanceof Error && e.message ? e.message : "Speichern fehlgeschlagen.");
+
+export const ZAHLEN_FEHLER = "Bitte nur gültige Zahlen eingeben.";
+
+// Steht etwas im Feld, das sich nicht als Zahl lesen lässt? Ein leeres Feld ist kein Fehler.
+export function istKeineZahl(roh: string | undefined): boolean {
+  const text = (roh ?? "").trim();
+  return text !== "" && Number.isNaN(parseNum(text));
+}

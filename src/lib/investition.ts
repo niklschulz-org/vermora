@@ -1,4 +1,4 @@
-import { bekannterWert, istDepotUnvollstaendig, round } from "./berechnungen.ts";
+import { bekannterWert, round } from "./berechnungen.ts";
 import type { Eintrag } from "./typen.ts";
 
 export interface VerlaufsZeile {
@@ -59,8 +59,8 @@ function berechneVerlauf(
 export const berechnePositionInvestitionsVerlauf = (entries: readonly Eintrag[], positionId: string): VerlaufsZeile[] =>
   berechneVerlauf(
     entries,
-    // Ein unvollständiger Monat liefert keinen Wert; seine Investition zählt aber sofort.
-    (entry) => (istDepotUnvollstaendig(entry) ? null : bekannterWert((entry.positionen || {})[positionId])),
+    // Ohne Anteile oder Kurs hat die Position keinen Wert; ihre Investition zählt aber sofort.
+    (entry) => bekannterWert((entry.positionen || {})[positionId]),
     (entry) => {
       const p = (entry.positionen || {})[positionId];
       return p && p.investition ? p.investition : 0;

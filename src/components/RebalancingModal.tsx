@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import useIstIPhone from "./useIstIPhone.ts";
+import { mitCent } from "../lib/eingabeHelpers.ts";
 import { berechneRebalancing, kaufZusammenfassung, type RebalancingPosition } from "../lib/rebalancing.ts";
 import { parseBetrag, formatKursInput, hatZielAnteil, positionenMitEingabeKurs, betragEingabeErlaubt, formatBetragEingabe } from "../lib/rebalancingEingabe.ts";
 import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
@@ -88,8 +89,9 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
         </button>
       }
       ergebnis={<>
-        {/* Erst melden, wenn ein Betrag da ist: Beim Öffnen hat man noch nichts falsch gemacht. */}
-        <div className="rebalancing-status" role="status">{einzahlung > 0 && ergebnis.fehler}</div>
+        {/* Erst melden, wenn ein Betrag da ist: Beim Öffnen hat man noch nichts falsch gemacht.
+            Fehlende Kurse werden hier nie gemeldet – „Kurs fehlt“ steht schon bei der Position. */}
+        <div className="rebalancing-status" role="status">{einzahlung > 0 && ohneKurs.length === 0 && ergebnis.fehler}</div>
         {/* Positionen mit Kauf zuerst. */}
         {[...ergebnis.positionen].sort((x, y) => y.kaufWert - x.kaufWert).map((p) => (
           <KaufKarte
@@ -109,7 +111,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
     >
       {!hatKandidaten ? (
         <div className="form-error">
-          Lege für mindestens eine Depot-Position einen Zielanteil fest (Einstellungen → Depot), um den Rechner zu nutzen.
+          Lege für mindestens eine Depot-Position einen Zielanteil fest.
         </div>
       ) : (
         <>
@@ -144,6 +146,7 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
                         placeholder="z. B. 100"
                         value={kursStr[p.id] ?? ""}
                         onChange={(e) => setKursStr((cur) => ({ ...cur, [p.id]: e.target.value }))}
+                        onBlur={() => setKursStr((cur) => ({ ...cur, [p.id]: mitCent(cur[p.id] ?? "") }))}
                       />
                     </MitEinheit>
                   </label>

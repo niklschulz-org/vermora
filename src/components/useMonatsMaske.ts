@@ -43,7 +43,8 @@ export function useMonatsMaske(entries: readonly Eintrag[], lockedMonat: string 
     /** Für `<MonatsWahl>`. */
     monatsWahl: {
       monatName, jahr, gesperrt: istGesperrt,
-      onChange: (m: string, j: string) => { setMonatName(m); setJahr(j); },
+      // Eine Fehlermeldung gehört zum bisherigen Monat und verschwindet beim Wechsel.
+      onChange: (m: string, j: string) => { setMonatName(m); setJahr(j); setError(""); },
     },
   };
 }

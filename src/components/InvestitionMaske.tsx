@@ -1,8 +1,9 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { parseNum, alsEingabe } from "../lib/eingabeHelpers.ts";
+import { parseNum, alsEingabe, istKeineZahl, ZAHLEN_FEHLER, mitCent } from "../lib/eingabeHelpers.ts";
 import type { Eintrag, Position, PositionsWert } from "../lib/typen.ts";
 import MitEinheit from "./MitEinheit.tsx";
 import Arbeitsfenster, { MonatsWahl, SpeichernAktionen } from "./Arbeitsfenster.tsx";
+import { monatLang } from "../lib/monat.ts";
 import { useMonatsMaske, feldEintraege } from "./useMonatsMaske.ts";
 import { SymbolName } from "./Avatar.tsx";
 import { getPositionIcon } from "../lib/iconKatalog.ts";
@@ -42,8 +43,8 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
           const vorhanden = bestehenderEintrag && bestehenderEintrag.positionen[p.id];
           const erfasst = vorhanden && vorhanden.investition != null ? vorhanden.investition : null;
           const kauf = vorgabe?.[p.id];
-          if (kauf !== undefined) return [p.id, alsEingabe(investitionMitKauf(erfasst, kauf))];
-          return [p.id, erfasst === null ? "" : alsEingabe(erfasst)];
+          if (kauf !== undefined) return [p.id, mitCent(alsEingabe(investitionMitKauf(erfasst, kauf)))];
+          return [p.id, erfasst === null ? "" : mitCent(alsEingabe(erfasst))];
         })
       )
     );
@@ -86,7 +87,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
       }
       const investition = parseNum(raw);
       if (Number.isNaN(investition)) {
-        setError("Bitte nur gültige Zahlen eingeben.");
+        setError(ZAHLEN_FEHLER);
         return;
       }
       positionZahlen[p.id] = { anteile, kurs, investition };
@@ -94,6 +95,9 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
 
     await speichere({ konten: bestehenderEintrag?.konten ?? {}, positionen: positionZahlen });
   };
+
+  // Nach der Meldung bekommen alle Felder ohne gültige Zahl einen roten Rahmen, bis sie berichtigt sind.
+  const fehlerhaft = (roh: string | undefined) => error === ZAHLEN_FEHLER && istKeineZahl(roh);
 
   const titel = istGesperrt ? "Investition bearbeiten" : "Neue Investition";
 
@@ -105,10 +109,10 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
       onSubmit={handleSubmit}
       aktionen={<SpeichernAktionen saving={saving} trotzdem={confirmUeberschreiben} />}
       hinweise={<>
-        {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rechner sind zum bereits Erfassten addiert.</div>}
+        {vorgabe && <div className="ergebnis-hinweis">Die Käufe aus dem Rebalancing-Rechner wurden zu bereits erfassten Investitionen addiert.</div>}
         {confirmUeberschreiben && (
           <Warnung>
-            Für {monat} ist bereits eine Investition hinterlegt. Speichern überschreibt diese.
+            Für {monatLang(monat)} ist bereits eine Investition hinterlegt. Speichern überschreibt diese.
           </Warnung>
         )}
         {error && <div className="form-error">{error}</div>}
@@ -121,14 +125,14 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
               <label key={p.id} className="field zeilen-feld">
                 <SymbolName Symbol={getPositionIcon(p.icon)} farbe={farbeFuerPosition(p)} name={p.name} />
                 <MitEinheit einheit="€">
-                  <input inputMode="decimal" placeholder="0,00" value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} />
+                  <input inputMode="decimal" placeholder="0,00" aria-invalid={fehlerhaft(investitionWerte[p.id])} value={investitionWerte[p.id] ?? ""} onChange={setInvestition(p.id)} onBlur={() => setInvestitionWerte((w) => ({ ...w, [p.id]: mitCent(w[p.id] ?? "") }))} />
                 </MitEinheit>
               </label>
             ))}
           </div>
         ) : (
           <div className="form-error">
-            Keine aktiven Depot-Positionen. Lege zuerst welche unter „Einstellungen“ an.
+            Keine aktiven Konten oder Positionen vorhanden.
           </div>
         )}
     </Arbeitsfenster>

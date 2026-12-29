@@ -1,4 +1,8 @@
-.loading-screen, .error-screen {
+.ladefehler { display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-3); }
+
+.ladefehler-grund { color: var(--ink-soft); font-size: var(--schrift-klein); overflow-wrap: anywhere; }
+
+.loading-screen {
   padding: var(--abstand-10);
   font-family: var(--schrift-art);
   color: var(--ink-soft);

@@ -1,6 +1,6 @@
 # 0015 – Unvollständiger Monat im Depot
 
-**Status:** Gültig (ergänzt durch [ADR 0016](0016-leere-position-im-depot.md))
+**Status:** Teilweise überholt durch ADR 0023 (die Speicherregel gilt weiter, ausgeschlossen werden solche Monate nicht mehr)
 
 ## Ausgangslage
 

@@ -1,5 +1,5 @@
-import { round, depotWert, hatDepotWert, kontenGesamt, gesamtWert, jahrVon } from "./berechnungen.ts";
-import { hatKontenWerte, verlaesslicheMonate } from "./monatsauswahl.ts";
+import { round, depotWert, hatDepotWert, kontenGesamtOderNull, gesamtWert, jahrVon } from "./berechnungen.ts";
+import { verlaesslicheMonate } from "./monatsauswahl.ts";
 import type { Eintrag, Konto } from "./typen.ts";
 
 /** Eine Zeile der Diagrammdaten; zusätzlich ein Feld je genutztem Konto (Konto-ID). `null` = Lücke im Diagramm. */
@@ -65,11 +65,12 @@ export function uebersichtsDaten(entries: readonly Eintrag[], konten: readonly K
   const kontoIdsUsed = genutzteKontoIds(entries, konten);
   const chartEntries = verlaesslicheMonate(entries);
   const fullData = chartEntries.map((e) => {
+    const konten = kontenGesamtOderNull(e);
     const row: ChartZeile = {
       monat: e.monat,
       // Ohne erfassten Depotwert bleibt im Diagramm eine Lücke statt einer 0 (ADR 0017).
       Depot: hatDepotWert(e) ? round(depotWert(e), 2) : null,
-      Konten: round(kontenGesamt(e), 2),
+      Konten: konten === null ? null : round(konten, 2),
       Gesamt: round(gesamtWert(e), 2),
     };
     kontoIdsUsed.forEach((id) => { row[id] = e.konten[id] ?? 0; });
@@ -81,36 +82,18 @@ export function uebersichtsDaten(entries: readonly Eintrag[], konten: readonly K
   return { kontoIdsUsed, chartEntries, fullData };
 }
 
-// Das Gesamtvermögen bezieht sich bewusst nur auf den letzten Monat mit Konten-Daten, nicht
-// auf den chronologisch letzten sichtbaren Monat: Wird z. B. Anfang des Monats schon ein
-// ETF-Kauf als Investition erfasst, bevor die eigentliche Abrechnung (inkl. Konten-Salden)
-// gemacht wurde, entsteht dafür schon ein Eintrag — der aber noch keinen verlässlichen
-// Gesamtstand darstellt. Ohne diesen Filter würde die Kopfzahl fälschlich auf diesen
-// unfertigen Zwischenstand springen (im Extremfall auf 0 €, wenn noch keine anderen Werte
-// für den Monat erfasst sind). Liefert null, wenn es noch keinen solchen Monat gibt.
+// Das Gesamtvermögen gehört zum letzten Monat mit mindestens einem Wert (ADR 0023). Ein Monat nur
+// mit Investitionen hat noch keinen und zählt nicht. Liefert null, wenn es noch keinen Wert gibt.
 export interface KopfzahlMonate {
   last: ChartZeile;
   prev: ChartZeile;
-  neuesterMonat: string;
-  unfertigerMonatVorhanden: boolean;
 }
 
-export function kopfzahlMonate(
-  entries: readonly Eintrag[],
-  chartEntries: readonly Eintrag[],
-  fullData: readonly ChartZeile[],
-): KopfzahlMonate | null {
-  // fullData und chartEntries sind gleich lang (Zeile i gehört zu Monat i).
-  const vollstaendige = fullData.filter((_, i) => {
-    const e = chartEntries[i];
-    return e !== undefined && hatKontenWerte(e);
-  });
-  const last = vollstaendige[vollstaendige.length - 1];
-  const neuester = entries[entries.length - 1];
-  if (!last || !neuester) return null;
-  const prev = vollstaendige[vollstaendige.length - 2] || last;
-  const neuesterMonat = neuester.monat;
-  return { last, prev, neuesterMonat, unfertigerMonatVorhanden: neuesterMonat !== last.monat };
+export function kopfzahlMonate(fullData: readonly ChartZeile[]): KopfzahlMonate | null {
+  const last = fullData[fullData.length - 1];
+  if (!last) return null;
+  const prev = fullData[fullData.length - 2] || last;
+  return { last, prev };
 }
 
 // Zeitraum-Auswahl für das Diagramm: letzte 12 Monate, laufendes Jahr (des Kopfzahl-Monats) oder alles.

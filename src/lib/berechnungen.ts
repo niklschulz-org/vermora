@@ -16,13 +16,11 @@ export const depotWert = (entry: Partial<Pick<Eintrag, "positionen">>): number =
   Object.values(entry.positionen || {}).reduce((sum, p) => sum + positionsWert(p), 0);
 
 /** Was bei einer Position im Depot fehlt. */
-export type DepotLuecke = "Anteile" | "Kurs" | "Anteile und Kurs";
+export type DepotLuecke = "Anteile" | "Kurs";
 
 /**
- * Lücken im Depot eines Monats (ADR 0015 und 0016). Eine Position hat eine Lücke, wenn
- * - nur Anteile oder nur der Kurs eingetragen ist, oder
- * - beides fehlt (zum Beispiel nur eine Investition), obwohl im Depot sonst ein Stand steht.
- * Ein Monat ganz ohne Depotstand (leeres Depot oder nur Investitionen) hat keine Lücke.
+ * Lücken im Depot eines Monats (ADR 0015 und 0024): Eine Position hat eine Lücke, wenn nur Anteile oder nur
+ * der Kurs eingetragen ist. Beides leer ist keine Lücke, auch nicht mit Investition.
  */
 export function luckenImDepot(
   positionen: Readonly<Record<string, { anteile: number | null; kurs: number | null } | null | undefined>> | null | undefined,
@@ -30,19 +28,17 @@ export function luckenImDepot(
   const liste = Object.entries(positionen || {}).filter(
     (eintrag): eintrag is [string, { anteile: number | null; kurs: number | null }] => !!eintrag[1],
   );
-  const hatStand = liste.some(([, p]) => bekannterWert(p) !== null);
   return liste.flatMap(([positionId, p]): { positionId: string; fehlt: DepotLuecke }[] => {
     if (p.anteile == null && p.kurs != null) return [{ positionId, fehlt: "Anteile" }];
     if (p.anteile != null && p.kurs == null) return [{ positionId, fehlt: "Kurs" }];
-    if (p.anteile == null && p.kurs == null && hatStand) return [{ positionId, fehlt: "Anteile und Kurs" }];
     return [];
   });
 }
 
 /**
  * Das Depot eines Monats ist unvollständig, sobald eine Position eine Lücke hat (s. `luckenImDepot`).
- * Solche Monate zählen nicht in die Berechnungen. Ein leeres Depot oder eine reine Investition ist
- * dagegen vollständig.
+ * So lässt es sich nicht speichern. In die Berechnungen zählt ein solcher Monat trotzdem, mit den
+ * Positionen, bei denen Anteile und Kurs bekannt sind (ADR 0023).
  */
 export const istDepotUnvollstaendig = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
   luckenImDepot(entry.positionen).length > 0;
@@ -52,7 +48,7 @@ export const istDepotUnvollstaendig = (entry: Partial<Pick<Eintrag, "positionen"
 // überall dort gebraucht, wo ein Monat als "echter" Depot-Datenpunkt zählen soll (Charts, Karten,
 // Stand-Datum) statt als reiner Investitions-Vormerkposten.
 export const hatEchtenDepotBestand = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
-  !istDepotUnvollstaendig(entry) && Object.values(entry.positionen || {}).some((p) => bekannterWert(p) !== null);
+  Object.values(entry.positionen || {}).some((p) => bekannterWert(p) !== null);
 
 // Kein Wert (null) zählt in der Summe wie 0.
 export const kontenGesamt = (entry: Partial<Pick<Eintrag, "konten">>): number =>
@@ -62,22 +58,20 @@ export const gesamtWert = (entry: Partial<Pick<Eintrag, "konten" | "positionen">
   depotWert(entry) + kontenGesamt(entry);
 
 /** Ist im Depot mindestens ein Wert erfasst (Anteile und Kurs)? Eine eingetragene 0 zählt als Wert. */
-export const hatDepotWert = (entry: Partial<Pick<Eintrag, "positionen">>): boolean =>
-  Object.values(entry.positionen || {}).some((p) => bekannterWert(p) !== null);
+export const hatDepotWert = hatEchtenDepotBestand;
 
 const hatKontoWert = (entry: Partial<Pick<Eintrag, "konten">>): boolean =>
   Object.values(entry.konten || {}).some((v) => v != null);
 
 // Für Tabellen (ADR 0017): Eine Summe ohne einen einzigen Wert ist „kein Wert“ („–“), nicht 0.
-// Ein unvollständiger Monat zeigt außerdem keinen Depot- und keinen Gesamtwert.
 export const depotWertOderNull = (entry: Partial<Pick<Eintrag, "positionen">>): number | null =>
-  istDepotUnvollstaendig(entry) || !hatDepotWert(entry) ? null : depotWert(entry);
+  hatDepotWert(entry) ? depotWert(entry) : null;
 
 export const kontenGesamtOderNull = (entry: Partial<Pick<Eintrag, "konten">>): number | null =>
   hatKontoWert(entry) ? kontenGesamt(entry) : null;
 
 export const gesamtWertOderNull = (entry: Partial<Pick<Eintrag, "konten" | "positionen">>): number | null =>
-  istDepotUnvollstaendig(entry) || (!hatDepotWert(entry) && !hatKontoWert(entry)) ? null : gesamtWert(entry);
+  hatDepotWert(entry) || hatKontoWert(entry) ? gesamtWert(entry) : null;
 
 /** Zweistelliges Jahr eines Monats, z. B. "Jun 26" -> "26". */
 export const jahrVon = (monat: string): string | undefined => monat.split(" ")[1];

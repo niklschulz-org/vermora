@@ -28,18 +28,20 @@ test('Lücken im Depot werden je Position benannt', () => {
   assert.deepEqual(luckenImDepot({ a: p(1, 2), b: p(null, 2), c: p(1, null), d: p(null, null) }), [
     { positionId: 'b', fehlt: 'Anteile' },
     { positionId: 'c', fehlt: 'Kurs' },
-    { positionId: 'd', fehlt: 'Anteile und Kurs' },
   ]);
   assert.deepEqual(luckenImDepot(undefined), []);
 });
 
-test('Tabellenwerte: unvollständiger Monat zeigt keinen Depot- und Gesamtwert', () => {
+test('Tabellenwerte: unvollständiger Monat zählt die Positionen mit Anteilen und Kurs (ADR 0023)', () => {
   const voll = { konten: { g: 100 }, positionen: { a: p(2, 50) } };
   const luecke = { konten: { g: 100 }, positionen: { a: p(2, null) } };
   assert.equal(depotWertOderNull(voll), 100);
   assert.equal(gesamtWertOderNull(voll), 200);
   assert.equal(depotWertOderNull(luecke), null);
-  assert.equal(gesamtWertOderNull(luecke), null);
+  assert.equal(gesamtWertOderNull(luecke), 100);
+  const teils = { konten: {}, positionen: { a: p(2, 50), b: p(3, null) } };
+  assert.equal(depotWertOderNull(teils), 100);
+  assert.equal(gesamtWertOderNull(teils), 100);
 });
 
 test('Tabellenwerte: ohne einen einzigen Wert ist die Summe „kein Wert“, nicht 0 (ADR 0017)', () => {
@@ -65,7 +67,9 @@ test('Monat: Konten-Werte, irgendwelche Werte, verlässlich', () => {
   assert.equal(hatIrgendwelcheWerte({ konten: {}, positionen: { a: p(null, null) } }), true);
   assert.equal(hatIrgendwelcheWerte({}), false);
   assert.equal(istVerlaesslicherMonat({ konten: { g: 1 }, positionen: {} }), true);
-  assert.equal(istVerlaesslicherMonat({ konten: { g: 1 }, positionen: { a: p(1, null) } }), false);
+  assert.equal(istVerlaesslicherMonat({ konten: { g: 1 }, positionen: { a: p(1, null) } }), true);
+  assert.equal(istVerlaesslicherMonat({ konten: {}, positionen: { a: p(1, 5) } }), true);
+  assert.equal(istVerlaesslicherMonat({ konten: { g: null }, positionen: {} }), false);
   assert.equal(istVerlaesslicherMonat({ konten: {}, positionen: { a: p(null, null) } }), false);
 });
 

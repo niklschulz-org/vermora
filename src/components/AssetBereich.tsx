@@ -353,9 +353,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           )}
         </div>
 
-        {!iphone && (detail ?? (
-          <div className="asset-detail leer">Noch keine Einträge. Lege mit „Neu“ einen an.</div>
-        ))}
+        {!iphone && detail}
       </div>
       {fehler && <div className="form-error">{fehler}</div>}
 
@@ -378,7 +376,6 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           schliessenBeiKlickDaneben
           aktionen={
             <>
-              <button type="button" className="btn-secondary" onClick={() => setLoeschenFrage(false)}>Abbrechen</button>
               <button
                 type="button"
                 className="btn-secondary"
@@ -391,7 +388,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
           }
         >
           <p className="asset-loeschen-text">
-            „{gewaehlt.name}“ und alle zugehörigen Werte werden unwiderruflich gelöscht. Deaktivieren behält die Historie.
+            „{gewaehlt.name}“ und alle zugehörigen Werte werden unwiderruflich gelöscht.
           </p>
         </Dialog>
       )}

@@ -52,13 +52,14 @@ const istLeer = (p) => p.anteile == null && p.kurs == null;
 // Lücke: nur Anteile oder nur Kurs, oder eine leere Position neben einem Depotstand (ADR 0015 und 0016)
 const depotUnvollstaendig = (e) => Object.values(e.positionen).some(istHalb) || (hatStandIn(e) && Object.values(e.positionen).some(istLeer));
 const hatKonten = (e) => Object.keys(e.konten).length > 0;
-const hatBestand = (e) => !depotUnvollstaendig(e) && Object.values(e.positionen).some(hatBeide);
-const verlaesslich = (e) => !depotUnvollstaendig(e) && (hatKonten(e) || hatBestand(e));
+const hatKontowert = (e) => Object.values(e.konten).some((v) => v != null);
+const hatBestand = hatStandIn;
+const verlaesslich = (e) => hatKontowert(e) || hatBestand(e);
 const depotSumme = (e) => Object.values(e.positionen).reduce((s, p) => s + (hatBeide(p) ? p.anteile * p.kurs : 0), 0);
 const kontenSumme = (e) => Object.values(e.konten).reduce((s, v) => s + (v ?? 0), 0);
 const rund2 = (x) => Math.round(x * 100) / 100;
 const investition = (e, id) => e.positionen[id]?.investition || 0;
-const wertOderNull = (e, id) => (depotUnvollstaendig(e) || !e.positionen[id] || !hatBeide(e.positionen[id]) ? null : e.positionen[id].anteile * e.positionen[id].kurs);
+const wertOderNull = (e, id) => (!e.positionen[id] || !hatBeide(e.positionen[id]) ? null : e.positionen[id].anteile * e.positionen[id].kurs);
 
 // Erwartete Diagrammwerte einer Serie: Nullen ohne Nachbarwert ungleich 0 werden zur Lücke.
 function erwarteteSerie(werte) {
@@ -87,7 +88,7 @@ eigenschaft('Übersicht: Depot, Konten und Gesamt stimmen mit den Rohdaten über
   const zeilen = eintraege.filter(verlaesslich);
   // Ohne erfassten Depotwert steht im Diagramm eine Lücke (ADR 0017).
   const depot = erwarteteSerie(zeilen.map((e) => (Object.values(e.positionen).some(hatBeide) ? rund2(depotSumme(e)) : null)));
-  const kontenSerie = erwarteteSerie(zeilen.map((e) => rund2(kontenSumme(e))));
+  const kontenSerie = erwarteteSerie(zeilen.map((e) => (hatKontowert(e) ? rund2(kontenSumme(e)) : null)));
   fullData.forEach((z, i) => {
     assert.equal(z.Depot, depot[i], `${z.monat} Depot`);
     assert.equal(z.Konten, kontenSerie[i], `${z.monat} Konten`);
@@ -104,17 +105,17 @@ eigenschaft('Übersicht: jede Kontolinie zeigt den Rohwert; Lücke nur bei Nulle
   }
 });
 
-eigenschaft('Übersicht: unvollständige Monate ändern nichts, auch nicht Kopfzahl und Zeiträume', ({ konten, eintraege }) => {
+eigenschaft('Übersicht: Monate ohne jeden Wert ändern nichts, auch nicht Kopfzahl und Zeiträume', ({ konten, eintraege }) => {
   const mit = uebersichtsDaten(eintraege, konten);
-  const ohneEintraege = eintraege.filter((e) => !depotUnvollstaendig(e));
+  const ohneEintraege = eintraege.filter(verlaesslich);
   const ohne = uebersichtsDaten(ohneEintraege, konten);
   // Ein Konto, das nur in einem ausgeschlossenen Monat vorkommt, bleibt als Spalte ohne Linie (nur Lücken).
   const nurMit = mit.kontoIdsUsed.filter((id) => !ohne.kontoIdsUsed.includes(id));
   for (const z of mit.fullData) for (const id of nurMit) assert.equal(z[id], null, `${z.monat} ${id} muss Lücke sein`);
   const ohneSpalten = (z) => z && Object.fromEntries(Object.entries(z).filter(([schluessel]) => !nurMit.includes(schluessel)));
   assert.deepEqual(mit.fullData.map(ohneSpalten), ohne.fullData);
-  const kopfMit = kopfzahlMonate(eintraege, mit.chartEntries, mit.fullData);
-  const kopfOhne = kopfzahlMonate(ohneEintraege, ohne.chartEntries, ohne.fullData);
+  const kopfMit = kopfzahlMonate(mit.fullData);
+  const kopfOhne = kopfzahlMonate(ohne.fullData);
   assert.deepEqual(ohneSpalten(kopfMit?.last), kopfOhne?.last);
   assert.deepEqual(ohneSpalten(kopfMit?.prev), kopfOhne?.prev);
 });
@@ -129,13 +130,13 @@ eigenschaft('Übersicht: Reihenfolge der gespeicherten Monate ist egal (nach Sor
   assert.deepEqual(schluessel, [...schluessel].sort((a, b) => a - b));
 });
 
-eigenschaft('Kopfzahl: letzter und vorletzter Monat mit Konten, Veränderung stimmt', ({ konten, eintraege }) => {
+eigenschaft('Kopfzahl: letzter und vorletzter Monat mit Werten, Veränderung stimmt', ({ konten, eintraege }) => {
   const { fullData, chartEntries } = uebersichtsDaten(eintraege, konten);
-  const kopf = kopfzahlMonate(eintraege, chartEntries, fullData);
-  const mitKonten = eintraege.filter((e) => verlaesslich(e) && hatKonten(e));
-  if (mitKonten.length === 0) return assert.equal(kopf, null);
-  const last = mitKonten[mitKonten.length - 1];
-  const prev = mitKonten[mitKonten.length - 2] ?? last;
+  const kopf = kopfzahlMonate(fullData);
+  const mitWerten = eintraege.filter(verlaesslich);
+  if (mitWerten.length === 0) return assert.equal(kopf, null);
+  const last = mitWerten[mitWerten.length - 1];
+  const prev = mitWerten[mitWerten.length - 2] ?? last;
   assert.equal(kopf.last.monat, last.monat);
   assert.equal(kopf.prev.monat, prev.monat);
   const v = vergleichMitVormonat(kopf.last.Gesamt, kopf.prev.Gesamt);
@@ -231,6 +232,9 @@ eigenschaft('Depot: Wert jeder Position = Einsatz + Kursgewinn (Investitionen oh
   const k = depotKennzahlen(eintraege, positionen);
   if (!k) return;
   for (const p of k.positionenMitInvestition) {
+    // Ohne Anteile und Kurs im letzten Bestandsmonat zählt die Position dort mit 0 (ADR 0023).
+    const letzterBestand = eintraege.filter(hatBestand).at(-1);
+    if (wertOderNull(letzterBestand, p.id) === null) continue;
     let ausstehend = 0;
     for (let i = eintraege.length - 1; i >= 0 && wertOderNull(eintraege[i], p.id) === null; i--) ausstehend += investition(eintraege[i], p.id);
     nahe(p.kumInvestition + p.kumKursgewinn - ausstehend, p.wert, `${p.id}: Einsatz + Gewinn - ausstehend`);

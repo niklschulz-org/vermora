@@ -74,8 +74,34 @@ export default function App() {
     void sichereDauerhaftenSpeicher("storage" in navigator ? navigator.storage : undefined);
   }, []);
 
+  const waehleSeite = (neu: Seite) => {
+    setSeite(neu);
+    // Eine neu geöffnete Seite beginnt immer ganz oben, nicht an der Scroll-Position der vorigen.
+    nachOben();
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", `${pathname}${search}${adresseFuerSeite(neu)}`);
+  };
+  // Ohne Daten bleibt das Gerüst mit Kopf und Leiste stehen; an die Stelle des Inhalts treten Meldung
+  // und „Neu laden“. Eintragen, Rechner und Sicherung fehlen, weil sich nichts speichern ließe.
   if (loadError) {
-    return <div className="ledger-root error-screen">Daten konnten nicht geladen werden: {loadError}</div>;
+    return (
+      <div className="ledger-root app-shell">
+        <Sidebar seite={seite} onSeite={waehleSeite} />
+        <main className="app-inhalt" ref={inhaltRef}>
+          <header className="seiten-kopf">
+            <div className="seiten-titel">
+              <h1>{SEITEN_TITEL[seite]}</h1>
+            </div>
+          </header>
+          <div className="ladefehler">
+            <div className="save-error" role="alert">Daten konnten nicht geladen werden.</div>
+            <div className="ladefehler-grund">{loadError}</div>
+            <button type="button" className="btn-primary" onClick={() => window.location.reload()}>Neu laden</button>
+          </div>
+        </main>
+        <TabLeiste seite={seite} onSeite={waehleSeite} />
+      </div>
+    );
   }
   if (!state) {
     return <div className="ledger-root loading-screen">Lade Daten …</div>;
@@ -95,13 +121,6 @@ export default function App() {
   const handleEntrySaved = () => {
     closeEntryModal();
     nachDemBlatt(() => void refresh());
-  };
-  const waehleSeite = (neu: Seite) => {
-    setSeite(neu);
-    // Eine neu geöffnete Seite beginnt immer ganz oben, nicht an der Scroll-Position der vorigen.
-    nachOben();
-    const { pathname, search } = window.location;
-    window.history.replaceState(null, "", `${pathname}${search}${adresseFuerSeite(neu)}`);
   };
   const openCreateBestand = () => setEntryModal({ open: true, art: "bestand", monat: null });
   const openCreateInvestition = () => setEntryModal({ open: true, art: "investition", monat: null });
@@ -173,11 +192,13 @@ export default function App() {
       <Sidebar
         seite={seite}
         onSeite={waehleSeite}
-        onNeuerBestand={openCreateBestand}
-        onNeueInvestition={openCreateInvestition}
-        onRebalancing={() => setRebalancingOpen(true)}
-        onExport={exportBackup}
-        onImport={() => fileInputRef.current?.click()}
+        aktionen={{
+          onNeuerBestand: openCreateBestand,
+          onNeueInvestition: openCreateInvestition,
+          onRebalancing: () => setRebalancingOpen(true),
+          onExport: exportBackup,
+          onImport: () => fileInputRef.current?.click(),
+        }}
       />
       <input
         ref={fileInputRef}

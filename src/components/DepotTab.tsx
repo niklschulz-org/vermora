@@ -1,4 +1,4 @@
-import { fmtEURFull, fmtAnteileGanz, fmtPct } from "../lib/format.ts";
+import { fmtEURFull, fmtAnteileGanz, fmtPct, fmtOrDash } from "../lib/format.ts";
 import { depotWertOderNull, farbeFuerPosition } from "../lib/berechnungen.ts";
 import { depotKennzahlen, positionsWertImMonat } from "../lib/depotKennzahlen.ts";
 import { istUnveraendert, tonKlasse } from "../lib/vergleich.ts";
@@ -38,7 +38,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
   if (entries.length === 0) {
     return (
       <LeerHinweis>
-        Noch keine Einträge vorhanden. Trage deinen ersten Monat über „Neuer Eintrag“ ein.
+        Noch keine Einträge vorhanden.
       </LeerHinweis>
     );
   }
@@ -51,7 +51,7 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
     return (
       <div className="seiten-raster">
         <LeerHinweis>
-          Noch keine Depot-Werte erfasst. Über {iphone ? "„Bearbeiten“" : "den Stift"} bei einem Monat unten lassen sich welche nachtragen.
+          Noch keine Depot-Werte vorhanden.
         </LeerHinweis>
         <MonatsUebersicht entries={entries} spalten={[]} gesamtFn={depotWertOderNull} editable={true} bereich="depot" onEdit={onEditEntry} onDelete={onDeleteEntry} />
       </div>
@@ -148,13 +148,13 @@ export default function DepotTab({ entries, positionen, onEditEntry, onDeleteEnt
                         <strong>{p.name}</strong>
                         {p.kuerzel && <div className="zusatzzeile">{p.kuerzel}</div>}
                       </td>
-                      <td>{fmtAnteileGanz(p.anteile ?? 0)}</td>
-                      <td>{fmtEURFull(p.kurs ?? 0)}</td>
+                      <td>{p.anteile === null ? "–" : fmtAnteileGanz(p.anteile)}</td>
+                      <td>{fmtOrDash(p.kurs)}</td>
                       <td>{fmtEURFull(p.kumInvestition)}</td>
                       <td className={gewinnAnzeige(p.kumKursgewinn).ton}>
                         {gewinnAnzeige(p.kumKursgewinn).vorzeichen}{fmtEURFull(gewinnAnzeige(p.kumKursgewinn).wert)}
                       </td>
-                      <td>{fmtEURFull(p.wert)}</td>
+                      <td>{p.anteile === null || p.kurs === null ? "–" : fmtEURFull(p.wert)}</td>
                     </tr>
                   ))}
                   <tr className="num">

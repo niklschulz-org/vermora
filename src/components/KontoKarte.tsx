@@ -11,22 +11,26 @@ interface Props {
   label: string;
   Symbol: LucideIcon;
   farbe: string;
-  wert: number;
-  vormonat: number;
+  /** `null`: kein Wert eingetragen – angezeigt wird ein Strich, keine 0. */
+  wert: number | null;
+  vormonat: number | null;
 }
 
 export default function KontoKarte({ label, Symbol, farbe, wert, vormonat }: Props) {
-  const d = wert - vormonat;
+  const d = wert === null || vormonat === null ? null : wert - vormonat;
   return (
     <div className="account-card">
       <div className="account-head">
         <Avatar Symbol={Symbol} farbe={farbe} />
         {label}
       </div>
-      <div className="account-value num"><Geldbetrag value={wert} /></div>
-      <div className={`num konto-veraenderung ${tonKlasse(d)}`}>
-        {fmtVeraenderung(d)} ggü. Vormonat
-      </div>
+      <div className="account-value num">{wert === null ? "–" : <Geldbetrag value={wert} />}</div>
+      {/* Ohne Wert in einem der beiden Monate gibt es nichts zu vergleichen. */}
+      {d !== null && (
+        <div className={`num konto-veraenderung ${tonKlasse(d)}`}>
+          {fmtVeraenderung(d)} ggü. Vormonat
+        </div>
+      )}
     </div>
   );
 }

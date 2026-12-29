@@ -23,17 +23,9 @@
   margin-top: var(--abstand-1);
 }
 /* Gemeinsame Form aller Meldungskästen; Farben und Abstände nach außen stehen bei jedem selbst. */
-.headline-hinweis, .backup-hinweis, .save-error, .csv-ergebnis, .warn-box {
+.backup-hinweis, .save-error, .csv-ergebnis, .warn-box {
   border-radius: var(--rundung-m);
   padding: var(--abstand-25) var(--abstand-3);
-}
-.headline-hinweis {
-  font-size: var(--schrift-text);
-  color: var(--ink-soft);
-  background: var(--hinweis-flaeche);
-  border: 1px solid var(--hinweis-rand);
-  margin-top: calc(-1 * var(--abstand-4));
-  margin-bottom: var(--abstand-6);
 }
 .kennzahl-wert {
   font-family: var(--schrift-art);
@@ -252,7 +244,6 @@ table.ledger td.actions-cell { white-space: nowrap; }
   line-height: var(--zeile-luftig);
   color: var(--ink-soft);
 }
-.import-ersetzt { margin-top: var(--abstand-3); color: var(--rose); font-weight: var(--gewicht-mittel); }
 .import-vorschau-titel { font-weight: var(--gewicht-stark); color: var(--ink); }
 .import-warnung { margin: var(--abstand-2) 0 0; }
 .import-warnung-aktion { margin-top: var(--abstand-15); }

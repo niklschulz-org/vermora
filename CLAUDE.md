@@ -43,7 +43,7 @@ Eine fortlaufende Zahl wie in fitlog ([ADR 0022](docs/decisions/0022-fortlaufend
 
 - „Kein Wert“ ist etwas anderes als „0“.
 - Bestand und Investition sind unabhängig: Löschen im Konten-Tab lässt das Depot unberührt und umgekehrt.
-- Monate ohne vollständigen Bestand verfälschen das Gesamtvermögen nicht.
+- Sobald in einem Monat ein Wert eingetragen ist, zählt er mit den vorhandenen Werten für Gesamtvermögen, Konten- und Depotstand; eine Depotposition nur mit Anteilen und Kurs ([ADR 0023](docs/decisions/0023-gesamtvermoegen-ab-einem-wert.md)).
 - Konto oder Position löschen entfernt zugehörige Werte; „deaktivieren“ behält die Historie.
 
 ## Stand

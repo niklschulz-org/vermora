@@ -36,6 +36,11 @@
   border-color: var(--btn-primary-focus);
 }
 .feld-mit-einheit { position: relative; display: block; flex: none; }
+.feld-mit-einheit input[aria-invalid="true"], .feld-mit-einheit input[aria-invalid="true"]:focus,
+.csv-zeile.ohne-umsaetze .feld-mit-einheit input:placeholder-shown {
+  border-color: var(--rose);
+  outline-color: var(--rose);
+}
 .field .feld-mit-einheit input, .asset-feld .feld-mit-einheit input { padding-right: var(--abstand-8); }
 .feld-einheit { position: absolute; right: var(--abstand-25); top: 50%; transform: translateY(-50%); font-size: var(--schrift-text); color: var(--ink-soft); pointer-events: none; }
 .field-grid {

@@ -22,7 +22,7 @@ function neueSchicht() {
 // Alle Zahlen, die die App aus einem Stand zeigt. Symbole (Funktionen/Objekte) fallen beim JSON weg.
 function kennzahlen({ entries, konten, positionen }) {
   const u = uebersichtsDaten(entries, konten);
-  const kopf = kopfzahlMonate(entries, u.chartEntries, u.fullData);
+  const kopf = kopfzahlMonate(u.fullData);
   const d = depotKennzahlen(entries, positionen);
   const k = kontenKennzahlen(entries);
   return JSON.parse(JSON.stringify({
