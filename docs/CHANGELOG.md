@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-29 (Version 68: Kleinigkeiten)
+
+### Changed
+- Rebalancing-Rechner ohne Zielanteil: nur noch der Hinweis, ohne leere Ergebnisfläche darunter.
+- Neue Investition: „Keine aktiven Positionen vorhanden.“
+
 ## 2026-12-29 (Version 67: Meldungen und Gesamtvermögen)
 
 ### Changed

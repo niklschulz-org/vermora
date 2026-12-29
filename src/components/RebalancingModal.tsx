@@ -88,7 +88,8 @@ export default function RebalancingModal({ positionen, onClose, onUebernehmen }:
           Als Investition übernehmen
         </button>
       }
-      ergebnis={<>
+      // Ohne Zielanteil gibt es nichts auszurechnen; die Ergebnisfläche entfällt dann ganz.
+      ergebnis={!hatKandidaten ? undefined : <>
         {/* Erst melden, wenn ein Betrag da ist: Beim Öffnen hat man noch nichts falsch gemacht.
             Fehlende Kurse werden hier nie gemeldet – „Kurs fehlt“ steht schon bei der Position. */}
         <div className="rebalancing-status" role="status">{einzahlung > 0 && ohneKurs.length === 0 && ergebnis.fehler}</div>

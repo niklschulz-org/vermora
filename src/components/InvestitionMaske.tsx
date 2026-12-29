@@ -132,7 +132,7 @@ export default function InvestitionMaske({ positionen, entries, lockedMonat, vor
           </div>
         ) : (
           <div className="form-error">
-            Keine aktiven Konten oder Positionen vorhanden.
+            Keine aktiven Positionen vorhanden.
           </div>
         )}
     </Arbeitsfenster>
