@@ -272,7 +272,11 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
             aria-checked={gewaehlt.aktiv}
             aria-labelledby={`${detailId}-aktiv`}
             className="schalter"
-            onClick={() => void ausfuehren(() => onAendern(gewaehlt, { aktiv: !gewaehlt.aktiv }))}
+            onClick={() => {
+              // Auswahl festhalten: Ohne sie gilt der erste aktive Eintrag, und das Detail spränge dorthin.
+              setAuswahlId(gewaehlt.id);
+              void ausfuehren(() => onAendern(gewaehlt, { aktiv: !gewaehlt.aktiv }));
+            }}
           />
         </div>
 

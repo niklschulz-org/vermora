@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-29 (Version 65: Symbolsuche und Aktiv-Regler)
+
+### Fixed
+- Die Symbolauswahl schließt sich nicht mehr, wenn beim Antippen von „Symbol suchen“ die Tastatur erscheint.
+- Wird ein Konto oder eine Position über den Regler inaktiv geschaltet, bleibt das Detail bei diesem Eintrag, statt zum nächsten zu springen.
+
 ## 2026-12-29 (Version 64: Feinschliff am iPhone)
 
 ### Changed

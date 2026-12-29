@@ -57,16 +57,23 @@ export default function PopupAuswahl({ beschriftung, knopf, children, breite = 3
     }
   };
 
-  // Scrollen der Seite oder Größenänderung lösen das Feld vom Knopf – dann schließen.
+  // Scrollen der Seite oder Größenänderung lösen das Feld vom Knopf – dann schließen. Ein Feld mit
+  // Eingabe rückt stattdessen mit: Schon die Bildschirmtastatur ändert die Größe oder rollt.
   useEffect(() => {
     if (!offen) return;
     const zu = (e: Event) => {
       if (e.target instanceof Node && feldRef.current?.contains(e.target)) return;
-      feldRef.current?.hidePopover();
+      if (feldRef.current?.querySelector("input")) positioniere();
+      else feldRef.current?.hidePopover();
     };
+    // Mit der Tastatur rückt am iPhone das Blatt hoch, ohne dass sich das Fenster ändert.
+    const sicht = window.visualViewport;
+    const ruecke = () => { if (feldRef.current?.querySelector("input")) positioniere(); };
     window.addEventListener("resize", zu);
     window.addEventListener("scroll", zu, true);
+    sicht?.addEventListener("resize", ruecke);
     return () => {
+      sicht?.removeEventListener("resize", ruecke);
       window.removeEventListener("resize", zu);
       window.removeEventListener("scroll", zu, true);
     };
