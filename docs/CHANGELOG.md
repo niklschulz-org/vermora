@@ -64,7 +64,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 - In der Kopfkarte steht die Beschriftung direkt unter der Zahl, die Veränderung zum Vormonat darunter.
 - Am iPhone ist die Hauptzahl so groß wie die anderen Kennzahlen (22 px), und Nachkommastellen sind nirgends mehr kleiner.
 
-## 2026-12-29 (Sichern und CSV am iPhone, noch nicht veröffentlicht)
+## 2026-12-29 (Version 69: Sichern, CSV und Import-Meldungen)
 
 ### Changed
 - „Exportieren“ öffnet am iPhone (und iPad) das Teilen-Menü, etwa für „In Dateien sichern“. Wird es geschlossen, gilt nichts als gesichert.
