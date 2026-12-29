@@ -1,9 +1,9 @@
 .headline {
   display: flex;
   align-items: baseline;
-  gap: var(--abstand-5);
+  gap: var(--abstand-2) var(--abstand-5);
   flex-wrap: wrap;
-  margin-bottom: var(--abstand-1);
+  margin-bottom: var(--abstand-6);
 }
 .headline-value {
   font-family: var(--schrift-art);
@@ -20,7 +20,7 @@
 .headline-label {
   font-size: var(--schrift-text);
   color: var(--ink-soft);
-  margin-bottom: var(--abstand-6);
+  margin-top: var(--abstand-1);
 }
 /* Gemeinsame Form aller Meldungskästen; Farben und Abstände nach außen stehen bei jedem selbst. */
 .headline-hinweis, .backup-hinweis, .save-error, .csv-ergebnis, .warn-box {

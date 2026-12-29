@@ -1,7 +1,7 @@
 import { fmtEURFull } from "../lib/format.ts";
 
 // Zeigt einen Euro-Betrag mit 2 Nachkommastellen, wobei die Nachkommastellen
-// kleiner dargestellt werden als der Rest der Zahl (bessere Lesbarkeit bei großen Zahlen).
+// am Mac kleiner dargestellt werden als der Rest der Zahl; am iPhone gleich groß (iphone.css).
 export default function Geldbetrag({ value }: { value: number }) {
   const formatted = fmtEURFull(value);
   const match = formatted.match(/^(.*)(,\d{2})(.*)$/);

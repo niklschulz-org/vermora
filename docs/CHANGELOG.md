@@ -2,6 +2,15 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-29 (Version 64: Feinschliff am iPhone)
+
+### Changed
+- Das Kästchen der Diagramme erscheint am iPhone nur noch beim seitlichen Wischen und verschwindet beim Loslassen; Scrollen und Antippen zeigen nichts.
+- Der Jahreswechsler der Monatsübersicht steht linksbündig.
+- Umbrochene Legenden haben einen kleineren Zeilenabstand.
+- In der Kopfkarte steht die Beschriftung direkt unter der Zahl, die Veränderung zum Vormonat darunter.
+- Am iPhone ist die Hauptzahl so groß wie die anderen Kennzahlen (22 px), und Nachkommastellen sind nirgends mehr kleiner.
+
 ## 2026-12-28 (Version 63: fortlaufende Versionsnummer)
 
 ### Changed

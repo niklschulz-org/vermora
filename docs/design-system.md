@@ -58,11 +58,11 @@ Alle in `src/components/`.
 | Baustein | Wofür |
 |---|---|
 | `Karte` | Karte mit Überschrift – der Normalfall für jeden Seitenabschnitt |
-| `KopfKarte` | Große Zahl einer Seite mit Veränderung zum Vormonat |
+| `KopfKarte` | Große Zahl einer Seite, direkt darunter die Beschriftung, dazu die Veränderung zum Vormonat; am iPhone in `--schrift-kennzahl` |
 | `KontoKarte`, `PositionsKarte` | Ein Konto bzw. eine Position |
 | `Kennzahl` | Wert mit Beschriftung, in einer `.kennzahl-reihe` |
-| `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken |
-| `MonatsTabelle` | Karte „Monatsübersicht“: am Mac Tabelle, am iPhone aufklappbar |
+| `Legende` | Farbpunkte mit Namen unter Diagramm oder Balken; am iPhone umbrochene Zeilen mit `--abstand-15` |
+| `MonatsTabelle` | Karte „Monatsübersicht“: am Mac Tabelle, am iPhone aufklappbar mit linksbündiger Jahreswahl |
 | `NeuEintragBlatt` | „+“ am iPhone: Neuer Bestand oder Neue Investition |
 | `KontoListe` | Kontokarten: am Mac nebeneinander, am iPhone eine Liste |
 | `LeerHinweis` | Karte, solange Daten fehlen |

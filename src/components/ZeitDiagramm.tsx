@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type TouchEvent } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import CustomTooltip from "./CustomTooltip.tsx";
 import useIstIPhone from "./useIstIPhone.ts";
@@ -96,10 +96,41 @@ const RAND_RECHTS = 8;
 const maxBeschriftungen = (breite: number) =>
   Math.max(2, Math.floor((breite - Y_ACHSE_BREITE - RAND_RECHTS) / BESCHRIFTUNG_ABSTAND) + 1);
 
+// Am iPhone erscheint das Kästchen nur beim seitlichen Wischen: Die ersten Pixel der Bewegung
+// entscheiden, ob gewischt oder gescrollt wird. Antippen und Scrollen zeigen nichts.
+const WISCH_SCHWELLE = 8;
+function useSeitlichesWischen() {
+  const [wischt, setWischt] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const ende = () => { start.current = null; setWischt(false); };
+  const beruehrung = {
+    onTouchStart: (e: TouchEvent) => {
+      const finger = e.touches[0];
+      start.current = finger ? { x: finger.clientX, y: finger.clientY } : null;
+      setWischt(false);
+    },
+    onTouchMove: (e: TouchEvent) => {
+      const finger = e.touches[0];
+      if (!finger || !start.current) return;
+      const x = Math.abs(finger.clientX - start.current.x);
+      const y = Math.abs(finger.clientY - start.current.y);
+      if (Math.max(x, y) < WISCH_SCHWELLE) return;
+      // Einmal entschieden, gilt die Richtung, bis der Finger weg ist.
+      start.current = null;
+      setWischt(x > y);
+    },
+    onTouchEnd: ende,
+    onTouchCancel: ende,
+  };
+  return { wischt, beruehrung };
+}
+
 // Die Diagrammhöhe (mindestens 260 px) und die gemeinsame Achsenhöhe regelt das CSS (.diagramm-flaeche).
 export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSumme = false, hoch }: Props) {
   const [ref, breite] = useBreite();
   const iphone = useIstIPhone();
+  const { wischt, beruehrung } = useSeitlichesWischen();
+  const verborgen = iphone && !wischt;
   const monate = daten.map((d) => d.monat);
   // Nur die Beschriftung der X-Achse wird reduziert — die Datenpunkte selbst bleiben alle erhalten,
   // damit die Linien nicht verfälscht werden.
@@ -107,7 +138,7 @@ export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSum
   const wertTicks = berechneWertTicks(daten, serien.map((s) => s.key), gestapelt);
   const wertBereich: [number, number] = [wertTicks[0] ?? 0, wertTicks.at(-1) ?? 0];
   return (
-    <div className={hoch ? "diagramm-flaeche diagramm-flaeche-hoch" : "diagramm-flaeche"}><div className="diagramm-innen" ref={ref}>
+    <div className={hoch ? "diagramm-flaeche diagramm-flaeche-hoch" : "diagramm-flaeche"}><div className="diagramm-innen" ref={ref} {...beruehrung}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={daten} margin={{ top: 6, right: RAND_RECHTS, left: 0, bottom: 0 }} accessibilityLayer={false}>
           <defs>
@@ -123,10 +154,11 @@ export default function ZeitDiagramm({ daten, serien, kennung, gestapelt, mitSum
             axisLine={{ stroke: "var(--paper-line)" }} tickLine={false} interval={0} />
           <YAxis {...WERT_ACHSE} ticks={wertTicks} domain={wertBereich} interval={0} />
           {/* Am iPhone ohne Gleiten: Das Kästchen hinkt sonst dem Finger hinterher. */}
-          <Tooltip content={<CustomTooltip mitSumme={mitSumme} />} {...(iphone ? { isAnimationActive: false } : {})} />
+          <Tooltip content={<CustomTooltip mitSumme={mitSumme} />} {...(iphone ? { isAnimationActive: false } : {})} {...(verborgen ? { active: false } : {})} />
           {serien.map((s) => (
             <Area key={s.key} type="linear" dataKey={s.key} name={s.name} {...(gestapelt ? { stackId: "1" } : {})}
-              stroke={s.farbe} strokeWidth={1.5} fill={`url(#${kennung}-${s.key})`} connectNulls={false} isAnimationActive={false} />
+              stroke={s.farbe} strokeWidth={1.5} fill={`url(#${kennung}-${s.key})`} connectNulls={false} isAnimationActive={false}
+              {...(verborgen ? { activeDot: false } : {})} />
           ))}
         </AreaChart>
       </ResponsiveContainer>

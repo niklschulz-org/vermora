@@ -62,6 +62,10 @@
   /* Kopfzeile: Überschrift kleiner als am Mac und mit 16 px Abstand zum Rand (12 px Seite + 4 px). */
   .seiten-kopf { flex-wrap: nowrap; align-items: center; gap: var(--abstand-2); padding: 0 var(--abstand-1); }
   .seiten-kopf h1 { font-size: var(--schrift-kennzahl); }
+
+  /* Hauptzahl so groß wie die anderen Kennzahlen. Nachkommastellen sind nirgends kleiner. */
+  .headline-value { font-size: var(--schrift-kennzahl); }
+  .nachkommastellen, .headline-value .nachkommastellen { font-size: inherit; }
   .seiten-titel { display: block; flex: 1; min-width: 0; }
   .seiten-stand { text-align: left; }
   .seiten-kopf .kopf-neu, .kopf-zurueck {
@@ -179,7 +183,7 @@
   /* Monatsübersicht: zugeklappt, darin je Monat aufklappbar. */
   .monats-liste { overflow: hidden; }
   .monats-liste h2 { margin: 0; }
-  .monats-liste .year-nav { justify-content: center; margin: 0; border-top: 1px solid var(--paper-line); }
+  .monats-liste .year-nav { justify-content: flex-start; padding-left: var(--abstand-2); margin: 0; border-top: 1px solid var(--paper-line); }
   .monats-kopf, .monats-zeile {
     display: flex;
     align-items: center;
@@ -295,6 +299,12 @@
   .modal-card input.feld-abbild { position: absolute; top: 0; left: 0; margin: 0; pointer-events: none; }
 
   .diagramm-innen { touch-action: pan-y; }
+  /* Der Finger trifft den Rahmen, nicht die Zeichnung: Teile der Zeichnung werden beim Wischen neu
+     aufgebaut, und eine Berührung, die auf ihnen beginnt, käme danach nicht mehr an. */
+  .diagramm-innen .recharts-surface { pointer-events: none; }
+
+  /* Umbrochene Legende: Die Zeilen stehen enger als die Einträge nebeneinander. */
+  .legend-row { row-gap: var(--abstand-15); }
 
   /* „+“: zwei Einträge in einem hellblauen Block. */
   .neu-eintrag-liste { overflow: hidden; border: 1px solid var(--btn-secondary-border); border-radius: var(--rundung-l); background: var(--btn-secondary-bg); }
