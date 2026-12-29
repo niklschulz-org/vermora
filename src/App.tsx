@@ -43,6 +43,8 @@ export default function App() {
   const [state, setState] = useState<Zustand | null>(null);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
+  // Ergebnis des letzten Imports; steht dort, wo importiert wurde, bis zum Seitenwechsel oder neuen Import.
+  const [importMeldung, setImportMeldung] = useState<{ ok: boolean; text: string } | null>(null);
   const [entryModal, setEntryModal] = useState<EintragsMaske>({ open: false, art: null, monat: null });
   const [rebalancingOpen, setRebalancingOpen] = useState(false);
   const [neuBlatt, setNeuBlatt] = useState(false);
@@ -60,6 +62,7 @@ export default function App() {
   useEffect(() => {
     const beiAdresse = () => {
       setSeite(seiteAusAdresse(window.location.hash));
+      setImportMeldung(null);
       nachOben();
     };
     window.addEventListener("hashchange", beiAdresse);
@@ -76,6 +79,7 @@ export default function App() {
 
   const waehleSeite = (neu: Seite) => {
     setSeite(neu);
+    setImportMeldung(null);
     // Eine neu geöffnete Seite beginnt immer ganz oben, nicht an der Scroll-Position der vorigen.
     nachOben();
     const { pathname, search } = window.location;
@@ -161,13 +165,13 @@ export default function App() {
   const handleImportPick = async (ev: ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
     if (!file) return;
-    setActionError("");
+    setImportMeldung(null);
     setPendingImport(null);
     try {
       const [sicherung, geraetStand] = await Promise.all([pruefeSicherung(file), letzteAenderung()]);
       setPendingImport({ dateiname: file.name, sicherung, warnung: importWarnung(geraetStand, sicherung.stand) });
     } catch (e) {
-      setActionError(`„${file.name}“ lässt sich nicht einlesen: ${meldung(e)}`);
+      setImportMeldung({ ok: false, text: `„${file.name}“ lässt sich nicht einlesen: ${meldung(e)}` });
       dateiauswahlLeeren();
     }
   };
@@ -178,8 +182,11 @@ export default function App() {
       setPendingImport(null);
       dateiauswahlLeeren();
       refresh();
+      setImportMeldung({ ok: true, text: `„${pendingImport.dateiname}“ wurde importiert.` });
     } catch (e) {
-      setActionError(meldung(e));
+      // Die Vorschau schließen, sonst läge die Meldung verdeckt dahinter.
+      cancelImport();
+      setImportMeldung({ ok: false, text: meldung(e) });
     }
   };
   const cancelImport = () => {
@@ -248,6 +255,9 @@ export default function App() {
           />
         )}
         {actionError && <div className="save-error">{actionError}</div>}
+        {importMeldung && (
+          <div className={importMeldung.ok ? "save-ok" : "save-error"} role={importMeldung.ok ? "status" : "alert"}>{importMeldung.text}</div>
+        )}
 
         {/* Alle Seiten bestehen aus eigenen Karten (Plan 7.3–7.5). */}
         {seite === "uebersicht" && <UebersichtTab entries={sichtbareEntries} konten={konten} depotFarbe={depotFarbe} />}

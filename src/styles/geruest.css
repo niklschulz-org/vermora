@@ -96,7 +96,7 @@
 }
 .seiten-stand .zeitpunkt { display: block; opacity: 0.75; margin-top: var(--abstand-05); }
 /* Hinweise oberhalb des Inhalts: Abstand kommt vom Gerüst (gap). */
-.app-inhalt > .backup-hinweis, .app-inhalt > .save-error { margin: 0; }
+.app-inhalt > .backup-hinweis, .app-inhalt > .save-error, .app-inhalt > .save-ok { margin: 0; }
 
 /* --- Seiten aus einzelnen Karten (Plan 7.3, zuerst die Übersicht) --- */
 .seiten-raster { display: flex; flex-direction: column; gap: var(--abstand-3); min-width: 0; }

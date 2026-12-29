@@ -112,7 +112,7 @@ In Nachfragen heißt der Knopf wie die Aktion („Löschen“, nicht „Ja“).
 
 ## Meldungen
 
-Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `backup-hinweis` (Update, weiß), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler, auch beim Einrichten des Formats), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`). Liegt der Fehler an bestimmten Eingabefeldern, bekommen diese zusätzlich einen roten Rahmen (`aria-invalid`). Ebenso das leere Kontofeld, wenn die CSV-Datei keine Umsätze für den Monat enthält. Können die Daten nicht geladen werden, bleiben Kopf und Menü stehen; statt des Inhalts folgen `save-error`, der technische Grund klein und grau (`ladefehler-grund`) und „Neu laden“.
+Alle Meldungskästen haben dieselbe Form (10 px Rundung, 10/12 px Innenabstand): `warn-box` (Folgen einer Aktion, gelb), `backup-hinweis` (Update, weiß), `save-ok` (Import gelungen, grün), `csv-ergebnis` (CSV-Import ohne Ergebnis oder mit Fehler, auch beim Einrichten des Formats), `save-error` (Fehler, rot). Fehler direkt an einem Formular sind nur roter Text (`form-error`). Liegt der Fehler an bestimmten Eingabefeldern, bekommen diese zusätzlich einen roten Rahmen (`aria-invalid`). Ebenso das leere Kontofeld, wenn die CSV-Datei keine Umsätze für den Monat enthält. Können die Daten nicht geladen werden, bleiben Kopf und Menü stehen; statt des Inhalts folgen `save-error`, der technische Grund klein und grau (`ladefehler-grund`) und „Neu laden“.
 
 ## Zahlen und Texte
 

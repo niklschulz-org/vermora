@@ -69,6 +69,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag
 ### Changed
 - „Exportieren“ öffnet am iPhone (und iPad) das Teilen-Menü, etwa für „In Dateien sichern“. Wird es geschlossen, gilt nichts als gesichert.
 - Beim CSV-Format steht am iPhone „auswählen“ statt „hierher ziehen oder klicken“.
+- Die Meldung zum Import verschwindet beim Seitenwechsel und beim nächsten Import, statt überall stehen zu bleiben.
+- Nach einem gelungenen Import erscheint eine grüne Bestätigung.
 
 ## 2026-12-28 (Version 63: fortlaufende Versionsnummer)
 
