@@ -121,6 +121,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
   const [lokaleReihenfolge, setLokaleReihenfolge] = useState<string[] | null>(null);
   const detailId = useId();
   const rasterRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setLokaleReihenfolge(null); }, [items]);
 
@@ -158,6 +159,21 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
     void element.offsetHeight;
     element.style.removeProperty("min-height");
   }, [gewaehlt?.id]);
+
+  // Bei einem neuen Eintrag den Namen markieren – erst wenn das Blatt steht: Währenddessen zeichnet
+  // iOS die Markierung samt Griffen an der falschen Stelle.
+  useEffect(() => {
+    const feld = nameRef.current;
+    if (!feld || !frischId || gewaehlt?.id !== frischId) return;
+    let verworfen = false;
+    const fahrt = feld.closest(".modal-card")?.getAnimations() ?? [];
+    void Promise.allSettled(fahrt.map((a) => a.finished)).then(() => {
+      if (verworfen) return;
+      feld.focus();
+      feld.select();
+    });
+    return () => { verworfen = true; };
+  }, [frischId, gewaehlt?.id]);
 
   const ausfuehren = async (aktion: () => Promise<void>) => {
     setFehler("");
@@ -233,8 +249,7 @@ export default function AssetBereich<T extends AssetEintrag>(props: Props<T>) {
             id={`${detailId}-name`}
             type="text"
             defaultValue={gewaehlt.name}
-            autoFocus={frischId === gewaehlt.id}
-            onFocus={frischId === gewaehlt.id ? (e) => e.target.select() : undefined}
+            ref={nameRef}
             onBlur={(e) => {
               const name = e.target.value.trim();
               if (name && name !== gewaehlt.name) void ausfuehren(() => onAendern(gewaehlt, { name }));

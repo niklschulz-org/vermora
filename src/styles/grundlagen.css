@@ -10,6 +10,19 @@ html, body {
   background: var(--hintergrund);
 }
 
+/* Wie in einer App lässt sich nichts markieren und kein Aufklappmenü hervorholen – außer in
+   Eingabefeldern. */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* Überschriften und Hervorhebungen wären sonst von Haus aus 700. */
 h1, h2, h3, h4, h5, h6, strong, b, th { font-weight: var(--gewicht-stark); }
 

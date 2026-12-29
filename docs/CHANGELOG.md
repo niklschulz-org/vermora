@@ -2,6 +2,14 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/). Ein Eintrag pro nennenswerter Änderung, neueste zuerst.
 
+## 2026-12-29 (Version 66: Markieren)
+
+### Changed
+- Außerhalb von Eingabefeldern lässt sich in der App nichts mehr markieren (iPhone und Mac).
+
+### Fixed
+- Neues Konto und neue Position: Der Name wird erst markiert, wenn das Blatt steht; die Markierung sitzt nicht mehr an der falschen Stelle.
+
 ## 2026-12-29 (Version 65: Symbolsuche und Aktiv-Regler)
 
 ### Fixed

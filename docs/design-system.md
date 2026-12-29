@@ -10,6 +10,7 @@ Wie die Oberfläche von Vermora aussieht und woraus sie zusammengesetzt ist. Vor
 4. **Nichts nur per Maus:** Was beim Darüberfahren erscheint, steht auch als Text da.
 5. **Eine Breiten-Grenze:** unter 768 px iPhone, darüber Mac. Unter 1100 px zeigt die Seitenleiste nur Symbole.
 6. **Sichtbare Änderungen** werden vorher einzeln mit der Nutzerperson abgestimmt.
+7. **Nichts lässt sich markieren** außer dem Text in Eingabefeldern (`grundlagen.css`).
 
 `tests/designSystem.test.js` prüft Regel 1 bei jedem Commit.
 
