@@ -11,6 +11,7 @@ import Dialog from "./Dialog.tsx";
 import PopupAuswahl from "./PopupAuswahl.tsx";
 import AuswahlListe from "./AuswahlListe.tsx";
 import { useDateiAblage, leseCsvDatei } from "./useDateiAblage.ts";
+import useIstIPhone from "./useIstIPhone.ts";
 
 const TRENNER_NAMEN: Record<Trenner, string> = { ";": "Semikolon ( ; )", ",": "Komma ( , )", "\t": "Tabulator" };
 const DATUM_NAMEN: Record<Datumsfolge, string> = { TMJ: "Tag.Monat.Jahr", MTJ: "Monat/Tag/Jahr", JMT: "Jahr-Monat-Tag" };
@@ -55,6 +56,7 @@ interface Props {
 // Die Datei bleibt nur im Arbeitsspeicher, solange das Fenster offen ist; gespeichert werden allein
 // die Spaltennamen und die Schreibweise.
 export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
+  const iphone = useIstIPhone();
   const [text, setText] = useState<string | null>(null);
   const [format, setFormat] = useState<CsvFormat | null>(null);
   const [fehler, setFehler] = useState("");
@@ -129,7 +131,7 @@ export default function CsvKonfigurator({ bisher, onClose, onSave }: Props) {
         onClick={ablage.oeffnen}
       >
         <Upload size={SYMBOL.normal} aria-hidden="true" />
-        <span>{text === null ? "Beispiel-Export deiner Bank hierher ziehen oder klicken" : "Andere Datei wählen"}</span>
+        <span>{text !== null ? "Andere Datei wählen" : iphone ? "Beispiel-Export deiner Bank auswählen" : "Beispiel-Export deiner Bank hierher ziehen oder klicken"}</span>
       </button>
       <input {...ablage.feld} accept=".csv,.txt" />
       {fehler && <div className="csv-ergebnis fehler" role="status">{fehler}</div>}

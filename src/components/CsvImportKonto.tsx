@@ -9,6 +9,7 @@ import { MONAT_NAMEN, monatLang } from "../lib/monat.ts";
 import type { Eintrag, Konto } from "../lib/typen.ts";
 import { SYMBOL } from "../lib/symbolGroessen.ts";
 import { useDateiAblage, leseCsvDatei } from "./useDateiAblage.ts";
+import useIstIPhone from "./useIstIPhone.ts";
 
 type Ergebnis =
   | { art: "fehler"; fehler: string }
@@ -33,6 +34,7 @@ interface Props {
 // Server-Upload, kein localStorage/sessionStorage. Nach der Berechnung wird weder der Datei-
 // inhalt noch das File-Objekt weiter referenziert; der <input>-Wert wird zurückgesetzt.
 export default function CsvImportKonto({ konto, entries, monatName, jahrKurz, onErgebnis, mitImport, name, feld }: Props) {
+  const iphone = useIstIPhone();
   const kontoId = konto.id;
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
 
@@ -93,7 +95,7 @@ export default function CsvImportKonto({ konto, entries, monatName, jahrKurz, on
           <button
             type="button"
             className={`csv-ablage${ablage.zieht ? " active" : ""}`}
-            aria-label={`CSV-Datei für ${konto.name} wählen oder hierher ziehen`}
+            aria-label={`CSV-Datei für ${konto.name} wählen${iphone ? "" : " oder hierher ziehen"}`}
             onClick={ablage.oeffnen}
           >
             <Upload size={SYMBOL.klein} />

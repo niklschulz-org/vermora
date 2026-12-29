@@ -9,7 +9,7 @@ interface Props {
   /** Gesetzt, wenn auf diesem Gerät neuere Änderungen verloren gingen. */
   warnung: ImportWarnung | null;
   /** Sichert den aktuellen Stand als Datei, bevor importiert wird. */
-  onSichern: () => Promise<void>;
+  onSichern: () => Promise<boolean>;
   onBestaetigen: () => void;
   onAbbrechen: () => void;
 }
@@ -38,8 +38,7 @@ export default function ImportVorschau({ dateiname, sicherung, warnung, onSicher
     : `${vorschau.anzahlMonate} ${vorschau.anzahlMonate === 1 ? "Monat" : "Monate"}: ${vorschau.ersterMonat} bis ${vorschau.letzterMonat}`;
 
   const sichern = async () => {
-    await onSichern();
-    setGesichert(true);
+    if (await onSichern()) setGesichert(true);
   };
 
   return (

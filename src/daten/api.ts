@@ -1,4 +1,5 @@
 import { VermoraDatenbank } from "./datenbank.ts";
+import { gibDateiAus } from "./dateiAusgabe.ts";
 import { erstelleBackup, geraetAus, leseSicherung, type GeleseneSicherung } from "./backup.ts";
 import { erstelleDatenschicht, type EintragEingabe, type KontoAenderung, type PositionAenderung, type Zustand } from "./datenschicht.ts";
 
@@ -41,21 +42,28 @@ export const deleteEntry = (monat: string) => schicht.deleteEntry(monat);
 /** Dateiname wie beim früheren Server-Export (Datum in UTC). */
 export const backupDateiname = (jetzt: Date): string => `vermoegen-backup-${jetzt.toISOString().slice(0, 10)}.json`;
 
-// Speichert den Gesamtstand als Datei: Kopf nach ADR 0005, darunter die Daten im bisherigen Format.
-export async function exportBackup(): Promise<void> {
-  const daten = await getState();
-  const jetzt = new Date();
-  const backup = erstelleBackup(daten, jetzt.toISOString(), geraetAus(navigator.userAgent, navigator.maxTouchPoints));
-  const datei = new Blob([JSON.stringify(backup)], { type: "application/json" });
+function ladeHerunter(datei: File): void {
   const adresse = URL.createObjectURL(datei);
   const link = document.createElement("a");
   link.href = adresse;
-  link.download = backupDateiname(jetzt);
+  link.download = datei.name;
   document.body.append(link);
   link.click();
   link.remove();
   // Erst freigeben, nachdem der Browser den Download übernommen hat.
   setTimeout(() => URL.revokeObjectURL(adresse), 1000);
+}
+
+// Speichert den Gesamtstand als Datei: Kopf nach ADR 0005, darunter die Daten im bisherigen Format.
+// `false`: am iPhone abgebrochen, also nicht gesichert.
+export async function exportBackup(): Promise<boolean> {
+  const daten = await getState();
+  const jetzt = new Date();
+  const geraet = geraetAus(navigator.userAgent, navigator.maxTouchPoints);
+  const backup = erstelleBackup(daten, jetzt.toISOString(), geraet);
+  const datei = new File([JSON.stringify(backup)], backupDateiname(jetzt), { type: "application/json" });
+  const mitTeilen = geraet === "iPhone" || geraet === "iPad";
+  return gibDateiAus(datei, mitTeilen ? navigator : null, ladeHerunter);
 }
 
 // Liest eine ausgewählte Datei und prüft sie, ohne etwas zu ändern (für die Vorschau).
